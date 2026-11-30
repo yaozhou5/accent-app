@@ -344,6 +344,7 @@
   }
   @media (prefers-reduced-motion: reduce) { .float { animation-duration: 1.2s; } }
 </style>
+<link rel="stylesheet" href="/stage/theme.css">
 </head>
 <body>
   <div class="corner tl"><a class="mark" href="/stage" title="Start a new stage">accent<i>.</i></a><span class="mono hide-sm roomname" id="roomName">the stage</span><button class="ghost" id="switchRoom" type="button" hidden>Switch room</button></div>
@@ -363,7 +364,7 @@
   </div>
 
   <section class="roomchoice" id="roomChoice" hidden aria-labelledby="rcTitle">
-    <h1 id="rcTitle">How do you want to write today?</h1>
+    <h1 id="rcTitle">How do you want to write <span class="ink">today?</span></h1>
     <div class="rooms">
       <button type="button" class="room" data-room="coach">
         <span class="rk">Private</span><b>Write with your coach</b>
