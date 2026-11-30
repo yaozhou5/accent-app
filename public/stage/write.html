@@ -163,6 +163,51 @@
   body.mode-live #challengeBtn, body.mode-live #coachBtn, body.mode-live .goalbar, body.mode-live .dayc { display: none !important; }
   .roomname { color: var(--dim); }
   #switchRoom { font-size: 13px; }
+  /* Coach room, step by step: choose what to train, see today's prompt, write, twist, done.
+     The writing page itself stays quiet: the prompt above, your line, and one bar at the bottom. */
+  body.mode-coach .goalbar, body.mode-coach .dhd, body.mode-coach .dweek, body.mode-coach .dacts,
+  body.mode-coach #challengeBtn, body.mode-coach #coachBtn { display: none !important; }
+  body.mode-coach .page { padding-top: 0 !important; }
+  body.mode-coach .dayc { top: 92px !important; }
+  body.mode-coach .dprompt { font-size: clamp(16px, 1.3vw, 18px); color: var(--dim); margin: 0; }
+  body.mode-coach.flowing .corner.tr, body.mode-coach.flowing .page, body.mode-coach.flowing .cbar { visibility: hidden; }
+  .flow { position: fixed; inset: 0; z-index: 15; overflow-y: auto; background: var(--paper); display: flex; justify-content: center; padding: 96px 24px 48px; }
+  .flow[hidden] { display: none; }
+  .step { width: 100%; max-width: 720px; }
+  .step[hidden] { display: none; }
+  .step .kick { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin: 0 0 14px; }
+  .step h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3vw, 40px); line-height: 1.25; margin: 0 0 14px; }
+  .step .lede { font-size: 16px; line-height: 1.55; color: var(--dim); margin: 0 0 26px; max-width: 600px; }
+  .step .acts { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 26px; }
+  .step .acts .pill { padding: 10px 22px; font-size: 15px; }
+  .step .acts .go { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .step .link { border: 0; background: none; padding: 0; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
+  .step .err { color: var(--live); font-size: 13.5px; margin: 10px 0 0; min-height: 1em; }
+  .gcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .gcard { position: relative; display: block; border: 1px solid var(--line); border-radius: 10px; background: #FBF8F3; padding: 16px 18px 16px 46px; cursor: pointer; transition: border-color .2s, background .2s; }
+  .gcard input { position: absolute; left: 18px; top: 19px; width: 16px; height: 16px; accent-color: rgb(var(--g)); }
+  .gcard b { display: block; font-weight: 500; font-size: 16px; }
+  .gcard .why { display: block; font-size: 14px; line-height: 1.45; color: var(--dim); margin-top: 3px; }
+  .gcard .ex { display: block; margin-top: 10px; padding: 8px 10px; border-left: 3px solid rgb(var(--g) / .6); background: rgb(var(--g) / .07); font-size: 13px; line-height: 1.45; color: var(--ink); }
+  .gcard .ex q { font-family: var(--serif); font-size: 15px; quotes: "\201C" "\201D"; }
+  .gcard .rec { position: absolute; right: 12px; top: 12px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--g)); border: 1px solid rgb(var(--g) / .4); border-radius: 999px; padding: 1px 7px; }
+  .gcard:has(input:checked) { border-color: rgb(var(--g) / .6); background: #fff; }
+  .step blockquote { margin: 0; padding: 14px 18px; border-left: 3px solid var(--ink); background: #FBF8F3; font-family: var(--serif); font-size: 20px; line-height: 1.55; white-space: pre-wrap; }
+  .step .dots { margin-top: 22px; gap: 5px; }
+  .step .dots span { width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--faint); display: inline-block; }
+  .step .dots span.done { background: var(--ink); border-color: var(--ink); }
+  .cbar { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 6; display: none; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+    width: max-content; max-width: 94vw; padding: 8px 8px 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: rgba(251,248,243,.97); font-size: 13.5px; }
+  body.mode-coach .cbar { display: flex; }
+  .cbar .ghost { font-size: 13.5px; }
+  .cbar .ghost b { font-weight: 500; color: var(--ink); }
+  .cbar .dtimer { margin: 0; font-family: var(--mono); font-size: 12px; color: var(--dim); }
+  .cbar .pill { padding: 7px 16px; font-size: 13.5px; }
+  .cbar .pill.fix { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .cbar .status { color: var(--dim); font-size: 12.5px; max-width: 280px; }
+  .cbar .status:empty { display: none; }
+  body.mode-coach .sheet { padding-bottom: 50vh; }
+  @media (max-width: 700px) { .cbar { border-radius: 16px; bottom: 10px; } }
   /* 30-day challenge: today's prompt sits above the page; the twist unlocks once round 1 is written. */
   body.challenge .editor .sheet { padding-top: var(--dh, 280px); }
   .dayc { position: absolute; top: 96px; transition: top .3s ease; left: 32px; right: 32px; z-index: 3; font-size: 14px; color: var(--ink); }
@@ -272,6 +317,46 @@
       </button>
     </div>
   </section>
+  <section class="flow" id="flow" hidden>
+    <div class="step" id="stTrain" hidden>
+      <p class="kick">Before you write</p>
+      <h1>What do you want to get better at?</h1>
+      <p class="lede">Pick one or more. While you write, your coach watches for these, marks the lines in their colour, and explains each note. It never writes for you. You can change this any time.</p>
+      <div class="gcards" id="gcards">
+        <label class="gcard g-precise"><input type="checkbox" value="precise"><b>Precise words</b><span class="why">Swap vague words for ones that say exactly what you mean.</span><span class="ex"><q>The meal was good.</q> → What made it good? Try: smoky, crisp, generous.</span></label>
+        <label class="gcard g-show"><input type="checkbox" value="show"><b>Show, don't tell</b><span class="why">Turn a stated feeling into a moment the reader can see.</span><span class="ex"><q>I was nervous.</q> → What were your hands doing?</span></label>
+        <label class="gcard g-noai"><input type="checkbox" value="noai"><b>No AI phrases</b><span class="why">Catch stock phrases that make writing sound machine-made.</span><span class="ex"><q>In today's fast-paced world…</q> → What actually happened to you?</span></label>
+        <label class="gcard g-voice"><input type="checkbox" value="voice"><b>Keep your voice</b><span class="why">Find the lines that only you would write, so you keep them.</span><span class="ex"><q>My words came out like rice from a torn bag.</q> → Keep this. It's yours.</span></label>
+      </div>
+      <div class="acts"><button type="button" class="pill go" id="trainGo">Continue</button></div>
+      <p class="err" id="trainErr" role="status"></p>
+    </div>
+    <div class="step" id="stPrompt" hidden>
+      <p class="kick" id="spKick"></p>
+      <h1 id="spPrompt"></h1>
+      <p class="lede" id="spLede"></p>
+      <div class="acts"><button type="button" class="pill go" id="spStart">Start writing</button><button type="button" class="link" id="spTrain">Change what you're training</button></div>
+    </div>
+    <div class="step" id="stTwist" hidden>
+      <p class="kick">Round 2 · the twist</p>
+      <h1 id="stwText"></h1>
+      <p class="lede">Same moment, new rule. Write it under your first line.</p>
+      <div class="acts"><button type="button" class="pill go" id="stwGo">Write round 2</button></div>
+    </div>
+    <div class="step" id="stDone" hidden>
+      <p class="kick" id="sdKick"></p>
+      <h1>One good line, done.</h1>
+      <blockquote id="sdLines"></blockquote>
+      <div class="dots" id="sdDots"></div>
+      <p class="lede" id="sdNext" style="margin-top:18px"></p>
+      <div class="acts"><button type="button" class="pill go" id="sdGo">Preview tomorrow</button><button type="button" class="link" id="sdBack">Back to today's page</button></div>
+    </div>
+  </section>
+  <div class="cbar" id="cbar" role="toolbar" aria-label="Your writing">
+    <button type="button" class="ghost" id="cbTrain" title="Change what you're training"></button>
+    <button type="button" class="pill" id="cbCheck">Check with coach</button>
+    <button type="button" class="pill fix" id="cbNext">My line's ready</button>
+  </div>
   <main class="page">
     <div class="editor" id="editor">
       <section class="dayc" id="dayc" hidden aria-label="Today's challenge">
@@ -890,10 +975,7 @@ function setDay(n) {
   ch.texts[ch.day] = sheet.value;
   ch.day = Math.max(0, Math.min(DAYS.length - 1, n));
   loadText(ch.texts[ch.day] || "");
-  // This week's goals become the coach's goals.
-  const goals = WEEKS[DAYS[ch.day].week].goals;
-  goalBoxes.forEach((b) => (b.checked = goals.includes(b.value)));
-  saveCoach(); coach = []; closeCard(); coachStatus.textContent = "";
+  coach = []; closeCard(); coachStatus.textContent = "";
   dHint.textContent = ""; timerStart = 0; showTimer();
   saveCh(); renderDay();
 }
@@ -938,6 +1020,89 @@ dDone.addEventListener("click", () => {
   else { dHint.textContent = "That's 30 days. Your book is ready to make."; renderDay(); }
 });
 
+// ---- Coach room, step by step ----
+const flow = $("flow"), cbar = $("cbar");
+cbar.insertBefore(dTimer, $("cbCheck"));
+cbar.insertBefore(coachStatus, $("cbCheck"));
+const gcardBoxes = [...document.querySelectorAll("#gcards input")];
+function showStep(id) {
+  document.body.classList.toggle("flowing", !!id);
+  flow.hidden = !id;
+  for (const st of flow.querySelectorAll(".step")) st.hidden = st.id !== id;
+  if (id) flow.scrollTop = 0;
+}
+const chosenGoals = () => goalBoxes.filter((b) => b.checked).map((b) => b.value);
+const goalNames = (gs) => gs.map((g) => GOAL_LABEL[g]).join(", ");
+function updateBar() {
+  const gs = chosenGoals();
+  $("cbTrain").innerHTML = "";
+  $("cbTrain").append("Training: ");
+  const b = document.createElement("b"); b.textContent = gs.length ? goalNames(gs) : "nothing yet"; $("cbTrain").append(b);
+  $("cbNext").textContent = ch.unlocked[ch.day] ? "Finish today" : "My line's ready";
+}
+function openTrain() {
+  const rec = WEEKS[DAYS[ch.day].week].goals.filter((g) => g !== "voice");
+  gcardBoxes.forEach((b) => {
+    b.checked = goalBoxes.some((x) => x.value === b.value && x.checked);
+    const card = b.closest(".gcard"); card.querySelector(".rec")?.remove();
+    if (rec.includes(b.value)) card.insertAdjacentHTML("beforeend", '<span class="rec">This week</span>');
+  });
+  $("trainErr").textContent = "";
+  showStep("stTrain");
+}
+$("trainGo").addEventListener("click", () => {
+  const on = gcardBoxes.filter((b) => b.checked).map((b) => b.value);
+  if (!on.length) { $("trainErr").textContent = "Pick at least one."; return; }
+  goalBoxes.forEach((b) => (b.checked = on.includes(b.value)));
+  saveCoach();
+  try { localStorage.setItem("stage-coach-trained", "1"); } catch {}
+  coach = []; closeCard(); updateBar(); openPrompt();
+});
+gcardBoxes.forEach((b) => b.addEventListener("change", () => ($("trainErr").textContent = "")));
+function openPrompt() {
+  const dd = DAYS[ch.day];
+  $("spKick").textContent = `Day ${ch.day + 1} of 30 · ${WEEKS[dd.week].name}`;
+  $("spPrompt").textContent = dd.prompt;
+  const gs = chosenGoals();
+  $("spLede").textContent = `One line, about 15 minutes. Your coach is watching for: ${goalNames(gs)}.`;
+  showStep("stPrompt");
+}
+$("spStart").addEventListener("click", () => { showStep(null); updateBar(); renderDay(); sheet.focus(); sheet.setSelectionRange(sheet.value.length, sheet.value.length); });
+$("spTrain").addEventListener("click", openTrain);
+$("cbTrain").addEventListener("click", openTrain);
+$("cbCheck").addEventListener("click", () => coachGo.click());
+$("cbNext").addEventListener("click", () => {
+  if (!ch.unlocked[ch.day]) {
+    if (sheet.value.trim().length < 15) { coachStatus.textContent = "Write your line first."; sheet.focus(); return; }
+    const open = visible().filter((c) => c.goal !== "voice").length;
+    if (open) { coachStatus.textContent = `Your coach has ${open} note${open > 1 ? "s" : ""} left. Fix or keep ${open > 1 ? "them" : "it"} first.`; return; }
+    ch.unlocked[ch.day] = true; saveCh();
+    coach = []; closeCard(); coachStatus.textContent = "";
+    loadText(sheet.value.replace(/\s+$/, "") + "\n\n");
+    $("stwText").textContent = DAYS[ch.day].twist;
+    showStep("stTwist");
+    return;
+  }
+  if (!ch.done.includes(ch.day)) ch.done.push(ch.day);
+  ch.texts[ch.day] = sheet.value; saveCh();
+  $("sdKick").textContent = `Day ${ch.day + 1} of 30`;
+  $("sdLines").textContent = sheet.value.trim();
+  const dots = $("sdDots"); dots.textContent = "";
+  DAYS.forEach((_, i) => { const d = document.createElement("span"); if (ch.done.includes(i)) d.className = "done"; d.title = `Day ${i + 1}`; dots.append(d); });
+  const last = ch.day >= DAYS.length - 1;
+  $("sdNext").textContent = last ? "That's 30 days. Your book is ready to make." : `${ch.done.length} of 30 done. Day ${ch.day + 2} opens tomorrow.`;
+  $("sdGo").hidden = last;
+  showStep("stDone");
+});
+$("stwGo").addEventListener("click", () => { showStep(null); renderDay(); updateBar(); sheet.focus(); sheet.setSelectionRange(sheet.value.length, sheet.value.length); });
+$("sdGo").addEventListener("click", () => { setDay(ch.day + 1); updateBar(); openPrompt(); });
+$("sdBack").addEventListener("click", () => { showStep(null); renderDay(); });
+function startFlow() {
+  updateBar();
+  let trained = false; try { trained = localStorage.getItem("stage-coach-trained") === "1"; } catch {}
+  if (trained) openPrompt(); else openTrain();
+}
+
 // ---- Two rooms: choose before writing. Coach room = private, challenge + coach. Live room = readers, no AI.
 const roomChoice = $("roomChoice"), switchRoom = $("switchRoom");
 let curRoom = "", liveText = "";
@@ -961,7 +1126,8 @@ function enterRoom(room) {
   if (room === "coach") { if (curRoom === "live") sheet.value = ch.texts[ch.day] || ""; toggleChallenge(true); toggleCoach(true); }
   else { if (ch.on) { ch.texts[ch.day] = sheet.value; toggleChallenge(false); } toggleCoach(false); if (curRoom) loadText(liveText); }
   curRoom = room;
-  grow(); draw(); sheet.focus();
+  grow(); draw();
+  if (room === "coach") startFlow(); else sheet.focus();
 }
 function chooseRoom() {
   if ($("live").getAttribute("aria-pressed") === "true") { say("End your live session before switching rooms."); return; }
