@@ -56,11 +56,11 @@ type GoalId = keyof typeof GOALS;
 
 const AI_PHRASES = AI_PHRASE_CATEGORIES.flatMap((c) => c.phrases);
 
-function buildSystem(goals: GoalId[], firstLanguage: string): string {
+function buildSystem(goals: GoalId[], firstLanguage: string, task: string): string {
   const list = goals.map((g) => `- "${g}" (${GOALS[g].label}): ${GOALS[g].brief}`).join("\n");
   return `You are a warm, sharp creative writing teacher coaching someone who writes in English, often as a second language. The writer chose what they want to work on today. Coach ONLY on these goals:
 ${list}
-${goals.includes("noai") ? `\nPhrases that often signal AI-written text, for reference: ${AI_PHRASES.join("; ")}.\n` : ""}${firstLanguage ? `\nThe writer's first language is ${firstLanguage}. Use this only to understand their phrasing, mainly for "Keep your voice".\n` : ""}
+${goals.includes("noai") ? `\nPhrases that often signal AI-written text, for reference: ${AI_PHRASES.join("; ")}.\n` : ""}${firstLanguage ? `\nThe writer's first language is ${firstLanguage}. Use this only to understand their phrasing, mainly for "Keep your voice".\n` : ""}${task ? `\nThe writer is doing today's exercise from a 30-day writing challenge. ${task}\nCoach in light of the exercise: if a line breaks the twist (e.g. uses a banned word or misses a word limit), point that out under the most relevant goal.\n` : ""}
 Rules:
 - Never rewrite the writer's sentences and never write new sentences for them. Your job is to help them see, not to do it for them.
 - Every note points at one place in the text. "quote" must be copied EXACTLY from the text (verbatim, same case and punctuation), a few words to one sentence long, so the app can find it.
@@ -91,6 +91,7 @@ export async function POST(request: NextRequest) {
     );
     const firstLanguage = typeof body?.firstLanguage === "string" ? body.firstLanguage.replace(/[^\p{L}\s-]/gu, "").trim().slice(0, 40) : "";
 
+    const task = typeof body?.task === "string" ? body.task.slice(0, 600) : "";
     if (!goals.length) return NextResponse.json({ error: "Switch on at least one thing to work on." }, { status: 400 });
     if (text.trim().length < 20) return NextResponse.json({ error: "Write a little more first." }, { status: 400 });
     if (text.length > MAX_CHARS) return NextResponse.json({ error: `The coach reads up to ${MAX_CHARS} characters at a time.` }, { status: 400 });
@@ -98,7 +99,7 @@ export async function POST(request: NextRequest) {
     const message = await anthropic.messages.create({
       model: MODEL,
       max_tokens: 1500,
-      system: buildSystem(goals, firstLanguage),
+      system: buildSystem(goals, firstLanguage, task),
       messages: [{ role: "user", content: `<text>\n${text}\n</text>` }],
     });
     void logAiUsage({ feature: FEATURE, model: MODEL, usage: message.usage });

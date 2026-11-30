@@ -143,6 +143,31 @@
   .conn { font-size: 12px; color: var(--live); }
 
 
+  /* 30-day challenge: today's prompt sits above the page; the twist unlocks once round 1 is written. */
+  body.challenge .editor .sheet { padding-top: var(--dh, 280px); }
+  .dayc { position: absolute; top: 96px; left: 32px; right: 32px; z-index: 3; font-size: 14px; color: var(--ink); }
+  .dayc[hidden] { display: none; }
+  .dhd { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .dnav { display: inline-flex; align-items: center; gap: 4px; }
+  .dnav button { border: 0; background: none; color: var(--dim); font-size: 16px; padding: 0 4px; }
+  .dots { display: inline-flex; gap: 3px; flex-wrap: wrap; }
+  .dots button { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--faint); background: transparent; padding: 0; }
+  .dots button.done { background: var(--ink); border-color: var(--ink); }
+  .dots button.now { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--ink); }
+  .dtimer { margin-left: auto; }
+  .dnav { order: 3; flex-basis: 100%; margin-top: 2px; }
+  .dtimer.up { color: var(--live); }
+  .dprompt { font-family: var(--serif); font-weight: 400; font-size: clamp(18px, 1.6vw, 21px); line-height: 1.45; margin: 10px 0 0; }
+  .dtwist { margin-top: 12px; padding: 10px 14px; border-left: 3px solid rgb(59 110 214); background: rgb(59 110 214 / .07); animation: arrive .35s ease both; }
+  .dtwist[hidden] { display: none; }
+  .dtag { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: rgb(59 110 214); }
+  .dtwist p { margin: 3px 0 0; font-family: var(--serif); font-size: clamp(17px, 1.5vw, 20px); }
+  .dacts { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .dacts .pill { padding: 6px 14px; font-size: 13.5px; }
+  .dacts .pill.fix { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .dacts .pill[hidden] { display: none; }
+  .dhint { font-size: 12.5px; color: var(--dim); }
+  .dweek { font-size: 12.5px; color: var(--dim); margin-top: 4px; }
   /* Coach: the writer switches on goals; the coach highlights lines in each goal's colour and
      opens one card at a time, right under the line. It never rewrites. Private to the writer. */
   .g-precise { --g: 59 110 214; } .g-show { --g: 200 140 20; } .g-noai { --g: 196 64 110; } .g-voice { --g: 70 130 40; }
@@ -205,6 +230,7 @@
     </div>
     <button class="ghost hide-sm" id="copy" type="button">Copy audience link</button>
     <button class="ghost" id="wrapBtn" type="button" title="Show the recap, and reveal every note to the room">Wrap up &amp; reveal</button>
+    <button class="ghost" id="challengeBtn" type="button" aria-pressed="false" title="One good line a day, for 30 days">30 days</button>
     <button class="ghost" id="coachBtn" type="button" aria-expanded="false" title="Choose what to work on and get notes on your lines">Coach</button>
     <button class="ghost" id="cardsBtn" type="button" aria-expanded="false">Suggestions <span class="badge" id="badge">0</span></button>
     <button class="pill" id="live" type="button" aria-pressed="false"><span class="dot"></span><span id="liveLabel">Go live</span></button>
@@ -212,6 +238,13 @@
 
   <main class="page">
     <div class="editor" id="editor">
+      <section class="dayc" id="dayc" hidden aria-label="Today's challenge">
+        <div class="dhd"><span id="dLabel"></span><span class="dnav"><button type="button" id="dPrev" aria-label="Previous day">‹</button><span class="dots" id="dDots"></span><button type="button" id="dNext" aria-label="Next day">›</button></span><span class="dtimer" id="dTimer" title="15 minutes for today's line">15:00</span></div>
+        <p class="dprompt" id="dPrompt"></p>
+        <div class="dweek" id="dWeek"></div>
+        <div class="dtwist" id="dTwist" hidden><span class="dtag">Round 2 · the twist</span><p id="dTwistText"></p></div>
+        <div class="dacts"><button type="button" class="pill" id="dUnlock">My line's ready: unlock the twist</button><button type="button" class="pill fix" id="dDone" hidden>Finish today</button><span class="dhint" id="dHint" role="status"></span></div>
+      </section>
       <div class="sheet mirror" id="mirror" aria-hidden="true"></div>
       <textarea class="sheet" id="sheet" spellcheck="false" autocomplete="off" placeholder="Begin. Nobody sees this until you go live." aria-label="Your writing"></textarea>
       <div class="ccard" id="ccard" hidden role="dialog" aria-label="Coach note"></div>
@@ -766,7 +799,7 @@ coachGo.addEventListener("click", async () => {
   if (sheet.value.trim().length < 20) { coachStatus.textContent = "Write a little more first."; return; }
   coachGo.disabled = true; coachStatus.textContent = "Reading your writing…";
   try {
-    const res = await fetch("/api/stage/coach", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: sheet.value, goals, firstLanguage: $("flang").value.trim() }) });
+    const res = await fetch("/api/stage/coach", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: sheet.value, goals, firstLanguage: $("flang").value.trim(), task: challengeTask() }) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || "The coach couldn't read this just now. Try again.");
     coach = (data.items || []).map((it) => ({ goal: it.goal, quote: it.quote, note: it.note, options: it.options || [], start: -1, end: -1 }));
@@ -781,6 +814,95 @@ coachGo.addEventListener("click", async () => {
     coachGo.disabled = false;
   }
 });
+// ---- 30-day challenge: one prompt a day above the page; the twist unlocks once round 1 is written.
+import { DAYS, WEEKS } from "/stage/challenge.js";
+const dayc = $("dayc"), challengeBtn = $("challengeBtn"), dUnlock = $("dUnlock"), dDone = $("dDone"), dHint = $("dHint"), dTimer = $("dTimer");
+let ch = { on: false, day: 0, done: [], unlocked: {}, texts: {} };
+try { ch = { ...ch, ...JSON.parse(localStorage.getItem("stage-challenge") || "{}") }; } catch {}
+const saveCh = () => { try { localStorage.setItem("stage-challenge", JSON.stringify(ch)); } catch {} };
+let timerStart = 0, timerTick = 0;
+function challengeTask() {
+  if (!ch.on) return "";
+  const dd = DAYS[ch.day];
+  return `Day ${ch.day + 1} prompt: ${dd.prompt}` + (ch.unlocked[ch.day] ? ` Twist for round 2: ${dd.twist}` : "");
+}
+function renderDay() {
+  const dd = DAYS[ch.day], wk = WEEKS[dd.week];
+  $("dLabel").textContent = `Day ${ch.day + 1} of 30 · ${wk.name}`;
+  $("dPrompt").textContent = dd.prompt;
+  $("dWeek").textContent = wk.note || "";
+  $("dTwistText").textContent = dd.twist;
+  const un = !!ch.unlocked[ch.day];
+  $("dTwist").hidden = !un;
+  dUnlock.hidden = un; dDone.hidden = !un;
+  dDone.textContent = ch.done.includes(ch.day) ? "Done ✓ Next day" : "Finish today";
+  $("dPrev").disabled = ch.day === 0; $("dNext").disabled = ch.day === DAYS.length - 1;
+  const dots = $("dDots"); dots.textContent = "";
+  DAYS.forEach((_, i) => {
+    const b = document.createElement("button"); b.type = "button";
+    b.className = (ch.done.includes(i) ? "done" : "") + (i === ch.day ? " now" : "");
+    b.title = `Day ${i + 1}`; b.setAttribute("aria-label", `Day ${i + 1}`);
+    b.onclick = () => setDay(i);
+    dots.append(b);
+  });
+  requestAnimationFrame(() => { document.body.style.setProperty("--dh", (dayc.offsetHeight + 96 + 56) + "px"); grow(); draw(); });
+}
+function loadText(t) {
+  sheet.value = t; sheet.dispatchEvent(new Event("input"));
+}
+function setDay(n) {
+  ch.texts[ch.day] = sheet.value;
+  ch.day = Math.max(0, Math.min(DAYS.length - 1, n));
+  loadText(ch.texts[ch.day] || "");
+  // This week's goals become the coach's goals.
+  const goals = WEEKS[DAYS[ch.day].week].goals;
+  goalBoxes.forEach((b) => (b.checked = goals.includes(b.value)));
+  saveCoach(); coach = []; closeCard(); coachStatus.textContent = "";
+  dHint.textContent = ""; timerStart = 0; showTimer();
+  saveCh(); renderDay();
+}
+function showTimer() {
+  if (!timerStart) { dTimer.textContent = "15:00"; dTimer.classList.remove("up"); return; }
+  const left = Math.max(0, 15 * 60 - Math.floor((Date.now() - timerStart) / 1000));
+  dTimer.textContent = left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : "Time's up";
+  dTimer.classList.toggle("up", !left);
+}
+function toggleChallenge(on) {
+  ch.on = on ?? !ch.on;
+  document.body.classList.toggle("challenge", ch.on);
+  dayc.hidden = !ch.on;
+  challengeBtn.setAttribute("aria-pressed", String(ch.on));
+  sheet.placeholder = ch.on ? "Write your line here." : "Begin. Nobody sees this until you go live.";
+  saveCh();
+  if (ch.on) setDay(ch.day); else { grow(); draw(); }
+}
+challengeBtn.addEventListener("click", () => toggleChallenge());
+$("dPrev").addEventListener("click", () => setDay(ch.day - 1));
+$("dNext").addEventListener("click", () => setDay(ch.day + 1));
+sheet.addEventListener("input", () => {
+  if (!ch.on) return;
+  if (!timerStart && sheet.value.trim()) { timerStart = Date.now(); clearInterval(timerTick); timerTick = setInterval(showTimer, 1000); }
+  ch.texts[ch.day] = sheet.value; clearTimeout(saveCh.t); saveCh.t = setTimeout(saveCh, 400);
+});
+dUnlock.addEventListener("click", () => {
+  if (sheet.value.trim().length < 15) { dHint.textContent = "Write your line first."; sheet.focus(); return; }
+  const open = visible().filter((c) => c.goal !== "voice").length;
+  if (open) { dHint.textContent = `Your coach has ${open} note${open > 1 ? "s" : ""} left on this line. Fix or keep ${open > 1 ? "them" : "it"} first.`; return; }
+  ch.unlocked[ch.day] = true; saveCh();
+  dHint.textContent = "Write round 2 under your first line.";
+  const v = sheet.value.replace(/\s+$/, "");
+  loadText(v + "\n\n");
+  renderDay();
+  sheet.focus(); sheet.setSelectionRange(sheet.value.length, sheet.value.length);
+});
+dDone.addEventListener("click", () => {
+  if (!ch.done.includes(ch.day)) ch.done.push(ch.day);
+  saveCh();
+  if (ch.day < DAYS.length - 1) setDay(ch.day + 1);
+  else { dHint.textContent = "That's 30 days. Your book is ready to make."; renderDay(); }
+});
+if (ch.on) toggleChallenge(true);
+
 // ---- Room chat --------------------------------------------------------------------------
 const wchat = $("wchat"), wfeed = $("wchatFeed"), wN = $("wchatN");
 let wUnread = 0;
