@@ -143,39 +143,46 @@
   .conn { font-size: 12px; color: var(--live); }
 
 
-  /* Coach: the writer picks what to work on; notes point at lines and never rewrite them. Private to the writer. */
-  body.with-coach .page { padding-left: 330px; }
-  .coach {
-    position: fixed; top: 68px; left: 0; bottom: 70px; width: 310px; padding: 0 20px 20px;
-    border-right: 1px solid var(--line); background: rgba(245,240,232,.96); backdrop-filter: blur(6px);
-    transform: translateX(-100%); transition: transform .35s ease; overflow-y: auto; z-index: 4;
+  /* Coach: the writer switches on goals; the coach highlights lines in each goal's colour and
+     opens one card at a time, right under the line. It never rewrites. Private to the writer. */
+  .g-precise { --g: 59 110 214; } .g-show { --g: 200 140 20; } .g-noai { --g: 196 64 110; } .g-voice { --g: 70 130 40; }
+  .goalbar {
+    position: fixed; top: 64px; left: 50%; z-index: 4; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+    width: max-content; max-width: 94vw; padding: 7px 8px; border: 1px solid var(--line); border-radius: 999px; background: rgba(245,240,232,.95);
+    transform: translate(-50%, -12px); opacity: 0; pointer-events: none; transition: transform .3s ease, opacity .3s ease; font-size: 13.5px;
   }
-  body.with-coach .coach { transform: none; }
-  .coach h2 { position: sticky; top: 0; z-index: 1; background: var(--paper); padding: 10px 0; margin: 0 0 4px; font-weight: 400; color: var(--dim); display: flex; justify-content: space-between; align-items: center; }
-  .coach h2 button { border: 0; background: none; color: var(--dim); font-size: 18px; padding: 2px 6px; }
-  .coach-intro { font-size: 13px; color: var(--dim); line-height: 1.45; margin: 0 0 12px; }
-  .goal { display: flex; gap: 10px; align-items: flex-start; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 7px; background: #FBF8F3; cursor: pointer; }
-  .goal input { margin: 3px 0 0; accent-color: var(--ink); }
-  .goal b { display: block; font-weight: 500; font-size: 14px; }
-  .goal span { display: block; font-size: 12px; color: var(--dim); line-height: 1.4; margin-top: 1px; }
-  .goal:has(input:checked) { border-color: rgba(26,26,24,.4); background: #fff; }
-  .flang { display: block; font-size: 12px; color: var(--dim); margin: 10px 0 12px; }
-  .flang input { display: block; width: 100%; margin-top: 4px; border: 1px solid rgba(26,26,24,.18); border-radius: 8px; padding: 7px 9px; font: inherit; font-size: 13.5px; background: #fff; }
-  .coach-go { width: 100%; justify-content: center; background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .coach-go[disabled] { opacity: .5; cursor: default; }
-  .coach-status { font-size: 12.5px; color: var(--dim); margin: 10px 0 4px; min-height: 1em; }
-  .citem { border: 1px solid var(--line); border-radius: 6px; background: #FBF8F3; padding: 10px 11px; margin-top: 9px; font-size: 13px; line-height: 1.45; animation: arrive .35s ease both; }
-  .citem .g { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
-  .citem.g-voice .g { color: #3B6D11; }
-  .citem.g-noai .g { color: var(--live); }
-  .citem .q { display: block; margin: 5px 0 6px; padding-left: 9px; border-left: 2px solid var(--line); font-family: var(--serif); font-size: 15px; color: var(--ink); cursor: pointer; }
-  .citem .q:hover { border-left-color: var(--ink); }
-  .citem .opts { margin-top: 6px; color: var(--dim); }
-  .citem .opts em { font-style: normal; font-family: var(--serif); font-size: 14.5px; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; margin-left: 4px; }
-  .citem .done { margin-top: 7px; border: 0; background: none; padding: 0; font-size: 12px; color: var(--dim); }
-  .citem.changed { opacity: .55; }
-  .citem.changed .q::after { content: " · changed since"; font-family: var(--sans); font-size: 11px; color: var(--faint); }
-  @media (max-width: 1100px) { body.with-coach .page { padding-left: 0; } .coach { width: 86vw; } }
+  body.with-coach .goalbar { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+  .gchip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px 5px 9px; background: #FBF8F3; color: var(--dim); cursor: pointer; user-select: none; }
+  .gchip input { position: absolute; opacity: 0; pointer-events: none; }
+  .gchip i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid rgb(var(--g)); background: transparent; transition: background .2s; }
+  .gchip:has(input:checked) { color: var(--ink); border-color: rgb(var(--g) / .55); background: rgb(var(--g) / .08); }
+  .gchip:has(input:checked) i { background: rgb(var(--g)); }
+  .gchip:has(input:focus-visible) { outline: 2px solid rgb(var(--g)); outline-offset: 2px; }
+  .goalbar .flang { width: 130px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; background: #fff; color: var(--ink); }
+  .goalbar .go { background: var(--ink); color: var(--paper); border-color: var(--ink); padding: 6px 14px; }
+  .goalbar .go[disabled] { opacity: .5; }
+  .goalbar .status { position: absolute; top: 100%; left: 0; right: 0; margin: 8px 0 0; text-align: center; font-size: 12.5px; color: var(--dim); }
+  .goalbar .status:empty { display: none; }
+  body.with-coach .page { padding-top: 46px; }
+  .mirror mark { color: transparent; background: rgb(var(--g) / .16); border-bottom: 2px solid rgb(var(--g) / .7); border-radius: 2px; }
+  .mirror mark.cur { background: rgb(var(--g) / .3); }
+  .ccard {
+    position: absolute; z-index: 3; width: min(380px, 86vw); padding: 12px 14px 10px; border: 1px solid rgb(var(--g) / .45); border-top: 3px solid rgb(var(--g));
+    border-radius: 6px; background: #fffdf9; box-shadow: 0 8px 24px rgba(26,26,24,.08); font-size: 14px; line-height: 1.5; color: var(--ink); animation: arrive .25s ease both;
+  }
+  .ccard[hidden] { display: none; }
+  .ccard .hd { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--g)); margin-bottom: 5px; }
+  .ccard .hd button { border: 0; background: none; color: var(--dim); font-size: 15px; padding: 0 4px; }
+  .ccard .opts { margin-top: 7px; color: var(--dim); font-size: 13px; }
+  .ccard .opts em { font-style: normal; font-family: var(--serif); font-size: 15px; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; margin-left: 5px; background: #fff; }
+  .ccard .acts { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  .ccard .acts .pill { padding: 5px 12px; font-size: 13px; }
+  .ccard .acts .fix { background: rgb(var(--g)); border-color: rgb(var(--g)); color: #fff; }
+  .ccard .nav { margin-left: auto; display: flex; gap: 2px; }
+  .ccard .nav button { border: 0; background: none; color: var(--dim); font-size: 16px; padding: 2px 6px; }
+  .ccard .nav button:disabled { opacity: .3; }
+  @media (max-width: 1000px) { .goalbar { border-radius: 14px; } body.with-coach .page { padding-top: 150px; } }
+  @media (max-width: 600px) { .goalbar .flang { width: 100%; } body.with-coach .page { padding-top: 200px; } }
   @media (max-width: 1100px) {
     .gutter { left: auto; right: 8px; width: 230px; }
   }
@@ -207,6 +214,7 @@
     <div class="editor" id="editor">
       <div class="sheet mirror" id="mirror" aria-hidden="true"></div>
       <textarea class="sheet" id="sheet" spellcheck="false" autocomplete="off" placeholder="Begin. Nobody sees this until you go live." aria-label="Your writing"></textarea>
+      <div class="ccard" id="ccard" hidden role="dialog" aria-label="Coach note"></div>
       <div class="gutter" id="gutter"></div>
     </div>
   </main>
@@ -219,18 +227,15 @@
     <p class="sub" id="freeSub" hidden>Freeform</p>
     <div id="list"></div>
   </aside>
-  <aside class="coach" id="coach" aria-label="Coach">
-    <h2 class="mono">Coach <button type="button" id="coachClose" aria-label="Close coach">×</button></h2>
-    <p class="coach-intro">Pick what you want to work on. The coach points at your lines and explains why. It never writes for you, and only you see it.</p>
-    <label class="goal"><input type="checkbox" value="precise"><div><b>Precise words</b><span>Spots vague words and offers sharper ones to choose from.</span></div></label>
-    <label class="goal"><input type="checkbox" value="show"><div><b>Show, don't tell</b><span>Finds lines that tell a feeling, and asks what you'd show instead.</span></div></label>
-    <label class="goal"><input type="checkbox" value="noai"><div><b>No AI phrases</b><span>Catches stock phrases that make writing sound machine-made.</span></div></label>
-    <label class="goal"><input type="checkbox" value="voice"><div><b>Keep your voice</b><span>Marks lines that sound like you, so you keep them.</span></div></label>
-    <label class="flang">Your first language (optional)<input id="flang" maxlength="40" placeholder="e.g. Mandarin, Spanish, Dutch" autocomplete="off"></label>
-    <button type="button" class="pill coach-go" id="coachGo">Check my writing</button>
-    <p class="coach-status" id="coachStatus" role="status"></p>
-    <div id="coachList"></div>
-  </aside>
+  <div class="goalbar" id="goalbar" role="group" aria-label="Coach: what to work on">
+    <label class="gchip g-precise" title="Spots vague words and offers sharper ones"><input type="checkbox" value="precise"><i></i>Precise words</label>
+    <label class="gchip g-show" title="Finds lines that tell a feeling, asks what you'd show"><input type="checkbox" value="show"><i></i>Show, don't tell</label>
+    <label class="gchip g-noai" title="Catches stock phrases that sound machine-made"><input type="checkbox" value="noai"><i></i>No AI phrases</label>
+    <label class="gchip g-voice" title="Marks lines that sound like you, so you keep them"><input type="checkbox" value="voice"><i></i>Keep your voice</label>
+    <input class="flang" id="flang" maxlength="40" placeholder="First language" title="Your first language (optional)" autocomplete="off" aria-label="Your first language (optional)">
+    <button type="button" class="pill go" id="coachGo">Check</button>
+    <p class="status" id="coachStatus" role="status"></p>
+  </div>
   <div class="floats" id="floats" aria-hidden="true"></div>
   <div class="toast" id="toast" role="status"></div>
   <div class="recap" id="recap" role="dialog" aria-modal="true" aria-labelledby="recapTitle" hidden>
@@ -460,7 +465,7 @@ function draw() {
     div.dataset.line = ids[i];
     const span = document.createElement("span");
     span.className = "mt";
-    span.textContent = r.text || "​";
+    fillCoach(span, r);
     div.append(span);
     mirror.append(div);
   });
@@ -484,6 +489,7 @@ function draw() {
     gutter.append(c);
   });
   drawPanel(ranges);
+  placeCard();
 }
 
 // ---- The panel: line notes grouped by line (newest activity first), then freeform cards.
@@ -647,36 +653,113 @@ function addCard(text, context = "") {
   if (!document.body.classList.contains("with-cards")) { unread++; badge.textContent = unread; badge.classList.add("on"); }
 }
 
-// ---- Coach: goals the writer switches on; notes on lines, never rewrites. Private to this tab.
-const coachEl = $("coach"), coachBtn = $("coachBtn"), coachGo = $("coachGo"), coachStatus = $("coachStatus"), coachList = $("coachList");
-const goalBoxes = [...coachEl.querySelectorAll(".goal input")];
+// ---- Coach: goals the writer switches on. Each note is highlighted in its goal's colour, and opens
+// one card at a time right under its line. Never rewrites. Private to this tab.
+const coachBtn = $("coachBtn"), coachGo = $("coachGo"), coachStatus = $("coachStatus"), ccard = $("ccard");
+const goalBoxes = [...document.querySelectorAll("#goalbar .gchip input")];
 const GOAL_LABEL = { precise: "Precise words", show: "Show, don't tell", noai: "No AI phrases", voice: "Keep your voice" };
+let coach = [];  // [{goal, quote, note, options, start, end}]
+let cur = -1;    // which card is open
 try {
   const pref = JSON.parse(localStorage.getItem("stage-coach") || "null");
-  const on = pref && Array.isArray(pref.goals) ? pref.goals : ["precise", "voice"];
+  const on = pref && Array.isArray(pref.goals) ? pref.goals : ["precise", "show"];
   goalBoxes.forEach((b) => (b.checked = on.includes(b.value)));
   $("flang").value = (pref && pref.lang) || "";
 } catch {}
 const saveCoach = () => { try { localStorage.setItem("stage-coach", JSON.stringify({ goals: goalBoxes.filter((b) => b.checked).map((b) => b.value), lang: $("flang").value.trim() })); } catch {} };
-goalBoxes.forEach((b) => b.addEventListener("change", saveCoach));
+goalBoxes.forEach((b) => b.addEventListener("change", () => { saveCoach(); draw(); }));
 $("flang").addEventListener("change", saveCoach);
 function toggleCoach(open) {
   const on = open ?? !document.body.classList.contains("with-coach");
   document.body.classList.toggle("with-coach", on);
   coachBtn.setAttribute("aria-expanded", String(on));
-  setTimeout(draw, 380);
+  if (!on) closeCard();
+  draw();
 }
 coachBtn.addEventListener("click", () => toggleCoach());
-$("coachClose").addEventListener("click", () => { toggleCoach(false); sheet.focus(); });
-function markChanged() { for (const el of coachList.children) el.classList.toggle("changed", !sheet.value.includes(el.dataset.quote)); }
-sheet.addEventListener("input", () => { clearTimeout(markChanged.t); markChanged.t = setTimeout(markChanged, 250); });
-function showQuote(q) {
-  const i = sheet.value.indexOf(q);
-  if (i < 0) { say("That line has changed since."); return; }
-  sheet.focus(); sheet.setSelectionRange(i, i + q.length);
-  const r = lineRanges(sheet.value).findIndex((x) => i >= x.start && i <= x.end);
-  mirror.children[r]?.scrollIntoView({ block: "center", behavior: "smooth" });
+const goalOn = (g) => goalBoxes.some((b) => b.value === g && b.checked);
+// Find each note's quote in the current text; notes whose line has changed drop out.
+function locate() {
+  const text = sheet.value, used = [];
+  for (const c of coach) {
+    let i = text.indexOf(c.quote);
+    while (i >= 0 && used.some(([s, e]) => i < e && i + c.quote.length > s)) i = text.indexOf(c.quote, i + 1);
+    c.start = i; c.end = i < 0 ? -1 : i + c.quote.length;
+    if (i >= 0) used.push([c.start, c.end]);
+  }
 }
+const visible = () => (document.body.classList.contains("with-coach") ? coach.filter((c) => c.start >= 0 && goalOn(c.goal)) : []);
+function fillCoach(span, r) {
+  const marks = visible().filter((c) => c.start >= r.start && c.end <= r.end).sort((a, b) => a.start - b.start);
+  if (!marks.length) { span.textContent = r.text || "\u200b"; return; }
+  let at = r.start;
+  for (const c of marks) {
+    if (c.start > at) span.append(sheet.value.slice(at, c.start));
+    const m = document.createElement("mark");
+    m.className = "g-" + c.goal + (coach[cur] === c ? " cur" : "");
+    m.textContent = c.quote;
+    m.dataset.ci = coach.indexOf(c);
+    span.append(m);
+    at = c.end;
+  }
+  if (at < r.end) span.append(sheet.value.slice(at, r.end));
+}
+function openCard(i) {
+  cur = i;
+  const c = coach[i], list = visible(), n = list.indexOf(c);
+  ccard.className = "ccard g-" + c.goal;
+  ccard.textContent = "";
+  const hd = document.createElement("div"); hd.className = "hd";
+  hd.append(`${n + 1} of ${list.length} · ${GOAL_LABEL[c.goal]}`);
+  const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Close"); x.onclick = closeCard; hd.append(x);
+  const body = document.createElement("div"); body.textContent = c.note;
+  ccard.append(hd, body);
+  if (c.options.length) {
+    const o = document.createElement("div"); o.className = "opts"; o.append("Try:");
+    for (const w of c.options) { const e = document.createElement("em"); e.textContent = w; o.append(e); }
+    ccard.append(o);
+  }
+  const acts = document.createElement("div"); acts.className = "acts";
+  const mk = (label, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "pill " + cls; b.textContent = label; b.onclick = fn; return b; };
+  if (c.goal === "voice") acts.append(mk("Keep it", "fix", () => resolve(c, false)));
+  else acts.append(mk("I'll fix it", "fix", () => resolve(c, true)), mk("Keep it", "", () => resolve(c, false)));
+  const nav = document.createElement("div"); nav.className = "nav";
+  const prev = document.createElement("button"); prev.type = "button"; prev.textContent = "‹"; prev.setAttribute("aria-label", "Previous note"); prev.disabled = n <= 0; prev.onclick = () => openCard(coach.indexOf(list[n - 1]));
+  const next = document.createElement("button"); next.type = "button"; next.textContent = "›"; next.setAttribute("aria-label", "Next note"); next.disabled = n >= list.length - 1; next.onclick = () => openCard(coach.indexOf(list[n + 1]));
+  nav.append(prev, next); acts.append(nav); ccard.append(acts);
+  ccard.hidden = false;
+  draw();
+  const m = mirror.querySelector(`mark[data-ci="${i}"]`);
+  m?.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+function closeCard() { cur = -1; ccard.hidden = true; draw(); }
+function placeCard() {
+  if (ccard.hidden || cur < 0) return;
+  const m = mirror.querySelector(`mark[data-ci="${cur}"]`);
+  if (!m) { ccard.hidden = true; cur = -1; return; }
+  const ed = $("editor"), w = ccard.offsetWidth || 380;
+  ccard.style.top = (mirror.offsetTop + m.offsetTop + m.offsetHeight + 8) + "px";
+  ccard.style.left = Math.max(16, Math.min(m.offsetLeft + mirror.offsetLeft, ed.clientWidth - w - 16)) + "px";
+}
+function resolve(c, fix) {
+  const list = visible(), n = list.indexOf(c);
+  coach = coach.filter((x) => x !== c);
+  const rest = visible();
+  if (fix && c.start >= 0) { closeCard(); sheet.focus(); sheet.setSelectionRange(c.start, c.end); }
+  else if (rest.length) openCard(coach.indexOf(rest[Math.min(n, rest.length - 1)]));
+  else closeCard();
+  coachStatus.textContent = rest.length ? `${rest.length} note${rest.length > 1 ? "s" : ""} left. Click a highlight to open it.` : "All done for these goals.";
+}
+// Clicking inside a highlight opens its card (the textarea sits on top, so go by the caret).
+sheet.addEventListener("click", () => {
+  if (!document.body.classList.contains("with-coach")) return;
+  const at = sheet.selectionStart;
+  if (sheet.selectionEnd !== at) return;
+  const hit = visible().find((c) => at >= c.start && at <= c.end);
+  if (hit) openCard(coach.indexOf(hit));
+});
+sheet.addEventListener("input", () => { if (coach.length) { locate(); if (cur >= 0 && coach[cur].start < 0) closeCard(); } });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ccard.hidden) closeCard(); });
 coachGo.addEventListener("click", async () => {
   const goals = goalBoxes.filter((b) => b.checked).map((b) => b.value);
   if (!goals.length) { coachStatus.textContent = "Switch on at least one thing to work on."; return; }
@@ -686,34 +769,18 @@ coachGo.addEventListener("click", async () => {
     const res = await fetch("/api/stage/coach", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: sheet.value, goals, firstLanguage: $("flang").value.trim() }) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || "The coach couldn't read this just now. Try again.");
-    coachList.textContent = "";
-    const items = data.items || [];
-    coachStatus.textContent = items.length ? `${items.length} note${items.length > 1 ? "s" : ""}. Click a line to find it.` : "Nothing to flag for these goals. Keep going.";
-    for (const it of items) {
-      const el = document.createElement("div");
-      el.className = "citem g-" + it.goal; el.dataset.quote = it.quote;
-      const g = document.createElement("span"); g.className = "g"; g.textContent = GOAL_LABEL[it.goal] || it.goal;
-      const q = document.createElement("span"); q.className = "q"; q.textContent = it.quote; q.title = "Find this in your text";
-      q.addEventListener("click", () => showQuote(it.quote));
-      const n = document.createElement("div"); n.textContent = it.note;
-      el.append(g, q, n);
-      if (it.options && it.options.length) {
-        const o = document.createElement("div"); o.className = "opts"; o.append("Try:");
-        for (const w of it.options) { const e = document.createElement("em"); e.textContent = w; o.append(e); }
-        el.append(o);
-      }
-      const d = document.createElement("button"); d.type = "button"; d.className = "done"; d.textContent = "Done";
-      d.addEventListener("click", () => el.remove());
-      el.append(d);
-      coachList.append(el);
-    }
+    coach = (data.items || []).map((it) => ({ goal: it.goal, quote: it.quote, note: it.note, options: it.options || [], start: -1, end: -1 }));
+    locate();
+    const list = visible().sort((a, b) => a.start - b.start);
+    coach = [...list, ...coach.filter((c) => !list.includes(c))];
+    coachStatus.textContent = list.length ? `${list.length} note${list.length > 1 ? "s" : ""}. One at a time.` : "Nothing to flag for these goals. Keep going.";
+    if (list.length) openCard(0); else { closeCard(); }
   } catch (e) {
     coachStatus.textContent = e.message;
   } finally {
     coachGo.disabled = false;
   }
 });
-
 // ---- Room chat --------------------------------------------------------------------------
 const wchat = $("wchat"), wfeed = $("wchatFeed"), wN = $("wchatN");
 let wUnread = 0;
