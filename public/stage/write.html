@@ -143,9 +143,27 @@
   .conn { font-size: 12px; color: var(--live); }
 
 
+  /* Two rooms. Before writing, you choose: a private room with the coach, or the live room with readers.
+     Each room only shows its own tools. */
+  .roomchoice { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 24px; background: var(--paper); }
+  .roomchoice[hidden] { display: none; }
+  .roomchoice h1 { margin: 0; font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.2vw, 40px); text-align: center; }
+  .rooms { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 340px)); gap: 18px; justify-content: center; width: 100%; }
+  .room { text-align: left; border: 1px solid var(--line); border-radius: 10px; background: #FBF8F3; padding: 22px 22px 20px; color: var(--ink); transition: border-color .2s, transform .2s; }
+  .room:hover, .room:focus-visible { border-color: var(--ink); transform: translateY(-2px); }
+  .room .rk { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .room b { display: block; font-family: var(--serif); font-weight: 400; font-size: 26px; margin: 6px 0 8px; }
+  .room p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--dim); }
+  .room ul { margin: 12px 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; color: var(--ink); }
+  body.choosing .corner.tr, body.choosing .page, body.choosing #wchat { visibility: hidden; }
+  body.mode-coach #watchers, body.mode-coach .modes, body.mode-coach #copy, body.mode-coach #wrapBtn,
+  body.mode-coach #cardsBtn, body.mode-coach #live, body.mode-coach #wchat, body.mode-coach #cards, body.mode-coach #floats, body.mode-coach #conn { display: none !important; }
+  body.mode-live #challengeBtn, body.mode-live #coachBtn, body.mode-live .goalbar, body.mode-live .dayc { display: none !important; }
+  .roomname { color: var(--dim); }
+  #switchRoom { font-size: 13px; }
   /* 30-day challenge: today's prompt sits above the page; the twist unlocks once round 1 is written. */
   body.challenge .editor .sheet { padding-top: var(--dh, 280px); }
-  .dayc { position: absolute; top: 96px; left: 32px; right: 32px; z-index: 3; font-size: 14px; color: var(--ink); }
+  .dayc { position: absolute; top: 96px; transition: top .3s ease; left: 32px; right: 32px; z-index: 3; font-size: 14px; color: var(--ink); }
   .dayc[hidden] { display: none; }
   .dhd { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
   .dnav { display: inline-flex; align-items: center; gap: 4px; }
@@ -154,6 +172,7 @@
   .dots button { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--faint); background: transparent; padding: 0; }
   .dots button.done { background: var(--ink); border-color: var(--ink); }
   .dots button.now { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--ink); }
+  body.with-coach .dayc { top: 150px; }
   .dtimer { margin-left: auto; }
   .dnav { order: 3; flex-basis: 100%; margin-top: 2px; }
   .dtimer.up { color: var(--live); }
@@ -220,7 +239,7 @@
 </style>
 </head>
 <body>
-  <div class="corner tl"><a class="mark" href="/stage" title="Start a new stage">accent<i>.</i></a><span class="mono hide-sm">the stage</span></div>
+  <div class="corner tl"><a class="mark" href="/stage" title="Start a new stage">accent<i>.</i></a><span class="mono hide-sm roomname" id="roomName">the stage</span><button class="ghost" id="switchRoom" type="button" hidden>Switch room</button></div>
   <div class="corner tr">
     <span class="conn" id="conn"></span>
     <span class="watchers mono" id="watchers">0 watching</span>
@@ -236,6 +255,21 @@
     <button class="pill" id="live" type="button" aria-pressed="false"><span class="dot"></span><span id="liveLabel">Go live</span></button>
   </div>
 
+  <section class="roomchoice" id="roomChoice" hidden aria-labelledby="rcTitle">
+    <h1 id="rcTitle">How do you want to write today?</h1>
+    <div class="rooms">
+      <button type="button" class="room" data-room="coach">
+        <span class="rk">Private</span><b>Write with your coach</b>
+        <p>Just you and today's prompt. The coach shows you why each edit works. It never writes for you.</p>
+        <ul><li>The 30-day challenge</li><li>Pick what to work on</li><li>Nobody else sees it</li></ul>
+      </button>
+      <button type="button" class="room" data-room="live">
+        <span class="rk">With readers</span><b>Go live</b>
+        <p>Write in front of a room. Readers watch your words appear, react and leave notes on your lines.</p>
+        <ul><li>Share a link to your room</li><li>See reactions as you write</li><li>No AI in this room</li></ul>
+      </button>
+    </div>
+  </section>
   <main class="page">
     <div class="editor" id="editor">
       <section class="dayc" id="dayc" hidden aria-label="Today's challenge">
@@ -707,7 +741,7 @@ function toggleCoach(open) {
   document.body.classList.toggle("with-coach", on);
   coachBtn.setAttribute("aria-expanded", String(on));
   if (!on) closeCard();
-  draw();
+  if (ch.on) setTimeout(renderDay, 320); else draw();
 }
 coachBtn.addEventListener("click", () => toggleCoach());
 const goalOn = (g) => goalBoxes.some((b) => b.value === g && b.checked);
@@ -845,7 +879,7 @@ function renderDay() {
     b.onclick = () => setDay(i);
     dots.append(b);
   });
-  requestAnimationFrame(() => { document.body.style.setProperty("--dh", (dayc.offsetHeight + 96 + 56) + "px"); grow(); draw(); });
+  requestAnimationFrame(() => { document.body.style.setProperty("--dh", (dayc.offsetTop + dayc.offsetHeight + 56) + "px"); grow(); draw(); });
 }
 function loadText(t) {
   sheet.value = t; sheet.dispatchEvent(new Event("input"));
@@ -901,7 +935,31 @@ dDone.addEventListener("click", () => {
   if (ch.day < DAYS.length - 1) setDay(ch.day + 1);
   else { dHint.textContent = "That's 30 days. Your book is ready to make."; renderDay(); }
 });
-if (ch.on) toggleChallenge(true);
+
+// ---- Two rooms: choose before writing. Coach room = private, challenge + coach. Live room = readers, no AI.
+const roomChoice = $("roomChoice"), switchRoom = $("switchRoom");
+let curRoom = "", liveText = "";
+function enterRoom(room) {
+  const u = new URL(location.href); u.searchParams.set("room", room); window.history.replaceState(null, "", u);
+  document.body.classList.remove("choosing", "mode-coach", "mode-live");
+  document.body.classList.add("mode-" + room);
+  roomChoice.hidden = true; switchRoom.hidden = false;
+  $("roomName").textContent = room === "coach" ? "with your coach" : "the live room";
+  // Each room keeps its own page: the coach room's lines never show up in the live room.
+  if (curRoom === "live") liveText = sheet.value;
+  if (room === "coach") { if (curRoom === "live") sheet.value = ch.texts[ch.day] || ""; toggleChallenge(true); toggleCoach(true); }
+  else { if (ch.on) { ch.texts[ch.day] = sheet.value; toggleChallenge(false); } toggleCoach(false); if (curRoom) loadText(liveText); }
+  curRoom = room;
+  grow(); draw(); sheet.focus();
+}
+function chooseRoom() {
+  if ($("live").getAttribute("aria-pressed") === "true") { say("End your live session before switching rooms."); return; }
+  document.body.classList.add("choosing"); roomChoice.hidden = false; switchRoom.hidden = true;
+  roomChoice.querySelector(".room").focus();
+}
+roomChoice.querySelectorAll(".room").forEach((b) => b.addEventListener("click", () => enterRoom(b.dataset.room)));
+switchRoom.addEventListener("click", chooseRoom);
+{ const r = new URLSearchParams(location.search).get("room"); if (r === "coach" || r === "live") enterRoom(r); else chooseRoom(); }
 
 // ---- Room chat --------------------------------------------------------------------------
 const wchat = $("wchat"), wfeed = $("wchatFeed"), wN = $("wchatN");
