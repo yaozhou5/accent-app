@@ -163,6 +163,95 @@
   body.mode-live #challengeBtn, body.mode-live #coachBtn, body.mode-live .goalbar, body.mode-live .dayc { display: none !important; }
   .roomname { color: var(--dim); }
   #switchRoom { font-size: 13px; }
+  /* Coach room, step by step: choose what to train, see today's prompt, write, twist, done.
+     The writing page itself stays quiet: the prompt above, your line, and one bar at the bottom. */
+  body.mode-coach .goalbar, body.mode-coach .dhd, body.mode-coach .dweek, body.mode-coach .dacts,
+  body.mode-coach #challengeBtn, body.mode-coach #coachBtn { display: none !important; }
+  body.mode-coach .page { padding-top: 0 !important; }
+  body.mode-coach .dayc { top: 92px !important; }
+  body.mode-coach .dprompt { font-size: clamp(16px, 1.3vw, 18px); color: var(--dim); margin: 0; }
+  body.mode-coach.flowing .corner.tr, body.mode-coach.flowing .page { visibility: hidden; }
+  .flow { position: fixed; inset: 0; z-index: 15; overflow-y: auto; background: var(--paper); display: flex; justify-content: center; padding: 96px 24px 48px; }
+  .flow[hidden] { display: none; }
+  .step { width: 100%; max-width: 720px; }
+  .step[hidden] { display: none; }
+  .step .kick { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin: 0 0 14px; }
+  .step h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3vw, 40px); line-height: 1.25; margin: 0 0 14px; }
+  .step .lede { font-size: 16px; line-height: 1.55; color: var(--dim); margin: 0 0 26px; max-width: 600px; }
+  .step .acts { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 26px; }
+  .step .acts .pill { padding: 10px 22px; font-size: 15px; }
+  .step .acts .go { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .step .link { border: 0; background: none; padding: 0; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
+  .step .err { color: var(--live); font-size: 13.5px; margin: 10px 0 0; min-height: 1em; }
+  .lpickl { display: block; font-size: 13px; color: var(--dim); margin: 0 0 6px; }
+  .lother { display: block; width: min(360px, 100%); border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; font: inherit; font-size: 15px; background: #fff; color: var(--ink); }
+  .lother[hidden] { display: none; }
+  .tlang { display: flex; justify-content: flex-start; align-items: center; gap: 8px; margin: 6px 0 0; padding: 9px 10px 4px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--dim); }
+  .tlang b { font-weight: 500; color: var(--ink); }
+  .tlang button { margin-left: auto; border: 0; background: none; padding: 0; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; font-size: 12.5px; }
+  .gcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .gcard { position: relative; display: block; border: 1px solid var(--line); border-radius: 10px; background: #FBF8F3; padding: 16px 18px 16px 46px; cursor: pointer; transition: border-color .2s, background .2s; }
+  .gcard input { position: absolute; left: 18px; top: 19px; width: 16px; height: 16px; accent-color: rgb(var(--g)); }
+  .gcard b { display: block; font-weight: 500; font-size: 16px; }
+  .gcard .why { display: block; font-size: 14px; line-height: 1.45; color: var(--dim); margin-top: 3px; }
+  .gcard .ex { display: block; margin-top: 10px; padding: 8px 10px; border-left: 3px solid rgb(var(--g) / .6); background: rgb(var(--g) / .07); font-size: 13px; line-height: 1.45; color: var(--ink); }
+  .gcard .ex q { font-family: var(--serif); font-size: 15px; quotes: "\201C" "\201D"; }
+  .gcard .rec { display: inline-block; margin-top: 8px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--g)); border: 1px solid rgb(var(--g) / .4); border-radius: 999px; padding: 1px 7px; }
+  .gcard:has(input:checked) { border-color: rgb(var(--g) / .6); background: #fff; }
+  .step blockquote { margin: 0; padding: 14px 18px; border-left: 3px solid var(--ink); background: #FBF8F3; font-family: var(--serif); font-size: 20px; line-height: 1.55; white-space: pre-wrap; }
+  .step .dots { margin-top: 22px; gap: 5px; }
+  .step .dots span { width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--faint); display: inline-block; }
+  .step .dots span.done { background: var(--ink); border-color: var(--ink); }
+  /* Writing page hierarchy: settings top-right (what you're training, time), tools bottom-left
+     (ask the coach), the next step bottom-right. */
+  .ctop { position: fixed; top: 18px; right: 24px; z-index: 6; display: none; align-items: center; gap: 12px; }
+  body.mode-coach .ctop { display: flex; }
+  body.mode-coach.flowing .ctop { visibility: hidden; }
+  .ctop .dtimer { margin: 0; font-family: var(--mono); font-size: 12px; color: var(--dim); }
+  .ctools { position: absolute; left: 32px; z-index: 2; display: none; align-items: center; gap: 12px; }
+  body.mode-coach .ctools { display: flex; }
+  .ctools .pill { padding: 7px 16px; font-size: 13.5px; }
+  .ctools .status { color: var(--dim); font-size: 13px; max-width: 420px; }
+  .ctools .status:empty { display: none; }
+  .ctop .nextb { background: var(--ink); color: var(--paper); border-color: var(--ink); padding: 8px 18px; font-size: 14px; }
+  .csteps { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 6; display: none; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--dim); }
+  body.mode-coach .csteps { display: flex; }
+  body.mode-coach.flowing .csteps { visibility: hidden; }
+  .csteps li[data-s] { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 6px; border-radius: 999px; border: 1px solid var(--line); }
+  .csteps li span { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; border: 1px solid var(--faint); }
+  .csteps li.now { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+  .csteps li.now span { border-color: var(--paper); }
+  .csteps li.past { color: var(--ink); }
+  .csteps li.past span { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .csteps .sep { width: 18px; height: 1px; background: var(--faint); }
+  .tbtn svg { flex: none; }
+  .tdots { display: inline-flex; gap: 3px; margin-left: 2px; }
+  .tdots i { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--g)); }
+  .dround { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin: 0 0 6px; display: none; }
+  body.mode-coach .dround { display: block; }
+  body.mode-coach .sheet { padding-bottom: 40vh; }
+  .tsel { position: relative; }
+  .tbtn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 4px 6px; border-radius: 999px; color: var(--dim); font-size: 13px; }
+  .tbtn:hover, .tbtn[aria-expanded="true"] { background: rgba(26,26,24,.05); }
+  .ttag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; border: 1px solid rgb(var(--g) / .45); background: rgb(var(--g) / .08); color: var(--ink); font-size: 12.5px; }
+  .ttag i { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--g)); }
+  .tbtn .car { font-size: 10px; margin-left: 2px; }
+  .tmenu { position: absolute; top: calc(100% + 10px); right: 0; width: 290px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: #fffdf9; box-shadow: 0 10px 30px rgba(26,26,24,.1); animation: arrive .2s ease both; }
+  .tmenu[hidden] { display: none; }
+  .thd { margin: 4px 8px 6px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .titem { display: flex; align-items: flex-start; gap: 10px; padding: 9px 10px; border-radius: 8px; cursor: pointer; }
+  .titem:hover { background: rgb(var(--g) / .07); }
+  .titem input { position: absolute; opacity: 0; pointer-events: none; }
+  .titem i { flex: none; width: 16px; height: 16px; margin-top: 2px; border-radius: 4px; border: 1.5px solid rgb(var(--g)); display: grid; place-items: center; }
+  .titem:has(input:checked) i { background: rgb(var(--g)); }
+  .titem:has(input:checked) i::after { content: "✓"; color: #fff; font-size: 11px; font-style: normal; line-height: 1; }
+  .titem:has(input:focus-visible) { outline: 2px solid rgb(var(--g)); }
+  .titem span { font-size: 12.5px; line-height: 1.4; color: var(--dim); }
+  .titem b { display: block; font-weight: 500; font-size: 14px; color: var(--ink); }
+  body.mode-coach .sheet { padding-bottom: 50vh; }
+  @media (max-width: 900px) { .csteps { top: 56px; } .csteps li[data-s] { padding: 3px 8px 3px 4px; font-size: 12px; } body.mode-coach .dayc { top: 104px !important; } }
+  .csteps li { white-space: nowrap; }
+  @media (max-width: 600px) { .csteps .sep { width: 8px; } .ctop .dtimer, #switchRoom { display: none; } .tbtn { font-size: 0; gap: 4px; } .tbtn svg { width: 18px; height: 18px; } }
   /* 30-day challenge: today's prompt sits above the page; the twist unlocks once round 1 is written. */
   body.challenge .editor .sheet { padding-top: var(--dh, 280px); }
   .dayc { position: absolute; top: 96px; transition: top .3s ease; left: 32px; right: 32px; z-index: 3; font-size: 14px; color: var(--ink); }
@@ -217,6 +306,22 @@
     border-radius: 6px; background: #fffdf9; box-shadow: 0 8px 24px rgba(26,26,24,.08); font-size: 14px; line-height: 1.5; color: var(--ink); animation: arrive .25s ease both;
   }
   .ccard[hidden] { display: none; }
+  .ccard .cnote { font-size: 14.5px; }
+  .ccard .hd .back { border: 0; background: none; padding: 0; margin-right: auto; color: rgb(var(--g)); font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; }
+  .ccard .hd span { margin-right: 8px; }
+  .langlink { border: 0; background: none; padding: 0 2px; color: rgb(var(--g)); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+  .bq { margin: 2px 0 8px; font-size: 14px; }
+  .bq q { font-family: var(--serif); quotes: "\201C" "\201D"; }
+  .brow { display: flex; gap: 6px; }
+  .brow input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 15px; background: #fff; color: var(--ink); }
+  .brow .pill { padding: 5px 14px; font-size: 13px; }
+  .bmean { margin: 10px 0 8px; font-size: 13px; color: var(--dim); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .bchips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .bopt { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; background: #fff; font-family: var(--serif); font-size: 15px; color: var(--ink); }
+  .bopt.on { border-color: rgb(var(--g)); background: rgb(var(--g) / .1); }
+  .bhint { margin: 8px 0 0; font-size: 12.5px; color: rgb(var(--g)); }
+  .berr { margin: 8px 0 0; font-size: 12.5px; color: var(--live); }
+
   .ccard .hd { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--g)); margin-bottom: 5px; }
   .ccard .hd button { border: 0; background: none; color: var(--dim); font-size: 15px; padding: 0 4px; }
   .ccard .opts { margin-top: 7px; color: var(--dim); font-size: 13px; }
@@ -239,6 +344,7 @@
   }
   @media (prefers-reduced-motion: reduce) { .float { animation-duration: 1.2s; } }
 </style>
+<link rel="stylesheet" href="/stage/theme.css">
 </head>
 <body>
   <div class="corner tl"><a class="mark" href="/stage" title="Start a new stage">accent<i>.</i></a><span class="mono hide-sm roomname" id="roomName">the stage</span><button class="ghost" id="switchRoom" type="button" hidden>Switch room</button></div>
@@ -258,7 +364,7 @@
   </div>
 
   <section class="roomchoice" id="roomChoice" hidden aria-labelledby="rcTitle">
-    <h1 id="rcTitle">How do you want to write today?</h1>
+    <h1 id="rcTitle">How do you want to write <span class="ink">today?</span></h1>
     <div class="rooms">
       <button type="button" class="room" data-room="coach">
         <span class="rk">Private</span><b>Write with your coach</b>
@@ -272,17 +378,81 @@
       </button>
     </div>
   </section>
+  <section class="flow" id="flow" hidden>
+    <div class="step" id="stLang" hidden>
+      <p class="kick">Before you write · 1 of 2</p>
+      <h1>Which language do you feel most at home writing in?</h1>
+      <p class="lede">Your first language, or the one you think in. Your coach compares your English with it, to explain where a habit comes from and to help you find the exact word.</p>
+      <label class="lpickl" for="lPick">Your language</label>
+      <input class="lother" id="lPick" list="langList" maxlength="40" autocomplete="off" placeholder="Pick from the list, or type your own">
+      <datalist id="langList"><option value="Arabic"></option><option value="Dutch"></option><option value="French"></option><option value="German"></option><option value="Japanese"></option><option value="Korean"></option><option value="Mandarin"></option><option value="Portuguese"></option><option value="Russian"></option><option value="Spanish"></option></datalist>
+      <div class="acts"><button type="button" class="pill go" id="langGo">Continue</button><button type="button" class="link" id="langSkip">Skip for now</button></div>
+      <p class="err" id="langErr" role="status"></p>
+    </div>
+    <div class="step" id="stTrain" hidden>
+      <p class="kick">Before you write · 2 of 2</p>
+      <h1>What do you want to get better at?</h1>
+      <p class="lede">Pick one or more. Your coach watches for these as you write. It never writes for you.</p>
+      <div class="gcards" id="gcards">
+        <label class="gcard g-precise"><input type="checkbox" value="precise"><b>Precise words</b><span class="why">Say exactly what you mean.</span></label>
+        <label class="gcard g-show"><input type="checkbox" value="show"><b>Show, don't tell</b><span class="why">Turn feelings into moments.</span></label>
+        <label class="gcard g-voice"><input type="checkbox" value="voice"><b>Keep your voice</b><span class="why">Keep the lines only you could write.</span></label>
+      </div>
+      <div class="acts"><button type="button" class="pill go" id="trainGo">Continue</button></div>
+      <p class="err" id="trainErr" role="status"></p>
+    </div>
+    <div class="step" id="stPrompt" hidden>
+      <p class="kick" id="spKick"></p>
+      <h1 id="spPrompt"></h1>
+      <p class="lede" id="spLede"></p>
+      <div class="acts"><button type="button" class="pill go" id="spStart">Start writing</button><button type="button" class="link" id="spTrain">Change what you're training</button></div>
+    </div>
+    <div class="step" id="stTwist" hidden>
+      <p class="kick">Step 2 · Level up</p>
+      <h1 id="stwText"></h1>
+      <p class="lede">Same moment, one new rule. Write it under your first line.</p>
+      <div class="acts"><button type="button" class="pill go" id="stwGo">Level up</button></div>
+    </div>
+    <div class="step" id="stDone" hidden>
+      <p class="kick" id="sdKick"></p>
+      <h1>One good line, done.</h1>
+      <blockquote id="sdLines"></blockquote>
+      <div class="dots" id="sdDots"></div>
+      <p class="lede" id="sdNext" style="margin-top:18px"></p>
+      <div class="acts"><button type="button" class="pill go" id="sdGo">Preview tomorrow</button><button type="button" class="link" id="sdBack">Back to today's page</button></div>
+    </div>
+  </section>
+  <div class="ctop" id="ctop" aria-label="Today's settings">
+    <div class="tsel">
+      <button type="button" class="tbtn" id="cbTrain" aria-haspopup="true" aria-expanded="false" title="Change what you're training"></button>
+      <div class="tmenu" id="tmenu" hidden>
+        <p class="thd">Training</p>
+        <label class="titem g-precise"><input type="checkbox" value="precise"><i></i><span><b>Precise words</b>Say exactly what you mean.</span></label>
+        <label class="titem g-show"><input type="checkbox" value="show"><i></i><span><b>Show, don't tell</b>Turn feelings into moments.</span></label>
+        <label class="titem g-voice"><input type="checkbox" value="voice"><i></i><span><b>Keep your voice</b>Keep the lines only you could write.</span></label>
+        <p class="tlang">Compared with: <b id="tLangName"></b><button type="button" id="tLangChange">Change</button></p>
+      </div>
+    </div>
+    <button type="button" class="pill fix nextb" id="cbNext">Next →</button>
+  </div>
+  <ol class="csteps" id="csteps" aria-label="Today's steps">
+    <li data-s="1"><span>1</span>Your line</li><li class="sep" aria-hidden="true"></li>
+    <li data-s="2"><span>2</span>Level up</li><li class="sep" aria-hidden="true"></li>
+    <li data-s="3"><span>3</span>Done</li>
+  </ol>
   <main class="page">
     <div class="editor" id="editor">
       <section class="dayc" id="dayc" hidden aria-label="Today's challenge">
         <div class="dhd"><span id="dLabel"></span><span class="dnav"><button type="button" id="dPrev" aria-label="Previous day">‹</button><span class="dots" id="dDots"></span><button type="button" id="dNext" aria-label="Next day">›</button></span><span class="dtimer" id="dTimer" title="15 minutes for today's line">15:00</span></div>
+        <p class="dround" id="dRound"></p>
         <p class="dprompt" id="dPrompt"></p>
         <div class="dweek" id="dWeek"></div>
-        <div class="dtwist" id="dTwist" hidden><span class="dtag">Round 2 · the twist</span><p id="dTwistText"></p></div>
+        <div class="dtwist" id="dTwist" hidden><span class="dtag">Level up</span><p id="dTwistText"></p></div>
         <div class="dacts"><button type="button" class="pill" id="dUnlock">My line's ready: unlock the twist</button><button type="button" class="pill fix" id="dDone" hidden>Finish today</button><span class="dhint" id="dHint" role="status"></span></div>
       </section>
       <div class="sheet mirror" id="mirror" aria-hidden="true"></div>
       <textarea class="sheet" id="sheet" spellcheck="false" autocomplete="off" placeholder="Begin. Nobody sees this until you go live." aria-label="Your writing"></textarea>
+      <div class="ctools" id="cbar"><button type="button" class="pill" id="cbCheck">Check with coach</button></div>
       <div class="ccard" id="ccard" hidden role="dialog" aria-label="Coach note"></div>
       <div class="gutter" id="gutter"></div>
     </div>
@@ -299,7 +469,6 @@
   <div class="goalbar" id="goalbar" role="group" aria-label="Coach: what to work on">
     <label class="gchip g-precise" title="Spots vague words and offers sharper ones"><input type="checkbox" value="precise"><i></i>Precise words</label>
     <label class="gchip g-show" title="Finds lines that tell a feeling, asks what you'd show"><input type="checkbox" value="show"><i></i>Show, don't tell</label>
-    <label class="gchip g-noai" title="Catches stock phrases that sound machine-made"><input type="checkbox" value="noai"><i></i>No AI phrases</label>
     <label class="gchip g-voice" title="Marks lines that sound like you, so you keep them"><input type="checkbox" value="voice"><i></i>Keep your voice</label>
     <input class="flang" id="flang" maxlength="40" placeholder="First language" title="Your first language (optional)" autocomplete="off" aria-label="Your first language (optional)">
     <button type="button" class="pill go" id="coachGo">Check</button>
@@ -559,6 +728,7 @@ function draw() {
   });
   drawPanel(ranges);
   placeCard();
+  if (typeof placeTools === "function") placeTools();
 }
 
 // ---- The panel: line notes grouped by line (newest activity first), then freeform cards.
@@ -773,33 +943,101 @@ function fillCoach(span, r) {
   }
   if (at < r.end) span.append(sheet.value.slice(at, r.end));
 }
-function openCard(i) {
+function openCard(i, view) {
   cur = i;
   const c = coach[i], list = visible(), n = list.indexOf(c);
+  c.view = view || "note";
   ccard.className = "ccard g-" + c.goal;
   ccard.textContent = "";
-  const hd = document.createElement("div"); hd.className = "hd";
-  hd.append(`${n + 1} of ${list.length} · ${GOAL_LABEL[c.goal]}`);
-  const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Close"); x.onclick = closeCard; hd.append(x);
-  const body = document.createElement("div"); body.textContent = c.note;
-  ccard.append(hd, body);
-  if (c.options.length) {
-    const o = document.createElement("div"); o.className = "opts"; o.append("Try:");
-    for (const w of c.options) { const e = document.createElement("em"); e.textContent = w; o.append(e); }
-    ccard.append(o);
-  }
-  const acts = document.createElement("div"); acts.className = "acts";
+  const lang = ($("flang") && $("flang").value.trim()) || "";
   const mk = (label, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "pill " + cls; b.textContent = label; b.onclick = fn; return b; };
-  if (c.goal === "voice") acts.append(mk("Keep it", "fix", () => resolve(c, false)));
-  else acts.append(mk("I'll fix it", "fix", () => resolve(c, true)), mk("Keep it", "", () => resolve(c, false)));
-  const nav = document.createElement("div"); nav.className = "nav";
-  const prev = document.createElement("button"); prev.type = "button"; prev.textContent = "‹"; prev.setAttribute("aria-label", "Previous note"); prev.disabled = n <= 0; prev.onclick = () => openCard(coach.indexOf(list[n - 1]));
-  const next = document.createElement("button"); next.type = "button"; next.textContent = "›"; next.setAttribute("aria-label", "Next note"); next.disabled = n >= list.length - 1; next.onclick = () => openCard(coach.indexOf(list[n + 1]));
-  nav.append(prev, next); acts.append(nav); ccard.append(acts);
+  const hd = document.createElement("div"); hd.className = "hd";
+  const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Close"); x.onclick = closeCard;
+  if (c.view === "bridge") {
+    // Second face of the card: find the meaning in your own language. Same size, no stacking.
+    const back = document.createElement("button"); back.type = "button"; back.className = "back"; back.textContent = "‹ Back"; back.onclick = () => openCard(i);
+    const t = document.createElement("span"); t.textContent = lang ? `In ${lang}` : "In your language";
+    hd.append(back, t, x); ccard.append(hd, bridgeBox(c, lang));
+    const acts = document.createElement("div"); acts.className = "acts";
+    acts.append(mk("I'll fix it", "fix", () => resolve(c, true)));
+    ccard.append(acts);
+  } else {
+    hd.append(`${n + 1} of ${list.length} · ${GOAL_LABEL[c.goal]}`, x);
+    const body = document.createElement("div"); body.className = "cnote"; body.textContent = c.note;
+    ccard.append(hd, body);
+    if (c.options.length) {
+      const o = document.createElement("div"); o.className = "opts"; o.append("Try:");
+      for (const w of c.options) { const e = document.createElement("em"); e.textContent = w; o.append(e); }
+      ccard.append(o);
+    }
+    const acts = document.createElement("div"); acts.className = "acts";
+    if (c.goal === "voice") acts.append(mk("Keep it", "fix", () => resolve(c, false)));
+    else acts.append(mk("I'll fix it", "fix", () => resolve(c, true)), mk("Keep it", "", () => resolve(c, false)));
+    if (c.goal === "precise") {
+      const l = document.createElement("button"); l.type = "button"; l.className = "langlink";
+      l.textContent = lang ? `Say it in ${lang}` : "Say it in your language"; l.onclick = () => openCard(i, "bridge");
+      acts.append(l);
+    }
+    const nav = document.createElement("div"); nav.className = "nav";
+    const prev = document.createElement("button"); prev.type = "button"; prev.textContent = "‹"; prev.setAttribute("aria-label", "Previous note"); prev.disabled = n <= 0; prev.onclick = () => openCard(coach.indexOf(list[n - 1]));
+    const next = document.createElement("button"); next.type = "button"; next.textContent = "›"; next.setAttribute("aria-label", "Next note"); next.disabled = n >= list.length - 1; next.onclick = () => openCard(coach.indexOf(list[n + 1]));
+    nav.append(prev, next); acts.append(nav); ccard.append(acts);
+  }
   ccard.hidden = false;
   draw();
   const m = mirror.querySelector(`mark[data-ci="${i}"]`);
   m?.scrollIntoView({ block: "center", behavior: "smooth" });
+  if (c.view === "bridge" && !c.bridge) setTimeout(() => ccard.querySelector(".brow input")?.focus(), 60);
+}
+
+// Precise words, through your own language: say what you meant in the language you think in,
+// and the coach shows English words with their shades. You still write the line.
+function bridgeBox(c, lang) {
+  const box = document.createElement("div"); box.className = "bridge";
+  const q = document.createElement("p"); q.className = "bq";
+  q.append("What did you mean by ");
+  const qq = document.createElement("q"); qq.textContent = c.quote; q.append(qq, "?");
+  const row = document.createElement("form"); row.className = "brow";
+  const inp = document.createElement("input"); inp.maxLength = 80; inp.placeholder = lang ? `Type it in ${lang}` : "Type it in your language"; inp.setAttribute("aria-label", inp.placeholder);
+  const go = document.createElement("button"); go.type = "submit"; go.className = "pill"; go.textContent = "Find";
+  row.append(inp, go);
+  const res = document.createElement("div"); res.className = "bres";
+  box.append(q, row, res);
+  const show = () => {
+    res.textContent = "";
+    const b = c.bridge; if (!b) return;
+    if (b.error) { const e = document.createElement("p"); e.className = "berr"; e.textContent = b.error; res.append(e); placeCard(); return; }
+    const m = document.createElement("p"); m.className = "bmean"; m.textContent = b.meaning; m.title = b.meaning; res.append(m);
+    const chips = document.createElement("div"); chips.className = "bchips";
+    for (const o of b.options) {
+      const r = document.createElement("button"); r.type = "button"; r.className = "bopt" + (b.picked === o.word ? " on" : "");
+      r.textContent = o.word; r.title = o.shade || "";
+      r.addEventListener("click", () => { b.picked = o.word; show(); });
+      chips.append(r);
+    }
+    res.append(chips);
+    const pick = b.options.find((o) => o.word === b.picked);
+    const h = document.createElement("p"); h.className = "bhint";
+    h.textContent = pick ? (pick.shade ? pick.shade + ". " : "") + "Now rewrite the line yourself." : "Tap the closest one.";
+    res.append(h);
+    placeCard();
+  };
+  if (c.bridge) { inp.value = c.bridge.native || ""; show(); }
+  row.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const native = inp.value.trim();
+    if (!native) { c.bridge = { error: "Type what you meant first." }; show(); return; }
+    go.disabled = true; go.textContent = "…";
+    try {
+      const line = lineRanges(sheet.value).find((r) => c.start >= r.start && c.start <= r.end);
+      const r = await fetch("/api/stage/bridge", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sentence: line ? line.text : sheet.value.slice(0, 600), quote: c.quote, native, language: lang }) });
+      const d = await r.json().catch(() => ({}));
+      c.bridge = r.ok ? { native, meaning: d.meaning || "", options: d.options || [] } : { native, error: d.error || "The coach couldn't read that just now. Try again." };
+    } catch { c.bridge = { native, error: "The coach couldn't read that just now. Try again." }; }
+    go.disabled = false; go.textContent = "Find";
+    show();
+  });
+  return box;
 }
 function closeCard() { cur = -1; ccard.hidden = true; draw(); }
 function placeCard() {
@@ -860,7 +1098,7 @@ let timerStart = 0, timerTick = 0;
 function challengeTask() {
   if (!ch.on) return "";
   const dd = DAYS[ch.day];
-  return `Day ${ch.day + 1} prompt: ${dd.prompt}` + (ch.unlocked[ch.day] ? ` Twist for round 2: ${dd.twist}` : "");
+  return `Day ${ch.day + 1} prompt: ${dd.prompt}` + (ch.unlocked[ch.day] ? ` Level-up rule for the second line: ${dd.twist}` : "");
 }
 function renderDay() {
   const dd = DAYS[ch.day], wk = WEEKS[dd.week];
@@ -890,10 +1128,7 @@ function setDay(n) {
   ch.texts[ch.day] = sheet.value;
   ch.day = Math.max(0, Math.min(DAYS.length - 1, n));
   loadText(ch.texts[ch.day] || "");
-  // This week's goals become the coach's goals.
-  const goals = WEEKS[DAYS[ch.day].week].goals;
-  goalBoxes.forEach((b) => (b.checked = goals.includes(b.value)));
-  saveCoach(); coach = []; closeCard(); coachStatus.textContent = "";
+  coach = []; closeCard(); coachStatus.textContent = "";
   dHint.textContent = ""; timerStart = 0; showTimer();
   saveCh(); renderDay();
 }
@@ -938,6 +1173,147 @@ dDone.addEventListener("click", () => {
   else { dHint.textContent = "That's 30 days. Your book is ready to make."; renderDay(); }
 });
 
+// ---- Coach room, step by step ----
+const flow = $("flow"), cbar = $("cbar");
+$("ctop").prepend(dTimer);
+cbar.append(coachStatus);
+const gcardBoxes = [...document.querySelectorAll("#gcards input")];
+function showStep(id) {
+  document.body.classList.toggle("flowing", !!id);
+  flow.hidden = !id;
+  for (const st of flow.querySelectorAll(".step")) st.hidden = st.id !== id;
+  if (id) flow.scrollTop = 0;
+}
+const chosenGoals = () => goalBoxes.filter((b) => b.checked).map((b) => b.value);
+const goalNames = (gs) => gs.map((g) => GOAL_LABEL[g]).join(", ");
+function setStep(n) { for (const li of $("csteps").querySelectorAll("li[data-s]")) { const k = +li.dataset.s; li.className = k < n ? "past" : k === n ? "now" : ""; } }
+function placeTools() {
+  const t = $("cbar"); if (!document.body.classList.contains("mode-coach")) return;
+  const last = mirror.lastElementChild; if (!last) return;
+  t.style.top = (mirror.offsetTop + last.offsetTop + last.offsetHeight + 22) + "px";
+}
+const tmenu = $("tmenu"), tItems = [...tmenu.querySelectorAll("input")];
+function updateBar() {
+  const gs = chosenGoals(), btn = $("cbTrain");
+  btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
+  const tl = document.createElement("span"); tl.textContent = "Training"; btn.append(tl);
+  const dots = document.createElement("span"); dots.className = "tdots";
+  for (const g of gs) { const t = document.createElement("i"); t.className = "g-" + g; t.title = GOAL_LABEL[g]; dots.append(t); }
+  btn.append(dots);
+  btn.setAttribute("aria-label", "Training: " + (gs.length ? goalNames(gs) : "nothing chosen"));
+  tItems.forEach((x) => (x.checked = gs.includes(x.value)));
+  $("cbNext").textContent = ch.unlocked[ch.day] ? `Finish day ${ch.day + 1} →` : "Next: level up →";
+  $("dRound").textContent = `Day ${ch.day + 1} of 30`;
+  setStep(ch.unlocked[ch.day] ? 2 : 1);
+}
+function openTrain() {
+  const rec = WEEKS[DAYS[ch.day].week].goals;
+  gcardBoxes.forEach((b) => {
+    b.checked = goalBoxes.some((x) => x.value === b.value && x.checked);
+    const card = b.closest(".gcard"); card.querySelector(".rec")?.remove();
+    if (rec.includes(b.value)) card.insertAdjacentHTML("beforeend", '<span class="rec">This week</span>');
+  });
+  $("trainErr").textContent = "";
+  showStep("stTrain");
+}
+$("trainGo").addEventListener("click", () => {
+  const on = gcardBoxes.filter((b) => b.checked).map((b) => b.value);
+  if (!on.length) { $("trainErr").textContent = "Pick at least one."; return; }
+  goalBoxes.forEach((b) => (b.checked = on.includes(b.value)));
+  saveCoach();
+  try { localStorage.setItem("stage-coach-trained", "1"); } catch {}
+  coach = []; closeCard(); updateBar(); openPrompt();
+});
+gcardBoxes.forEach((b) => b.addEventListener("change", () => ($("trainErr").textContent = "")));
+function openPrompt() {
+  const dd = DAYS[ch.day];
+  $("spKick").textContent = `Day ${ch.day + 1} of 30 · ${WEEKS[dd.week].name}`;
+  $("spPrompt").textContent = dd.prompt;
+  const gs = chosenGoals();
+  $("spLede").textContent = `One line, about 15 minutes. Your coach is watching for: ${goalNames(gs)}.`;
+  showStep("stPrompt");
+}
+$("spStart").addEventListener("click", () => { showStep(null); updateBar(); renderDay(); sheet.focus(); sheet.setSelectionRange(sheet.value.length, sheet.value.length); });
+$("spTrain").addEventListener("click", openTrain);
+// The training menu changes goals in place, without leaving the page.
+function openMenu(on) {
+  tmenu.hidden = !on; $("cbTrain").setAttribute("aria-expanded", String(on));
+  if (on) tItems[0].focus();
+}
+$("cbTrain").addEventListener("click", (e) => { e.stopPropagation(); openMenu(tmenu.hidden); });
+tmenu.addEventListener("click", (e) => e.stopPropagation());
+document.addEventListener("click", () => { if (!tmenu.hidden) openMenu(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !tmenu.hidden) { openMenu(false); $("cbTrain").focus(); } });
+tItems.forEach((x) => x.addEventListener("change", () => {
+  goalBoxes.forEach((b) => { if (b.value === x.value) b.checked = x.checked; });
+  saveCoach(); updateBar();
+  if (cur >= 0 && !goalOn(coach[cur].goal)) closeCard(); else draw();
+  coachStatus.textContent = chosenGoals().length ? "" : "Pick at least one thing to train.";
+}));
+$("cbCheck").addEventListener("click", () => coachGo.click());
+$("cbNext").addEventListener("click", () => {
+  if (!ch.unlocked[ch.day]) {
+    if (sheet.value.trim().length < 15) { coachStatus.textContent = "Write your line first."; sheet.focus(); return; }
+    const open = visible().filter((c) => c.goal !== "voice").length;
+    if (open) { coachStatus.textContent = `Your coach has ${open} note${open > 1 ? "s" : ""} left. Fix or keep ${open > 1 ? "them" : "it"} first.`; return; }
+    ch.unlocked[ch.day] = true; saveCh();
+    coach = []; closeCard(); coachStatus.textContent = "";
+    loadText(sheet.value.replace(/\s+$/, "") + "\n\n");
+    $("stwText").textContent = DAYS[ch.day].twist;
+    showStep("stTwist");
+    return;
+  }
+  if (!ch.done.includes(ch.day)) ch.done.push(ch.day);
+  ch.texts[ch.day] = sheet.value; saveCh();
+  $("sdKick").textContent = `Day ${ch.day + 1} of 30`;
+  $("sdLines").textContent = sheet.value.trim();
+  const dots = $("sdDots"); dots.textContent = "";
+  DAYS.forEach((_, i) => { const d = document.createElement("span"); if (ch.done.includes(i)) d.className = "done"; d.title = `Day ${i + 1}`; dots.append(d); });
+  const last = ch.day >= DAYS.length - 1;
+  $("sdNext").textContent = last ? "That's 30 days. Your book is ready to make." : `${ch.done.length} of 30 done. Day ${ch.day + 2} opens tomorrow.`;
+  $("sdGo").hidden = last;
+  setStep(3);
+  showStep("stDone");
+});
+$("stwGo").addEventListener("click", () => { showStep(null); renderDay(); updateBar(); sheet.focus(); sheet.setSelectionRange(sheet.value.length, sheet.value.length); });
+$("sdGo").addEventListener("click", () => { setDay(ch.day + 1); updateBar(); openPrompt(); });
+$("sdBack").addEventListener("click", () => { showStep(null); renderDay(); });
+function startFlow() {
+  updateBar();
+  let asked = false, trained = false;
+  try { asked = localStorage.getItem("stage-coach-lang-asked") === "1"; trained = localStorage.getItem("stage-coach-trained") === "1"; } catch {}
+  if (!asked) openLang(); else if (trained) openPrompt(); else openTrain();
+}
+
+// ---- The language you feel most at home in: what the coach compares your English with.
+let langBack = null;  // where to return after changing it from the writing page
+function openLang(back) {
+  langBack = back || null;
+  $("lPick").value = $("flang").value.trim();
+  $("langErr").textContent = "";
+  $("langSkip").hidden = !!back;
+  showStep("stLang");
+  setTimeout(() => $("lPick").focus(), 50);
+}
+$("lPick").addEventListener("input", () => ($("langErr").textContent = ""));
+$("lPick").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("langGo").click(); } });
+function afterLang() {
+  try { localStorage.setItem("stage-coach-lang-asked", "1"); } catch {}
+  updateLangName();
+  if (langBack) { const b = langBack; langBack = null; b(); return; }
+  let trained = false; try { trained = localStorage.getItem("stage-coach-trained") === "1"; } catch {}
+  if (trained) openPrompt(); else openTrain();
+}
+$("langGo").addEventListener("click", () => {
+  const lang = $("lPick").value.replace(/[^\p{L}\s()-]/gu, "").trim();
+  if (!lang) { $("langErr").textContent = "Type or pick your language, or skip for now."; $("lPick").focus(); return; }
+  $("flang").value = lang; saveCoach(); afterLang();
+});
+$("langSkip").addEventListener("click", afterLang);
+function updateLangName() { $("tLangName").textContent = $("flang").value.trim() || "not set"; }
+$("tLangChange").addEventListener("click", (e) => { e.stopPropagation(); openMenu(false); openLang(() => { showStep(null); renderDay(); sheet.focus(); }); });
+updateLangName();
+
 // ---- Two rooms: choose before writing. Coach room = private, challenge + coach. Live room = readers, no AI.
 const roomChoice = $("roomChoice"), switchRoom = $("switchRoom");
 let curRoom = "", liveText = "";
@@ -961,7 +1337,8 @@ function enterRoom(room) {
   if (room === "coach") { if (curRoom === "live") sheet.value = ch.texts[ch.day] || ""; toggleChallenge(true); toggleCoach(true); }
   else { if (ch.on) { ch.texts[ch.day] = sheet.value; toggleChallenge(false); } toggleCoach(false); if (curRoom) loadText(liveText); }
   curRoom = room;
-  grow(); draw(); sheet.focus();
+  grow(); draw();
+  if (room === "coach") startFlow(); else sheet.focus();
 }
 function chooseRoom() {
   if ($("live").getAttribute("aria-pressed") === "true") { say("End your live session before switching rooms."); return; }

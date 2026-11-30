@@ -1,0 +1,69 @@
+/* Notebook theme, matching the pitch deck: leather cover, dotted paper,
+   Inter Tight headings, typewriter labels on tape, blue ink accents. */
+@font-face { font-family: "Inter Tight"; src: url("/fonts/inter-tight-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter Tight"; src: url("/fonts/inter-tight-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Inter Tight"; src: url("/fonts/inter-tight-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url("/fonts/courier-prime-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url("/fonts/courier-prime-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Caveat"; src: url("/fonts/caveat-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
+:root {
+  --leather: #4A3326; --leather2: #3B281D;
+  --paper: #F4EEE2; --dotc: #D6CCB9;
+  --ink: #1E1B18;
+  --dim: rgba(30, 27, 24, 0.58);
+  --faint: rgba(30, 27, 24, 0.34);
+  --line: #DCD2C0;
+  --live: #B3261E;
+  --blue: #2C49B8;
+  --sans: "Inter Tight", system-ui, sans-serif;
+  --mono: "Courier Prime", "Courier New", monospace;
+  --hand: "Caveat", cursive;
+}
+
+/* Leather cover around a dotted page. */
+html { background: radial-gradient(120% 140% at 30% 20%, #5A3F2F 0%, var(--leather) 55%, var(--leather2) 100%) fixed; }
+body { background: transparent; }
+body::before {
+  content: ""; position: fixed; inset: 10px; z-index: -1; border-radius: 8px 4px 4px 8px;
+  background: radial-gradient(circle, var(--dotc) 1.2px, transparent 1.6px) 0 0 / 28px 28px, var(--paper);
+  box-shadow: inset 14px 0 24px -18px rgba(0,0,0,.28), 0 8px 24px rgba(0,0,0,.3);
+}
+
+/* Typewriter labels. */
+.mono, .kick, .rk, .dhd, .dround, .thd, .sub, .dtag { font-family: var(--mono) !important; }
+
+/* Headings: bold and tight, like the deck. */
+.roomchoice h1, #stLang h1, #stTrain h1, #stDone h1 {
+  font-family: var(--sans) !important; font-weight: 700 !important; letter-spacing: -0.035em; line-height: 1.05 !important;
+  font-size: clamp(32px, 3.6vw, 48px) !important;
+}
+.room b, .gcard b { font-family: var(--sans) !important; font-weight: 700 !important; letter-spacing: -0.02em; }
+
+/* Step kicker as a strip of tape. */
+.step .kick {
+  display: inline-block; background: #FFFDF8; color: var(--ink) !important; padding: 5px 12px;
+  box-shadow: 0 1px 2px rgba(0,0,0,.12); font-size: 13px !important; letter-spacing: .04em !important; text-transform: none !important;
+}
+
+/* Cards sit on the page like paper slips. */
+.room, .gcard, .ccard, .tmenu, .roomchoice .room { background: #FFFDF8 !important; border-color: var(--line) !important; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 6px 18px rgba(74,51,38,.08); }
+
+/* Primary actions in ink; links in blue ink. */
+.step .acts .go, .goalbar .go, #cbNext { background: var(--ink) !important; color: var(--paper) !important; border-color: var(--ink) !important; font-family: var(--sans); font-weight: 500; }
+.step .acts button:not(.go), .tsel button { font-family: var(--sans); }
+a { color: var(--blue); }
+
+/* The brand mark keeps its serif; the dot is deck red. */
+.mark i { color: var(--live); }
+
+/* Full-screen steps sit on the same page. */
+.roomchoice, .flow {
+  inset: 10px !important; border-radius: 8px 4px 4px 8px;
+  background: radial-gradient(circle, var(--dotc) 1.2px, transparent 1.6px) 0 0 / 28px 28px, var(--paper) !important;
+}
+aside h2 { background: var(--paper) !important; }
+
+/* One handwritten word in blue ink, as on the deck's titles. */
+.ink { font-family: var(--hand); font-weight: 600; color: var(--blue); letter-spacing: 0; font-size: 1.12em; }
+.g-precise { --g: 44 73 184 !important; }

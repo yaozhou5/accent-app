@@ -5,7 +5,7 @@ export const WEEKS = [
   { name: "Find your voice", goals: ["voice"], note: "This week the coach only observes." },
   { name: "Precise words", goals: ["precise"] },
   { name: "Show, don't tell", goals: ["show"] },
-  { name: "No AI phrases, and keep your voice", goals: ["noai", "voice"] },
+  { name: "Keep your voice", goals: ["voice"] },
   { name: "The finish", goals: ["voice"] },
 ];
 
