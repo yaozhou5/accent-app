@@ -183,11 +183,8 @@
   .step .acts .go { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .step .link { border: 0; background: none; padding: 0; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
   .step .err { color: var(--live); font-size: 13.5px; margin: 10px 0 0; min-height: 1em; }
-  .lchips { display: flex; flex-wrap: wrap; gap: 8px; max-width: 680px; }
-  .lchip { border: 1px solid var(--line); background: #FBF8F3; border-radius: 999px; padding: 8px 16px; font-size: 15px; color: var(--ink); }
-  .lchip:hover { border-color: var(--ink); }
-  .lchip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .lother { display: block; margin-top: 12px; width: 280px; border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; font: inherit; font-size: 15px; background: #fff; color: var(--ink); }
+  .lpickl { display: block; font-size: 13px; color: var(--dim); margin: 0 0 6px; }
+  .lother { display: block; width: min(360px, 100%); border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; font: inherit; font-size: 15px; background: #fff; color: var(--ink); }
   .lother[hidden] { display: none; }
   .tlang { display: flex; justify-content: flex-start; align-items: center; gap: 8px; margin: 6px 0 0; padding: 9px 10px 4px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--dim); }
   .tlang b { font-weight: 500; color: var(--ink); }
@@ -381,8 +378,9 @@
       <p class="kick">Before you write · 1 of 2</p>
       <h1>Which language do you feel most at home writing in?</h1>
       <p class="lede">Your first language, or the one you think in. Your coach compares your English with it, to explain where a habit comes from and to help you find the exact word.</p>
-      <div class="lchips" id="lchips"><button type="button" class="lchip" data-lang="Mandarin">Mandarin</button><button type="button" class="lchip" data-lang="Cantonese">Cantonese</button><button type="button" class="lchip" data-lang="Spanish">Spanish</button><button type="button" class="lchip" data-lang="Portuguese">Portuguese</button><button type="button" class="lchip" data-lang="German">German</button><button type="button" class="lchip" data-lang="Dutch">Dutch</button><button type="button" class="lchip" data-lang="French">French</button><button type="button" class="lchip" data-lang="Italian">Italian</button><button type="button" class="lchip" data-lang="Arabic">Arabic</button><button type="button" class="lchip" data-lang="Hindi">Hindi</button><button type="button" class="lchip" data-lang="Japanese">Japanese</button><button type="button" class="lchip" data-lang="Korean">Korean</button><button type="button" class="lchip" data-lang="Russian">Russian</button><button type="button" class="lchip" data-lang="Turkish">Turkish</button><button type="button" class="lchip" data-lang="Polish">Polish</button><button type="button" class="lchip" data-lang="Ukrainian">Ukrainian</button><button type="button" class="lchip" data-lang="">Another language</button></div>
-      <input class="lother" id="lOther" maxlength="40" placeholder="Type your language" hidden aria-label="Your language">
+      <label class="lpickl" for="lPick">Your language</label>
+      <input class="lother" id="lPick" list="langList" maxlength="40" autocomplete="off" placeholder="Start typing, or pick from the list">
+      <datalist id="langList"><option value="Afrikaans"></option><option value="Albanian"></option><option value="Amharic"></option><option value="Arabic"></option><option value="Armenian"></option><option value="Azerbaijani"></option><option value="Basque"></option><option value="Belarusian"></option><option value="Bengali"></option><option value="Bosnian"></option><option value="Bulgarian"></option><option value="Burmese"></option><option value="Cantonese"></option><option value="Catalan"></option><option value="Croatian"></option><option value="Czech"></option><option value="Danish"></option><option value="Dutch"></option><option value="Estonian"></option><option value="Filipino (Tagalog)"></option><option value="Finnish"></option><option value="French"></option><option value="Georgian"></option><option value="German"></option><option value="Greek"></option><option value="Gujarati"></option><option value="Hausa"></option><option value="Hebrew"></option><option value="Hindi"></option><option value="Hungarian"></option><option value="Icelandic"></option><option value="Igbo"></option><option value="Indonesian"></option><option value="Italian"></option><option value="Japanese"></option><option value="Kannada"></option><option value="Kazakh"></option><option value="Khmer"></option><option value="Korean"></option><option value="Kurdish"></option><option value="Lao"></option><option value="Latvian"></option><option value="Lithuanian"></option><option value="Macedonian"></option><option value="Malay"></option><option value="Malayalam"></option><option value="Mandarin"></option><option value="Marathi"></option><option value="Mongolian"></option><option value="Nepali"></option><option value="Norwegian"></option><option value="Pashto"></option><option value="Persian (Farsi)"></option><option value="Polish"></option><option value="Portuguese"></option><option value="Punjabi"></option><option value="Romanian"></option><option value="Russian"></option><option value="Serbian"></option><option value="Sinhala"></option><option value="Slovak"></option><option value="Slovenian"></option><option value="Somali"></option><option value="Spanish"></option><option value="Swahili"></option><option value="Swedish"></option><option value="Tamil"></option><option value="Telugu"></option><option value="Thai"></option><option value="Tigrinya"></option><option value="Turkish"></option><option value="Ukrainian"></option><option value="Urdu"></option><option value="Uzbek"></option><option value="Vietnamese"></option><option value="Welsh"></option><option value="Yoruba"></option><option value="Zulu"></option></datalist>
       <div class="acts"><button type="button" class="pill go" id="langGo">Continue</button><button type="button" class="link" id="langSkip">Skip for now</button></div>
       <p class="err" id="langErr" role="status"></p>
     </div>
@@ -1262,23 +1260,16 @@ function startFlow() {
 
 // ---- The language you feel most at home in: what the coach compares your English with.
 let langBack = null;  // where to return after changing it from the writing page
-const lchips = [...document.querySelectorAll("#lchips .lchip")];
 function openLang(back) {
   langBack = back || null;
-  const cur = $("flang").value.trim();
-  let matched = false;
-  lchips.forEach((c) => { const on = !!c.dataset.lang && c.dataset.lang === cur; c.setAttribute("aria-pressed", String(on)); if (on) matched = true; });
-  $("lOther").hidden = !cur || matched; $("lOther").value = matched ? "" : cur;
-  if (cur && !matched) lchips[lchips.length - 1].setAttribute("aria-pressed", "true");
+  $("lPick").value = $("flang").value.trim();
   $("langErr").textContent = "";
   $("langSkip").hidden = !!back;
   showStep("stLang");
+  setTimeout(() => $("lPick").focus(), 50);
 }
-lchips.forEach((c) => c.addEventListener("click", () => {
-  lchips.forEach((x) => x.setAttribute("aria-pressed", String(x === c)));
-  const other = !c.dataset.lang; $("lOther").hidden = !other; if (other) $("lOther").focus();
-  $("langErr").textContent = "";
-}));
+$("lPick").addEventListener("input", () => ($("langErr").textContent = ""));
+$("lPick").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("langGo").click(); } });
 function afterLang() {
   try { localStorage.setItem("stage-coach-lang-asked", "1"); } catch {}
   updateLangName();
@@ -1287,9 +1278,8 @@ function afterLang() {
   if (trained) openPrompt(); else openTrain();
 }
 $("langGo").addEventListener("click", () => {
-  const sel = lchips.find((c) => c.getAttribute("aria-pressed") === "true");
-  const lang = sel ? (sel.dataset.lang || $("lOther").value.trim()) : "";
-  if (!lang) { $("langErr").textContent = sel ? "Type your language." : "Pick one, or skip for now."; return; }
+  const lang = $("lPick").value.replace(/[^\p{L}\s()-]/gu, "").trim();
+  if (!lang) { $("langErr").textContent = "Type or pick your language, or skip for now."; $("lPick").focus(); return; }
   $("flang").value = lang; saveCoach(); afterLang();
 });
 $("langSkip").addEventListener("click", afterLang);
