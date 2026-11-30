@@ -38,18 +38,20 @@ nav.solid { background: rgba(251,248,242,.86); backdrop-filter: blur(10px); colo
 .pill::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .pill:hover { transform: translateY(-1px); }
 .pill.dark { background: var(--brown); color: var(--cream); }
-.pill.mist { background: rgba(244,238,226,.28); color: var(--cream); backdrop-filter: blur(6px); }
+.pill.mist { background: var(--cream); color: var(--brown); }
 nav.solid .pill { background: var(--brown); color: var(--cream); }
 @media (max-width: 760px) { .links a:not(.pill) { display: none; } }
 
 /* Hero */
 .hero { position: relative; min-height: 100vh; overflow: hidden; color: var(--cream);
   background:
-    radial-gradient(60% 70% at 72% 38%, rgba(157,179,255,.75), transparent 70%),
-    radial-gradient(50% 60% at 30% 85%, rgba(242,210,122,.45), transparent 70%),
-    radial-gradient(70% 80% at 10% 10%, rgba(201,211,230,.9), transparent 70%),
-    linear-gradient(160deg, #8C9BB8 0%, #A89C8A 55%, #6E5444 100%); }
-.hero .word { position: absolute; right: -2vw; top: 6vh; font-family: var(--serif); font-style: italic; font-size: clamp(154.8px, 29.2vw, 481.6px); line-height: .8; color: rgba(244,238,226,.5); filter: blur(14px); letter-spacing: -.03em; user-select: none; animation: drift 14s ease-in-out infinite alternate; }
+    linear-gradient(180deg, rgba(30,22,18,0) 35%, rgba(30,22,18,.55) 100%),
+    radial-gradient(55% 60% at 72% 34%, rgba(122,146,224,.55), transparent 70%),
+    radial-gradient(45% 50% at 28% 88%, rgba(201,150,80,.35), transparent 70%),
+    radial-gradient(60% 70% at 12% 8%, rgba(120,134,168,.7), transparent 70%),
+    linear-gradient(160deg, #4E5A78 0%, #5E5246 55%, #3B281D 100%); }
+.hero h1, .hero .side { text-shadow: 0 1px 24px rgba(30,22,18,.35); }
+.hero .word { position: absolute; right: -2vw; top: 6vh; font-family: var(--serif); font-style: italic; font-size: clamp(154.8px, 29.2vw, 481.6px); line-height: .8; color: rgba(244,238,226,.22); filter: blur(14px); letter-spacing: -.03em; user-select: none; animation: drift 14s ease-in-out infinite alternate; }
 @keyframes drift { to { transform: translate(-2vw, 2vh); filter: blur(10px); } }
 .hero svg.arc { position: absolute; left: 22%; top: -12%; width: 70%; height: 125%; pointer-events: none; }
 .hero .arc path { fill: none; stroke: rgba(255,255,255,.85); stroke-width: 1.4; stroke-dasharray: 3200; stroke-dashoffset: 3200; animation: draw 3.2s .3s ease forwards; }
