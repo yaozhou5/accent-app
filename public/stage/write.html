@@ -183,6 +183,15 @@
   .step .acts .go { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .step .link { border: 0; background: none; padding: 0; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
   .step .err { color: var(--live); font-size: 13.5px; margin: 10px 0 0; min-height: 1em; }
+  .lchips { display: flex; flex-wrap: wrap; gap: 8px; max-width: 680px; }
+  .lchip { border: 1px solid var(--line); background: #FBF8F3; border-radius: 999px; padding: 8px 16px; font-size: 15px; color: var(--ink); }
+  .lchip:hover { border-color: var(--ink); }
+  .lchip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .lother { display: block; margin-top: 12px; width: 280px; border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; font: inherit; font-size: 15px; background: #fff; color: var(--ink); }
+  .lother[hidden] { display: none; }
+  .tlang { display: flex; justify-content: flex-start; align-items: center; gap: 8px; margin: 6px 0 0; padding: 9px 10px 4px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--dim); }
+  .tlang b { font-weight: 500; color: var(--ink); }
+  .tlang button { margin-left: auto; border: 0; background: none; padding: 0; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; font-size: 12.5px; }
   .gcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
   .gcard { position: relative; display: block; border: 1px solid var(--line); border-radius: 10px; background: #FBF8F3; padding: 16px 18px 16px 46px; cursor: pointer; transition: border-color .2s, background .2s; }
   .gcard input { position: absolute; left: 18px; top: 19px; width: 16px; height: 16px; accent-color: rgb(var(--g)); }
@@ -356,8 +365,17 @@
     </div>
   </section>
   <section class="flow" id="flow" hidden>
+    <div class="step" id="stLang" hidden>
+      <p class="kick">Before you write · 1 of 2</p>
+      <h1>Which language do you feel most at home writing in?</h1>
+      <p class="lede">Your first language, or the one you think in. Your coach compares your English with it, to explain where a habit comes from and to help you find the exact word.</p>
+      <div class="lchips" id="lchips"><button type="button" class="lchip" data-lang="Mandarin">Mandarin</button><button type="button" class="lchip" data-lang="Cantonese">Cantonese</button><button type="button" class="lchip" data-lang="Spanish">Spanish</button><button type="button" class="lchip" data-lang="Portuguese">Portuguese</button><button type="button" class="lchip" data-lang="German">German</button><button type="button" class="lchip" data-lang="Dutch">Dutch</button><button type="button" class="lchip" data-lang="French">French</button><button type="button" class="lchip" data-lang="Italian">Italian</button><button type="button" class="lchip" data-lang="Arabic">Arabic</button><button type="button" class="lchip" data-lang="Hindi">Hindi</button><button type="button" class="lchip" data-lang="Japanese">Japanese</button><button type="button" class="lchip" data-lang="Korean">Korean</button><button type="button" class="lchip" data-lang="Russian">Russian</button><button type="button" class="lchip" data-lang="Turkish">Turkish</button><button type="button" class="lchip" data-lang="Polish">Polish</button><button type="button" class="lchip" data-lang="Ukrainian">Ukrainian</button><button type="button" class="lchip" data-lang="">Another language</button></div>
+      <input class="lother" id="lOther" maxlength="40" placeholder="Type your language" hidden aria-label="Your language">
+      <div class="acts"><button type="button" class="pill go" id="langGo">Continue</button><button type="button" class="link" id="langSkip">Skip for now</button></div>
+      <p class="err" id="langErr" role="status"></p>
+    </div>
     <div class="step" id="stTrain" hidden>
-      <p class="kick">Before you write</p>
+      <p class="kick">Before you write · 2 of 2</p>
       <h1>What do you want to get better at?</h1>
       <p class="lede">Pick one or more. Your coach watches for these as you write. It never writes for you.</p>
       <div class="gcards" id="gcards">
@@ -397,6 +415,7 @@
         <label class="titem g-precise"><input type="checkbox" value="precise"><i></i><span><b>Precise words</b>Say exactly what you mean.</span></label>
         <label class="titem g-show"><input type="checkbox" value="show"><i></i><span><b>Show, don't tell</b>Turn feelings into moments.</span></label>
         <label class="titem g-voice"><input type="checkbox" value="voice"><i></i><span><b>Keep your voice</b>Keep the lines only you could write.</span></label>
+        <p class="tlang">Compared with: <b id="tLangName"></b><button type="button" id="tLangChange">Change</button></p>
       </div>
     </div>
     <button type="button" class="pill fix nextb" id="cbNext">Next →</button>
@@ -1178,9 +1197,47 @@ $("sdGo").addEventListener("click", () => { setDay(ch.day + 1); updateBar(); ope
 $("sdBack").addEventListener("click", () => { showStep(null); renderDay(); });
 function startFlow() {
   updateBar();
+  let asked = false, trained = false;
+  try { asked = localStorage.getItem("stage-coach-lang-asked") === "1"; trained = localStorage.getItem("stage-coach-trained") === "1"; } catch {}
+  if (!asked) openLang(); else if (trained) openPrompt(); else openTrain();
+}
+
+// ---- The language you feel most at home in: what the coach compares your English with.
+let langBack = null;  // where to return after changing it from the writing page
+const lchips = [...document.querySelectorAll("#lchips .lchip")];
+function openLang(back) {
+  langBack = back || null;
+  const cur = $("flang").value.trim();
+  let matched = false;
+  lchips.forEach((c) => { const on = !!c.dataset.lang && c.dataset.lang === cur; c.setAttribute("aria-pressed", String(on)); if (on) matched = true; });
+  $("lOther").hidden = !cur || matched; $("lOther").value = matched ? "" : cur;
+  if (cur && !matched) lchips[lchips.length - 1].setAttribute("aria-pressed", "true");
+  $("langErr").textContent = "";
+  $("langSkip").hidden = !!back;
+  showStep("stLang");
+}
+lchips.forEach((c) => c.addEventListener("click", () => {
+  lchips.forEach((x) => x.setAttribute("aria-pressed", String(x === c)));
+  const other = !c.dataset.lang; $("lOther").hidden = !other; if (other) $("lOther").focus();
+  $("langErr").textContent = "";
+}));
+function afterLang() {
+  try { localStorage.setItem("stage-coach-lang-asked", "1"); } catch {}
+  updateLangName();
+  if (langBack) { const b = langBack; langBack = null; b(); return; }
   let trained = false; try { trained = localStorage.getItem("stage-coach-trained") === "1"; } catch {}
   if (trained) openPrompt(); else openTrain();
 }
+$("langGo").addEventListener("click", () => {
+  const sel = lchips.find((c) => c.getAttribute("aria-pressed") === "true");
+  const lang = sel ? (sel.dataset.lang || $("lOther").value.trim()) : "";
+  if (!lang) { $("langErr").textContent = sel ? "Type your language." : "Pick one, or skip for now."; return; }
+  $("flang").value = lang; saveCoach(); afterLang();
+});
+$("langSkip").addEventListener("click", afterLang);
+function updateLangName() { $("tLangName").textContent = $("flang").value.trim() || "not set"; }
+$("tLangChange").addEventListener("click", (e) => { e.stopPropagation(); openMenu(false); openLang(() => { showStep(null); renderDay(); sheet.focus(); }); });
+updateLangName();
 
 // ---- Two rooms: choose before writing. Coach room = private, challenge + coach. Live room = readers, no AI.
 const roomChoice = $("roomChoice"), switchRoom = $("switchRoom");
