@@ -309,6 +309,18 @@
     border-radius: 6px; background: #fffdf9; box-shadow: 0 8px 24px rgba(26,26,24,.08); font-size: 14px; line-height: 1.5; color: var(--ink); animation: arrive .25s ease both;
   }
   .ccard[hidden] { display: none; }
+  .bridge { margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgb(var(--g) / .35); }
+  .bq { margin: 0 0 6px; font-weight: 500; font-size: 13.5px; }
+  .brow { display: flex; gap: 6px; }
+  .brow input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 15px; background: #fff; color: var(--ink); }
+  .brow .pill { padding: 5px 12px; font-size: 12.5px; white-space: nowrap; }
+  .bmean { margin: 8px 0 6px; font-size: 13.5px; }
+  .bopt { display: block; width: 100%; text-align: left; margin-top: 5px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font-size: 12.5px; color: var(--dim); }
+  .bopt b { font-family: var(--serif); font-weight: 400; font-size: 15px; color: var(--ink); }
+  .bopt.on { border-color: rgb(var(--g)); background: rgb(var(--g) / .08); }
+  .bhint { margin: 8px 0 0; font-size: 12.5px; color: rgb(var(--g)); }
+  .berr { margin: 8px 0 0; font-size: 12.5px; color: var(--live); }
+
   .ccard .hd { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--g)); margin-bottom: 5px; }
   .ccard .hd button { border: 0; background: none; color: var(--dim); font-size: 15px; padding: 0 4px; }
   .ccard .opts { margin-top: 7px; color: var(--dim); font-size: 13px; }
@@ -943,6 +955,7 @@ function openCard(i) {
     for (const w of c.options) { const e = document.createElement("em"); e.textContent = w; o.append(e); }
     ccard.append(o);
   }
+  if (c.goal === "precise") ccard.append(bridgeBox(c));
   const acts = document.createElement("div"); acts.className = "acts";
   const mk = (label, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "pill " + cls; b.textContent = label; b.onclick = fn; return b; };
   if (c.goal === "voice") acts.append(mk("Keep it", "fix", () => resolve(c, false)));
@@ -955,6 +968,51 @@ function openCard(i) {
   draw();
   const m = mirror.querySelector(`mark[data-ci="${i}"]`);
   m?.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+// Precise words, through your own language: say what you meant in the language you think in,
+// and the coach shows English words with their shades. You still write the line.
+function bridgeBox(c) {
+  const box = document.createElement("div"); box.className = "bridge";
+  const lang = ($("flang") && $("flang").value.trim()) || "";
+  const q = document.createElement("p"); q.className = "bq";
+  q.textContent = lang ? `How would you say it in ${lang}?` : "How would you say it in your own language?";
+  const row = document.createElement("form"); row.className = "brow";
+  const inp = document.createElement("input"); inp.maxLength = 80; inp.placeholder = "The word you'd really use"; inp.setAttribute("aria-label", q.textContent);
+  const go = document.createElement("button"); go.type = "submit"; go.className = "pill"; go.textContent = "Find the English";
+  row.append(inp, go);
+  const res = document.createElement("div"); res.className = "bres";
+  box.append(q, row, res);
+  const show = () => {
+    res.textContent = "";
+    const b = c.bridge; if (!b) return;
+    if (b.error) { const e = document.createElement("p"); e.className = "berr"; e.textContent = b.error; res.append(e); return; }
+    const m = document.createElement("p"); m.className = "bmean"; m.textContent = b.meaning; res.append(m);
+    for (const o of b.options) {
+      const r = document.createElement("button"); r.type = "button"; r.className = "bopt" + (b.picked === o.word ? " on" : "");
+      const w = document.createElement("b"); w.textContent = o.word; r.append(w, document.createTextNode(o.shade ? " · " + o.shade : ""));
+      r.addEventListener("click", () => { b.picked = o.word; show(); });
+      res.append(r);
+    }
+    if (b.picked) { const h = document.createElement("p"); h.className = "bhint"; h.textContent = `Now rewrite the line yourself, with “${b.picked}” or your own word.`; res.append(h); }
+    placeCard();
+  };
+  if (c.bridge) { inp.value = c.bridge.native || ""; show(); }
+  row.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const native = inp.value.trim();
+    if (!native) { c.bridge = { error: "Type the word you'd use first." }; show(); return; }
+    go.disabled = true; go.textContent = "Looking…";
+    try {
+      const line = lineRanges(sheet.value).find((r) => c.start >= r.start && c.start <= r.end);
+      const r = await fetch("/api/stage/bridge", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sentence: line ? line.text : sheet.value.slice(0, 600), quote: c.quote, native, language: lang }) });
+      const d = await r.json().catch(() => ({}));
+      c.bridge = r.ok ? { native, meaning: d.meaning || "", options: d.options || [] } : { native, error: d.error || "The coach couldn't read that just now. Try again." };
+    } catch { c.bridge = { native, error: "The coach couldn't read that just now. Try again." }; }
+    go.disabled = false; go.textContent = "Find the English";
+    show();
+  });
+  return box;
 }
 function closeCard() { cur = -1; ccard.hidden = true; draw(); }
 function placeCard() {
