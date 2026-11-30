@@ -206,6 +206,24 @@
   .cbar .pill.fix { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .cbar .status { color: var(--dim); font-size: 12.5px; max-width: 280px; }
   .cbar .status:empty { display: none; }
+  .tsel { position: relative; }
+  .tbtn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 4px 6px; border-radius: 999px; color: var(--dim); font-size: 13px; }
+  .tbtn:hover, .tbtn[aria-expanded="true"] { background: rgba(26,26,24,.05); }
+  .ttag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; border: 1px solid rgb(var(--g) / .45); background: rgb(var(--g) / .08); color: var(--ink); font-size: 12.5px; }
+  .ttag i { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--g)); }
+  .tbtn .car { font-size: 10px; margin-left: 2px; }
+  .tmenu { position: absolute; bottom: calc(100% + 12px); left: 0; width: 290px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: #fffdf9; box-shadow: 0 10px 30px rgba(26,26,24,.1); animation: arrive .2s ease both; }
+  .tmenu[hidden] { display: none; }
+  .thd { margin: 4px 8px 6px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .titem { display: flex; align-items: flex-start; gap: 10px; padding: 9px 10px; border-radius: 8px; cursor: pointer; }
+  .titem:hover { background: rgb(var(--g) / .07); }
+  .titem input { position: absolute; opacity: 0; pointer-events: none; }
+  .titem i { flex: none; width: 16px; height: 16px; margin-top: 2px; border-radius: 4px; border: 1.5px solid rgb(var(--g)); display: grid; place-items: center; }
+  .titem:has(input:checked) i { background: rgb(var(--g)); }
+  .titem:has(input:checked) i::after { content: "✓"; color: #fff; font-size: 11px; font-style: normal; line-height: 1; }
+  .titem:has(input:focus-visible) { outline: 2px solid rgb(var(--g)); }
+  .titem span { font-size: 12.5px; line-height: 1.4; color: var(--dim); }
+  .titem b { display: block; font-weight: 500; font-size: 14px; color: var(--ink); }
   body.mode-coach .sheet { padding-bottom: 50vh; }
   @media (max-width: 700px) { .cbar { border-radius: 16px; bottom: 10px; } }
   /* 30-day challenge: today's prompt sits above the page; the twist unlocks once round 1 is written. */
@@ -352,7 +370,15 @@
     </div>
   </section>
   <div class="cbar" id="cbar" role="toolbar" aria-label="Your writing">
-    <button type="button" class="ghost" id="cbTrain" title="Change what you're training"></button>
+    <div class="tsel">
+      <button type="button" class="tbtn" id="cbTrain" aria-haspopup="true" aria-expanded="false" title="Change what you're training"></button>
+      <div class="tmenu" id="tmenu" hidden>
+        <p class="thd">Training</p>
+        <label class="titem g-precise"><input type="checkbox" value="precise"><i></i><span><b>Precise words</b>Say exactly what you mean.</span></label>
+        <label class="titem g-show"><input type="checkbox" value="show"><i></i><span><b>Show, don't tell</b>Turn feelings into moments.</span></label>
+        <label class="titem g-voice"><input type="checkbox" value="voice"><i></i><span><b>Keep your voice</b>Keep the lines only you could write.</span></label>
+      </div>
+    </div>
     <button type="button" class="pill" id="cbCheck">Check with coach</button>
     <button type="button" class="pill fix" id="cbNext">My line's ready</button>
   </div>
@@ -1031,11 +1057,14 @@ function showStep(id) {
 }
 const chosenGoals = () => goalBoxes.filter((b) => b.checked).map((b) => b.value);
 const goalNames = (gs) => gs.map((g) => GOAL_LABEL[g]).join(", ");
+const tmenu = $("tmenu"), tItems = [...tmenu.querySelectorAll("input")];
 function updateBar() {
-  const gs = chosenGoals();
-  $("cbTrain").innerHTML = "";
-  $("cbTrain").append("Training: ");
-  const b = document.createElement("b"); b.textContent = gs.length ? goalNames(gs) : "nothing yet"; $("cbTrain").append(b);
+  const gs = chosenGoals(), btn = $("cbTrain");
+  btn.textContent = "";
+  if (!gs.length) btn.append("Pick what to train");
+  for (const g of gs) { const t = document.createElement("span"); t.className = "ttag g-" + g; t.innerHTML = "<i></i>"; t.append(GOAL_LABEL[g]); btn.append(t); }
+  const car = document.createElement("span"); car.className = "car"; car.textContent = "▾"; btn.append(car);
+  tItems.forEach((x) => (x.checked = gs.includes(x.value)));
   $("cbNext").textContent = ch.unlocked[ch.day] ? "Finish today" : "My line's ready";
 }
 function openTrain() {
@@ -1067,7 +1096,21 @@ function openPrompt() {
 }
 $("spStart").addEventListener("click", () => { showStep(null); updateBar(); renderDay(); sheet.focus(); sheet.setSelectionRange(sheet.value.length, sheet.value.length); });
 $("spTrain").addEventListener("click", openTrain);
-$("cbTrain").addEventListener("click", openTrain);
+// The training menu changes goals in place, without leaving the page.
+function openMenu(on) {
+  tmenu.hidden = !on; $("cbTrain").setAttribute("aria-expanded", String(on));
+  if (on) tItems[0].focus();
+}
+$("cbTrain").addEventListener("click", (e) => { e.stopPropagation(); openMenu(tmenu.hidden); });
+tmenu.addEventListener("click", (e) => e.stopPropagation());
+document.addEventListener("click", () => { if (!tmenu.hidden) openMenu(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !tmenu.hidden) { openMenu(false); $("cbTrain").focus(); } });
+tItems.forEach((x) => x.addEventListener("change", () => {
+  goalBoxes.forEach((b) => { if (b.value === x.value) b.checked = x.checked; });
+  saveCoach(); updateBar();
+  if (cur >= 0 && !goalOn(coach[cur].goal)) closeCard(); else draw();
+  coachStatus.textContent = chosenGoals().length ? "" : "Pick at least one thing to train.";
+}));
 $("cbCheck").addEventListener("click", () => coachGo.click());
 $("cbNext").addEventListener("click", () => {
   if (!ch.unlocked[ch.day]) {
