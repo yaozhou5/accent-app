@@ -170,7 +170,7 @@
   body.mode-coach .page { padding-top: 0 !important; }
   body.mode-coach .dayc { top: 92px !important; }
   body.mode-coach .dprompt { font-size: clamp(16px, 1.3vw, 18px); color: var(--dim); margin: 0; }
-  body.mode-coach.flowing .corner.tr, body.mode-coach.flowing .page, body.mode-coach.flowing .cbar { visibility: hidden; }
+  body.mode-coach.flowing .corner.tr, body.mode-coach.flowing .page { visibility: hidden; }
   .flow { position: fixed; inset: 0; z-index: 15; overflow-y: auto; background: var(--paper); display: flex; justify-content: center; padding: 96px 24px 48px; }
   .flow[hidden] { display: none; }
   .step { width: 100%; max-width: 720px; }
@@ -202,16 +202,28 @@
   body.mode-coach .ctop { display: flex; }
   body.mode-coach.flowing .ctop { visibility: hidden; }
   .ctop .dtimer { margin: 0; font-family: var(--mono); font-size: 12px; color: var(--dim); }
-  .cbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: none; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 14px 28px 18px; border-top: 1px solid var(--line); background: rgba(245,240,232,.96); }
-  body.mode-coach .cbar { display: flex; }
-  .cbar .cl, .cbar .cr { display: flex; align-items: center; gap: 12px; }
-  .cbar .pill { padding: 9px 18px; font-size: 14px; }
-  .cbar .pill.fix { background: var(--ink); color: var(--paper); border-color: var(--ink); padding: 10px 22px; font-size: 14.5px; }
-  .cbar .status { color: var(--dim); font-size: 13px; max-width: 420px; }
-  .cbar .status:empty { display: none; }
+  .ctools { position: absolute; left: 32px; z-index: 2; display: none; align-items: center; gap: 12px; }
+  body.mode-coach .ctools { display: flex; }
+  .ctools .pill { padding: 7px 16px; font-size: 13.5px; }
+  .ctools .status { color: var(--dim); font-size: 13px; max-width: 420px; }
+  .ctools .status:empty { display: none; }
+  .ctop .nextb { background: var(--ink); color: var(--paper); border-color: var(--ink); padding: 8px 18px; font-size: 14px; }
+  .csteps { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 6; display: none; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--dim); }
+  body.mode-coach .csteps { display: flex; }
+  body.mode-coach.flowing .csteps { visibility: hidden; }
+  .csteps li[data-s] { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 6px; border-radius: 999px; border: 1px solid var(--line); }
+  .csteps li span { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; border: 1px solid var(--faint); }
+  .csteps li.now { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+  .csteps li.now span { border-color: var(--paper); }
+  .csteps li.past { color: var(--ink); }
+  .csteps li.past span { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .csteps .sep { width: 18px; height: 1px; background: var(--faint); }
+  .tbtn svg { flex: none; }
+  .tdots { display: inline-flex; gap: 3px; margin-left: 2px; }
+  .tdots i { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--g)); }
   .dround { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin: 0 0 6px; display: none; }
   body.mode-coach .dround { display: block; }
+  body.mode-coach .sheet { padding-bottom: 40vh; }
   .tsel { position: relative; }
   .tbtn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 4px 6px; border-radius: 999px; color: var(--dim); font-size: 13px; }
   .tbtn:hover, .tbtn[aria-expanded="true"] { background: rgba(26,26,24,.05); }
@@ -231,7 +243,9 @@
   .titem span { font-size: 12.5px; line-height: 1.4; color: var(--dim); }
   .titem b { display: block; font-weight: 500; font-size: 14px; color: var(--ink); }
   body.mode-coach .sheet { padding-bottom: 50vh; }
-  @media (max-width: 700px) { .cbar { padding: 10px 14px 14px; } .ctop { top: 54px; right: 12px; } }
+  @media (max-width: 900px) { .csteps { top: 56px; } .csteps li[data-s] { padding: 3px 8px 3px 4px; font-size: 12px; } body.mode-coach .dayc { top: 104px !important; } }
+  .csteps li { white-space: nowrap; }
+  @media (max-width: 600px) { .csteps .sep { width: 8px; } .ctop .dtimer, #switchRoom { display: none; } .tbtn { font-size: 0; gap: 4px; } .tbtn svg { width: 18px; height: 18px; } }
   /* 30-day challenge: today's prompt sits above the page; the twist unlocks once round 1 is written. */
   body.challenge .editor .sheet { padding-top: var(--dh, 280px); }
   .dayc { position: absolute; top: 96px; transition: top .3s ease; left: 32px; right: 32px; z-index: 3; font-size: 14px; color: var(--ink); }
@@ -361,10 +375,10 @@
       <div class="acts"><button type="button" class="pill go" id="spStart">Start writing</button><button type="button" class="link" id="spTrain">Change what you're training</button></div>
     </div>
     <div class="step" id="stTwist" hidden>
-      <p class="kick">Round 2 · the twist</p>
+      <p class="kick">Step 2 · Level up</p>
       <h1 id="stwText"></h1>
-      <p class="lede">Same moment, new rule. Write it under your first line.</p>
-      <div class="acts"><button type="button" class="pill go" id="stwGo">Write round 2</button></div>
+      <p class="lede">Same moment, one new rule. Write it under your first line.</p>
+      <div class="acts"><button type="button" class="pill go" id="stwGo">Level up</button></div>
     </div>
     <div class="step" id="stDone" hidden>
       <p class="kick" id="sdKick"></p>
@@ -385,11 +399,13 @@
         <label class="titem g-voice"><input type="checkbox" value="voice"><i></i><span><b>Keep your voice</b>Keep the lines only you could write.</span></label>
       </div>
     </div>
+    <button type="button" class="pill fix nextb" id="cbNext">Next →</button>
   </div>
-  <div class="cbar" id="cbar" role="toolbar" aria-label="Your writing">
-    <div class="cl"><button type="button" class="pill" id="cbCheck">Check with coach</button></div>
-    <div class="cr"><button type="button" class="pill fix" id="cbNext">Next: the twist →</button></div>
-  </div>
+  <ol class="csteps" id="csteps" aria-label="Today's steps">
+    <li data-s="1"><span>1</span>Your line</li><li class="sep" aria-hidden="true"></li>
+    <li data-s="2"><span>2</span>Level up</li><li class="sep" aria-hidden="true"></li>
+    <li data-s="3"><span>3</span>Done</li>
+  </ol>
   <main class="page">
     <div class="editor" id="editor">
       <section class="dayc" id="dayc" hidden aria-label="Today's challenge">
@@ -397,11 +413,12 @@
         <p class="dround" id="dRound"></p>
         <p class="dprompt" id="dPrompt"></p>
         <div class="dweek" id="dWeek"></div>
-        <div class="dtwist" id="dTwist" hidden><span class="dtag">Round 2 · the twist</span><p id="dTwistText"></p></div>
+        <div class="dtwist" id="dTwist" hidden><span class="dtag">Level up</span><p id="dTwistText"></p></div>
         <div class="dacts"><button type="button" class="pill" id="dUnlock">My line's ready: unlock the twist</button><button type="button" class="pill fix" id="dDone" hidden>Finish today</button><span class="dhint" id="dHint" role="status"></span></div>
       </section>
       <div class="sheet mirror" id="mirror" aria-hidden="true"></div>
       <textarea class="sheet" id="sheet" spellcheck="false" autocomplete="off" placeholder="Begin. Nobody sees this until you go live." aria-label="Your writing"></textarea>
+      <div class="ctools" id="cbar"><button type="button" class="pill" id="cbCheck">Check with coach</button></div>
       <div class="ccard" id="ccard" hidden role="dialog" aria-label="Coach note"></div>
       <div class="gutter" id="gutter"></div>
     </div>
@@ -677,6 +694,7 @@ function draw() {
   });
   drawPanel(ranges);
   placeCard();
+  if (typeof placeTools === "function") placeTools();
 }
 
 // ---- The panel: line notes grouped by line (newest activity first), then freeform cards.
@@ -978,7 +996,7 @@ let timerStart = 0, timerTick = 0;
 function challengeTask() {
   if (!ch.on) return "";
   const dd = DAYS[ch.day];
-  return `Day ${ch.day + 1} prompt: ${dd.prompt}` + (ch.unlocked[ch.day] ? ` Twist for round 2: ${dd.twist}` : "");
+  return `Day ${ch.day + 1} prompt: ${dd.prompt}` + (ch.unlocked[ch.day] ? ` Level-up rule for the second line: ${dd.twist}` : "");
 }
 function renderDay() {
   const dd = DAYS[ch.day], wk = WEEKS[dd.week];
@@ -1056,7 +1074,7 @@ dDone.addEventListener("click", () => {
 // ---- Coach room, step by step ----
 const flow = $("flow"), cbar = $("cbar");
 $("ctop").prepend(dTimer);
-cbar.querySelector(".cl").append(coachStatus);
+cbar.append(coachStatus);
 const gcardBoxes = [...document.querySelectorAll("#gcards input")];
 function showStep(id) {
   document.body.classList.toggle("flowing", !!id);
@@ -1066,16 +1084,25 @@ function showStep(id) {
 }
 const chosenGoals = () => goalBoxes.filter((b) => b.checked).map((b) => b.value);
 const goalNames = (gs) => gs.map((g) => GOAL_LABEL[g]).join(", ");
+function setStep(n) { for (const li of $("csteps").querySelectorAll("li[data-s]")) { const k = +li.dataset.s; li.className = k < n ? "past" : k === n ? "now" : ""; } }
+function placeTools() {
+  const t = $("cbar"); if (!document.body.classList.contains("mode-coach")) return;
+  const last = mirror.lastElementChild; if (!last) return;
+  t.style.top = (mirror.offsetTop + last.offsetTop + last.offsetHeight + 22) + "px";
+}
 const tmenu = $("tmenu"), tItems = [...tmenu.querySelectorAll("input")];
 function updateBar() {
   const gs = chosenGoals(), btn = $("cbTrain");
-  btn.textContent = "";
-  if (!gs.length) btn.append("Pick what to train");
-  for (const g of gs) { const t = document.createElement("span"); t.className = "ttag g-" + g; t.innerHTML = "<i></i>"; t.append(GOAL_LABEL[g]); btn.append(t); }
-  const car = document.createElement("span"); car.className = "car"; car.textContent = "▾"; btn.append(car);
+  btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
+  const tl = document.createElement("span"); tl.textContent = "Training"; btn.append(tl);
+  const dots = document.createElement("span"); dots.className = "tdots";
+  for (const g of gs) { const t = document.createElement("i"); t.className = "g-" + g; t.title = GOAL_LABEL[g]; dots.append(t); }
+  btn.append(dots);
+  btn.setAttribute("aria-label", "Training: " + (gs.length ? goalNames(gs) : "nothing chosen"));
   tItems.forEach((x) => (x.checked = gs.includes(x.value)));
-  $("cbNext").textContent = ch.unlocked[ch.day] ? `Finish day ${ch.day + 1} →` : "Next: the twist →";
-  $("dRound").textContent = `Day ${ch.day + 1} · ` + (ch.unlocked[ch.day] ? "Round 2 of 2" : "Round 1 of 2");
+  $("cbNext").textContent = ch.unlocked[ch.day] ? `Finish day ${ch.day + 1} →` : "Next: level up →";
+  $("dRound").textContent = `Day ${ch.day + 1} of 30`;
+  setStep(ch.unlocked[ch.day] ? 2 : 1);
 }
 function openTrain() {
   const rec = WEEKS[DAYS[ch.day].week].goals;
@@ -1143,6 +1170,7 @@ $("cbNext").addEventListener("click", () => {
   const last = ch.day >= DAYS.length - 1;
   $("sdNext").textContent = last ? "That's 30 days. Your book is ready to make." : `${ch.done.length} of 30 done. Day ${ch.day + 2} opens tomorrow.`;
   $("sdGo").hidden = last;
+  setStep(3);
   showStep("stDone");
 });
 $("stwGo").addEventListener("click", () => { showStep(null); renderDay(); updateBar(); sheet.focus(); sheet.setSelectionRange(sheet.value.length, sheet.value.length); });
