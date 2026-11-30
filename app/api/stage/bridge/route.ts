@@ -48,8 +48,8 @@ export async function POST(request: NextRequest) {
       system: `You help a writer who thinks in ${language || "another language"} find the exact English word. They wrote an English sentence with a vague phrase, then typed what they really meant in their own language.
 
 Do this:
-1. "meaning": in one or two short sentences of plain English, say what their word carries (its taste, feeling, nuance), including the literal sense if it helps. Speak to the writer as "you". If the word doesn't seem to be from that language or you aren't sure what they meant, say so kindly and ask what they meant, and give no options.
-2. "options": 2 or 3 English words or very short phrases that could replace the vague phrase in this sentence. For each, "shade": a few words on what it keeps and what it loses compared with their word. Closest first. Prefer precise and plain over fancy.
+1. "meaning": in at most 20 words of plain English, say what their word carries (its taste, feeling, nuance), including the literal sense if it helps. Speak to the writer as "you". If the word doesn't seem to be from that language or you aren't sure what they meant, say so kindly and ask what they meant, and give no options.
+2. "options": 2 or 3 English words or phrases of at most 3 words that could replace the vague phrase in this sentence. For each, "shade": at most 8 words on what it keeps or loses compared with their word. Closest first. Prefer precise and plain over fancy.
 
 Never write or rewrite the sentence. Never give a full replacement sentence. Respond with ONLY JSON, no markdown:
 {"meaning":"...","options":[{"word":"...","shade":"..."}]}`,

@@ -306,15 +306,19 @@
     border-radius: 6px; background: #fffdf9; box-shadow: 0 8px 24px rgba(26,26,24,.08); font-size: 14px; line-height: 1.5; color: var(--ink); animation: arrive .25s ease both;
   }
   .ccard[hidden] { display: none; }
-  .bridge { margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgb(var(--g) / .35); }
-  .bq { margin: 0 0 6px; font-weight: 500; font-size: 13.5px; }
+  .ccard .cnote { font-size: 14.5px; }
+  .ccard .hd .back { border: 0; background: none; padding: 0; margin-right: auto; color: rgb(var(--g)); font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; }
+  .ccard .hd span { margin-right: 8px; }
+  .langlink { border: 0; background: none; padding: 0 2px; color: rgb(var(--g)); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+  .bq { margin: 2px 0 8px; font-size: 14px; }
+  .bq q { font-family: var(--serif); quotes: "\201C" "\201D"; }
   .brow { display: flex; gap: 6px; }
   .brow input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 15px; background: #fff; color: var(--ink); }
-  .brow .pill { padding: 5px 12px; font-size: 12.5px; white-space: nowrap; }
-  .bmean { margin: 8px 0 6px; font-size: 13.5px; }
-  .bopt { display: block; width: 100%; text-align: left; margin-top: 5px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font-size: 12.5px; color: var(--dim); }
-  .bopt b { font-family: var(--serif); font-weight: 400; font-size: 15px; color: var(--ink); }
-  .bopt.on { border-color: rgb(var(--g)); background: rgb(var(--g) / .08); }
+  .brow .pill { padding: 5px 14px; font-size: 13px; }
+  .bmean { margin: 10px 0 8px; font-size: 13px; color: var(--dim); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .bchips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .bopt { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; background: #fff; font-family: var(--serif); font-size: 15px; color: var(--ink); }
+  .bopt.on { border-color: rgb(var(--g)); background: rgb(var(--g) / .1); }
   .bhint { margin: 8px 0 0; font-size: 12.5px; color: rgb(var(--g)); }
   .berr { margin: 8px 0 0; font-size: 12.5px; color: var(--live); }
 
@@ -938,76 +942,98 @@ function fillCoach(span, r) {
   }
   if (at < r.end) span.append(sheet.value.slice(at, r.end));
 }
-function openCard(i) {
+function openCard(i, view) {
   cur = i;
   const c = coach[i], list = visible(), n = list.indexOf(c);
+  c.view = view || "note";
   ccard.className = "ccard g-" + c.goal;
   ccard.textContent = "";
-  const hd = document.createElement("div"); hd.className = "hd";
-  hd.append(`${n + 1} of ${list.length} · ${GOAL_LABEL[c.goal]}`);
-  const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Close"); x.onclick = closeCard; hd.append(x);
-  const body = document.createElement("div"); body.textContent = c.note;
-  ccard.append(hd, body);
-  if (c.options.length) {
-    const o = document.createElement("div"); o.className = "opts"; o.append("Try:");
-    for (const w of c.options) { const e = document.createElement("em"); e.textContent = w; o.append(e); }
-    ccard.append(o);
-  }
-  if (c.goal === "precise") ccard.append(bridgeBox(c));
-  const acts = document.createElement("div"); acts.className = "acts";
+  const lang = ($("flang") && $("flang").value.trim()) || "";
   const mk = (label, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "pill " + cls; b.textContent = label; b.onclick = fn; return b; };
-  if (c.goal === "voice") acts.append(mk("Keep it", "fix", () => resolve(c, false)));
-  else acts.append(mk("I'll fix it", "fix", () => resolve(c, true)), mk("Keep it", "", () => resolve(c, false)));
-  const nav = document.createElement("div"); nav.className = "nav";
-  const prev = document.createElement("button"); prev.type = "button"; prev.textContent = "‹"; prev.setAttribute("aria-label", "Previous note"); prev.disabled = n <= 0; prev.onclick = () => openCard(coach.indexOf(list[n - 1]));
-  const next = document.createElement("button"); next.type = "button"; next.textContent = "›"; next.setAttribute("aria-label", "Next note"); next.disabled = n >= list.length - 1; next.onclick = () => openCard(coach.indexOf(list[n + 1]));
-  nav.append(prev, next); acts.append(nav); ccard.append(acts);
+  const hd = document.createElement("div"); hd.className = "hd";
+  const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Close"); x.onclick = closeCard;
+  if (c.view === "bridge") {
+    // Second face of the card: find the meaning in your own language. Same size, no stacking.
+    const back = document.createElement("button"); back.type = "button"; back.className = "back"; back.textContent = "‹ Back"; back.onclick = () => openCard(i);
+    const t = document.createElement("span"); t.textContent = lang ? `In ${lang}` : "In your language";
+    hd.append(back, t, x); ccard.append(hd, bridgeBox(c, lang));
+    const acts = document.createElement("div"); acts.className = "acts";
+    acts.append(mk("I'll fix it", "fix", () => resolve(c, true)));
+    ccard.append(acts);
+  } else {
+    hd.append(`${n + 1} of ${list.length} · ${GOAL_LABEL[c.goal]}`, x);
+    const body = document.createElement("div"); body.className = "cnote"; body.textContent = c.note;
+    ccard.append(hd, body);
+    if (c.options.length) {
+      const o = document.createElement("div"); o.className = "opts"; o.append("Try:");
+      for (const w of c.options) { const e = document.createElement("em"); e.textContent = w; o.append(e); }
+      ccard.append(o);
+    }
+    const acts = document.createElement("div"); acts.className = "acts";
+    if (c.goal === "voice") acts.append(mk("Keep it", "fix", () => resolve(c, false)));
+    else acts.append(mk("I'll fix it", "fix", () => resolve(c, true)), mk("Keep it", "", () => resolve(c, false)));
+    if (c.goal === "precise") {
+      const l = document.createElement("button"); l.type = "button"; l.className = "langlink";
+      l.textContent = lang ? `Say it in ${lang}` : "Say it in your language"; l.onclick = () => openCard(i, "bridge");
+      acts.append(l);
+    }
+    const nav = document.createElement("div"); nav.className = "nav";
+    const prev = document.createElement("button"); prev.type = "button"; prev.textContent = "‹"; prev.setAttribute("aria-label", "Previous note"); prev.disabled = n <= 0; prev.onclick = () => openCard(coach.indexOf(list[n - 1]));
+    const next = document.createElement("button"); next.type = "button"; next.textContent = "›"; next.setAttribute("aria-label", "Next note"); next.disabled = n >= list.length - 1; next.onclick = () => openCard(coach.indexOf(list[n + 1]));
+    nav.append(prev, next); acts.append(nav); ccard.append(acts);
+  }
   ccard.hidden = false;
   draw();
   const m = mirror.querySelector(`mark[data-ci="${i}"]`);
   m?.scrollIntoView({ block: "center", behavior: "smooth" });
+  if (c.view === "bridge" && !c.bridge) setTimeout(() => ccard.querySelector(".brow input")?.focus(), 60);
 }
 
 // Precise words, through your own language: say what you meant in the language you think in,
 // and the coach shows English words with their shades. You still write the line.
-function bridgeBox(c) {
+function bridgeBox(c, lang) {
   const box = document.createElement("div"); box.className = "bridge";
-  const lang = ($("flang") && $("flang").value.trim()) || "";
   const q = document.createElement("p"); q.className = "bq";
-  q.textContent = lang ? `How would you say it in ${lang}?` : "How would you say it in your own language?";
+  q.append("What did you mean by ");
+  const qq = document.createElement("q"); qq.textContent = c.quote; q.append(qq, "?");
   const row = document.createElement("form"); row.className = "brow";
-  const inp = document.createElement("input"); inp.maxLength = 80; inp.placeholder = "The word you'd really use"; inp.setAttribute("aria-label", q.textContent);
-  const go = document.createElement("button"); go.type = "submit"; go.className = "pill"; go.textContent = "Find the English";
+  const inp = document.createElement("input"); inp.maxLength = 80; inp.placeholder = lang ? `Type it in ${lang}` : "Type it in your language"; inp.setAttribute("aria-label", inp.placeholder);
+  const go = document.createElement("button"); go.type = "submit"; go.className = "pill"; go.textContent = "Find";
   row.append(inp, go);
   const res = document.createElement("div"); res.className = "bres";
   box.append(q, row, res);
   const show = () => {
     res.textContent = "";
     const b = c.bridge; if (!b) return;
-    if (b.error) { const e = document.createElement("p"); e.className = "berr"; e.textContent = b.error; res.append(e); return; }
-    const m = document.createElement("p"); m.className = "bmean"; m.textContent = b.meaning; res.append(m);
+    if (b.error) { const e = document.createElement("p"); e.className = "berr"; e.textContent = b.error; res.append(e); placeCard(); return; }
+    const m = document.createElement("p"); m.className = "bmean"; m.textContent = b.meaning; m.title = b.meaning; res.append(m);
+    const chips = document.createElement("div"); chips.className = "bchips";
     for (const o of b.options) {
       const r = document.createElement("button"); r.type = "button"; r.className = "bopt" + (b.picked === o.word ? " on" : "");
-      const w = document.createElement("b"); w.textContent = o.word; r.append(w, document.createTextNode(o.shade ? " · " + o.shade : ""));
+      r.textContent = o.word; r.title = o.shade || "";
       r.addEventListener("click", () => { b.picked = o.word; show(); });
-      res.append(r);
+      chips.append(r);
     }
-    if (b.picked) { const h = document.createElement("p"); h.className = "bhint"; h.textContent = `Now rewrite the line yourself, with “${b.picked}” or your own word.`; res.append(h); }
+    res.append(chips);
+    const pick = b.options.find((o) => o.word === b.picked);
+    const h = document.createElement("p"); h.className = "bhint";
+    h.textContent = pick ? (pick.shade ? pick.shade + ". " : "") + "Now rewrite the line yourself." : "Tap the closest one.";
+    res.append(h);
     placeCard();
   };
   if (c.bridge) { inp.value = c.bridge.native || ""; show(); }
   row.addEventListener("submit", async (e) => {
     e.preventDefault();
     const native = inp.value.trim();
-    if (!native) { c.bridge = { error: "Type the word you'd use first." }; show(); return; }
-    go.disabled = true; go.textContent = "Looking…";
+    if (!native) { c.bridge = { error: "Type what you meant first." }; show(); return; }
+    go.disabled = true; go.textContent = "…";
     try {
       const line = lineRanges(sheet.value).find((r) => c.start >= r.start && c.start <= r.end);
       const r = await fetch("/api/stage/bridge", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sentence: line ? line.text : sheet.value.slice(0, 600), quote: c.quote, native, language: lang }) });
       const d = await r.json().catch(() => ({}));
       c.bridge = r.ok ? { native, meaning: d.meaning || "", options: d.options || [] } : { native, error: d.error || "The coach couldn't read that just now. Try again." };
     } catch { c.bridge = { native, error: "The coach couldn't read that just now. Try again." }; }
-    go.disabled = false; go.textContent = "Find the English";
+    go.disabled = false; go.textContent = "Find";
     show();
   });
   return box;
