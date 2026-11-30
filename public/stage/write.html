@@ -183,14 +183,14 @@
   .step .acts .go { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .step .link { border: 0; background: none; padding: 0; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
   .step .err { color: var(--live); font-size: 13.5px; margin: 10px 0 0; min-height: 1em; }
-  .gcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .gcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
   .gcard { position: relative; display: block; border: 1px solid var(--line); border-radius: 10px; background: #FBF8F3; padding: 16px 18px 16px 46px; cursor: pointer; transition: border-color .2s, background .2s; }
   .gcard input { position: absolute; left: 18px; top: 19px; width: 16px; height: 16px; accent-color: rgb(var(--g)); }
   .gcard b { display: block; font-weight: 500; font-size: 16px; }
   .gcard .why { display: block; font-size: 14px; line-height: 1.45; color: var(--dim); margin-top: 3px; }
   .gcard .ex { display: block; margin-top: 10px; padding: 8px 10px; border-left: 3px solid rgb(var(--g) / .6); background: rgb(var(--g) / .07); font-size: 13px; line-height: 1.45; color: var(--ink); }
   .gcard .ex q { font-family: var(--serif); font-size: 15px; quotes: "\201C" "\201D"; }
-  .gcard .rec { position: absolute; right: 12px; top: 12px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--g)); border: 1px solid rgb(var(--g) / .4); border-radius: 999px; padding: 1px 7px; }
+  .gcard .rec { display: inline-block; margin-top: 8px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--g)); border: 1px solid rgb(var(--g) / .4); border-radius: 999px; padding: 1px 7px; }
   .gcard:has(input:checked) { border-color: rgb(var(--g) / .6); background: #fff; }
   .step blockquote { margin: 0; padding: 14px 18px; border-left: 3px solid var(--ink); background: #FBF8F3; font-family: var(--serif); font-size: 20px; line-height: 1.55; white-space: pre-wrap; }
   .step .dots { margin-top: 22px; gap: 5px; }
@@ -321,12 +321,11 @@
     <div class="step" id="stTrain" hidden>
       <p class="kick">Before you write</p>
       <h1>What do you want to get better at?</h1>
-      <p class="lede">Pick one or more. While you write, your coach watches for these, marks the lines in their colour, and explains each note. It never writes for you. You can change this any time.</p>
+      <p class="lede">Pick one or more. Your coach watches for these as you write. It never writes for you.</p>
       <div class="gcards" id="gcards">
-        <label class="gcard g-precise"><input type="checkbox" value="precise"><b>Precise words</b><span class="why">Swap vague words for ones that say exactly what you mean.</span><span class="ex"><q>The meal was good.</q> → What made it good? Try: smoky, crisp, generous.</span></label>
-        <label class="gcard g-show"><input type="checkbox" value="show"><b>Show, don't tell</b><span class="why">Turn a stated feeling into a moment the reader can see.</span><span class="ex"><q>I was nervous.</q> → What were your hands doing?</span></label>
-        <label class="gcard g-noai"><input type="checkbox" value="noai"><b>No AI phrases</b><span class="why">Catch stock phrases that make writing sound machine-made.</span><span class="ex"><q>In today's fast-paced world…</q> → What actually happened to you?</span></label>
-        <label class="gcard g-voice"><input type="checkbox" value="voice"><b>Keep your voice</b><span class="why">Find the lines that only you would write, so you keep them.</span><span class="ex"><q>My words came out like rice from a torn bag.</q> → Keep this. It's yours.</span></label>
+        <label class="gcard g-precise"><input type="checkbox" value="precise"><b>Precise words</b><span class="why">Say exactly what you mean.</span></label>
+        <label class="gcard g-show"><input type="checkbox" value="show"><b>Show, don't tell</b><span class="why">Turn feelings into moments.</span></label>
+        <label class="gcard g-voice"><input type="checkbox" value="voice"><b>Keep your voice</b><span class="why">Keep the lines only you could write.</span></label>
       </div>
       <div class="acts"><button type="button" class="pill go" id="trainGo">Continue</button></div>
       <p class="err" id="trainErr" role="status"></p>
@@ -384,7 +383,6 @@
   <div class="goalbar" id="goalbar" role="group" aria-label="Coach: what to work on">
     <label class="gchip g-precise" title="Spots vague words and offers sharper ones"><input type="checkbox" value="precise"><i></i>Precise words</label>
     <label class="gchip g-show" title="Finds lines that tell a feeling, asks what you'd show"><input type="checkbox" value="show"><i></i>Show, don't tell</label>
-    <label class="gchip g-noai" title="Catches stock phrases that sound machine-made"><input type="checkbox" value="noai"><i></i>No AI phrases</label>
     <label class="gchip g-voice" title="Marks lines that sound like you, so you keep them"><input type="checkbox" value="voice"><i></i>Keep your voice</label>
     <input class="flang" id="flang" maxlength="40" placeholder="First language" title="Your first language (optional)" autocomplete="off" aria-label="Your first language (optional)">
     <button type="button" class="pill go" id="coachGo">Check</button>
@@ -1041,7 +1039,7 @@ function updateBar() {
   $("cbNext").textContent = ch.unlocked[ch.day] ? "Finish today" : "My line's ready";
 }
 function openTrain() {
-  const rec = WEEKS[DAYS[ch.day].week].goals.filter((g) => g !== "voice");
+  const rec = WEEKS[DAYS[ch.day].week].goals;
   gcardBoxes.forEach((b) => {
     b.checked = goalBoxes.some((x) => x.value === b.value && x.checked);
     const card = b.closest(".gcard"); card.querySelector(".rec")?.remove();
