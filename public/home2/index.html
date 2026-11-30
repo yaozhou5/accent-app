@@ -169,6 +169,25 @@ footer { position: relative; z-index: 1; display: flex; justify-content: space-b
 footer a:hover { opacity: .7; }
 footer .fl { display: flex; gap: 28px; }
 
+/* CTAs */
+.ctas { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.tl { font-size: 14px; opacity: .85; border-bottom: 1px solid rgba(244,238,226,.5); padding-bottom: 2px; }
+.tl:hover { opacity: 1; }
+
+/* Live session */
+.live { display: grid; grid-template-columns: 1.3fr 1fr; gap: 6vw; align-items: center; padding: 4vh var(--pad) 18vh; background: #FBF8F2; }
+@media (max-width: 860px) { .live { grid-template-columns: 1fr; } }
+.live h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(40px, 5vw, 76px); line-height: 1; letter-spacing: -.02em; margin: 18px 0 26px; }
+.live h2 em { color: var(--deep); }
+.live .lv-l > p:not(.kicker):not(.note) { font-size: 17px; line-height: 1.65; color: var(--soft); max-width: 30em; margin-bottom: 30px; }
+.live .note { margin-top: 14px; font-size: 13.5px; color: var(--soft); }
+.lv-r { margin: 0; padding: 34px 32px; color: var(--cream); position: relative; overflow: hidden;
+  background: radial-gradient(60% 50% at 70% 20%, rgba(157,179,255,.6), transparent 70%), radial-gradient(60% 60% at 20% 90%, rgba(242,210,122,.4), transparent 70%), linear-gradient(170deg, #8C9BB8, #6E5444); }
+.lv-r div { display: grid; grid-template-columns: 90px 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid rgba(244,238,226,.25); }
+.lv-r div:last-child { border-bottom: 0; }
+.lv-r dt { font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; opacity: .75; padding-top: 4px; }
+.lv-r dd { margin: 0; font-family: var(--serif); font-size: 22px; line-height: 1.3; }
+
 .rv { opacity: 0; transform: translateY(22px); transition: opacity 1s ease, transform 1s ease; }
 .rv.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; } .hero .word, .hero .arc path { animation: none; stroke-dashoffset: 0; } }
@@ -182,7 +201,7 @@ footer .fl { display: flex; gap: 28px; }
     <a href="#rooms">Rooms</a>
     <a href="#how">How it works</a>
     <a href="#pricing">Pricing</a>
-    <a class="pill" href="/stage">Start writing</a>
+    <a class="pill seat" href="#live">Join 17 Dec</a>
   </div>
 </nav>
 
@@ -195,7 +214,7 @@ footer .fl { display: flex; gap: 28px; }
   <h1>Write in your<br>own <em>voice.</em></h1>
   <div class="side">
     <p>A 30-day writing challenge for people who write in English as a second language, or just want to sound like themselves again. One prompt a day. An AI coach that shows you why, and never writes for you.</p>
-    <a class="pill mist" href="/stage">Start the challenge</a>
+    <div class="ctas"><a class="pill mist seat" href="#live">Join the live session</a><a class="tl" href="/stage">or try today’s prompt →</a></div>
   </div>
 </header>
 
@@ -209,6 +228,22 @@ footer .fl { display: flex; gap: 28px; }
     <span class="a">AI can make any sentence sound fine. It can’t make it sound like you.</span>
     <span class="b">Fifteen minutes and one line at a time. These are the ways we help you get there.</span>
   </div>
+</section>
+
+<section class="live" id="live">
+  <div class="lv-l">
+    <p class="kicker">Live session · free</p>
+    <h2 class="rv">Writing holiday cards, <em>together.</em></h2>
+    <p class="rv">An evening on Zoom with other people who’d rather write their own words. We’ll each write a short card to someone we care about, one good line at a time. Bring a name in mind. No AI, and no pressure to share.</p>
+    <a class="pill dark seat rv" href="#live">Save my seat</a>
+    <p class="note rv">Sign up with your name and email. We’ll send you the link.</p>
+  </div>
+  <dl class="lv-r rv">
+    <div><dt>When</dt><dd>Thursday 17 December<br>19:00–20:30, Amsterdam time</dd></div>
+    <div><dt>Where</dt><dd>On Zoom</dd></div>
+    <div><dt>Cost</dt><dd>Free</dd></div>
+    <div><dt>Bring</dt><dd>A pen, or a blank page<br>and someone to write to</dd></div>
+  </dl>
 </section>
 
 <section class="cards" id="rooms">
@@ -264,9 +299,9 @@ footer .fl { display: flex; gap: 28px; }
 </section>
 
 <section class="close grain">
-  <h2 class="rv">One good line.<br><em>Today.</em></h2>
-  <p class="rv">The first prompt takes fifteen minutes.</p>
-  <a class="pill" href="/stage">Start writing</a>
+  <h2 class="rv">One good line.<br><em>Together.</em></h2>
+  <p class="rv">Thursday 17 December, 19:00 on Zoom. Free.</p>
+  <a class="pill seat" href="#live">Save my seat</a>
   <footer>
     <span class="logo" style="font-size:22px"><i></i>accent</span>
     <span class="fl"><a href="https://instagram.com/writeonegoodline">Instagram</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></span>
@@ -275,6 +310,9 @@ footer .fl { display: flex; gap: 28px; }
 </section>
 
 <script>
+// Paste the Luma event link here; every "seat" button will use it.
+const SIGNUP_URL = "";
+if (SIGNUP_URL) document.querySelectorAll("a.seat").forEach((a) => { a.href = SIGNUP_URL; a.target = "_blank"; a.rel = "noopener"; });
 const nav = document.getElementById("nav"), sw = document.getElementById("switch"), tog = document.getElementById("tog");
 addEventListener("scroll", () => nav.classList.toggle("solid", scrollY > innerHeight * 0.85), { passive: true });
 function set(on) { sw.classList.toggle("on", on); tog.setAttribute("aria-pressed", String(on)); }
