@@ -76,6 +76,10 @@ Respond with ONLY a JSON object, no markdown fences:
 type Item = { goal: GoalId; quote: string; note: string; options: string[] };
 
 export async function POST(request: NextRequest) {
+  if (!process.env.ANTHROPIC_API_KEY) {
+    console.error("Stage coach: ANTHROPIC_API_KEY is not set for this deployment");
+    return NextResponse.json({ error: "The coach isn't set up on this link yet (no AI key).", code: "no_key" }, { status: 503 });
+  }
   try {
     if (!allow(getClientIp(request))) {
       return NextResponse.json({ error: "You've checked a lot this hour. Try again a bit later." }, { status: 429 });
@@ -122,6 +126,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Stage coach error:", error);
-    return NextResponse.json({ error: "The coach couldn't read this just now. Try again." }, { status: 500 });
+    // A short, non-secret reason helps diagnose a failing deployment (e.g. authentication_error, not_found_error).
+    const code =
+      error instanceof Anthropic.APIError
+        ? `${error.status ?? ""} ${(error.error as { error?: { type?: string } } | undefined)?.error?.type ?? error.name}`.trim()
+        : error instanceof SyntaxError ? "bad_json" : "unknown";
+    return NextResponse.json({ error: `The coach couldn't read this just now. Try again. (${code})`, code }, { status: 500 });
   }
 }
