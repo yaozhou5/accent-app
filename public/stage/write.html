@@ -196,23 +196,29 @@
   .step .dots { margin-top: 22px; gap: 5px; }
   .step .dots span { width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--faint); display: inline-block; }
   .step .dots span.done { background: var(--ink); border-color: var(--ink); }
-  .cbar { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 6; display: none; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
-    width: max-content; max-width: 94vw; padding: 8px 8px 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: rgba(251,248,243,.97); font-size: 13.5px; }
+  /* Writing page hierarchy: settings top-right (what you're training, time), tools bottom-left
+     (ask the coach), the next step bottom-right. */
+  .ctop { position: fixed; top: 18px; right: 24px; z-index: 6; display: none; align-items: center; gap: 12px; }
+  body.mode-coach .ctop { display: flex; }
+  body.mode-coach.flowing .ctop { visibility: hidden; }
+  .ctop .dtimer { margin: 0; font-family: var(--mono); font-size: 12px; color: var(--dim); }
+  .cbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: none; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 28px 18px; border-top: 1px solid var(--line); background: rgba(245,240,232,.96); }
   body.mode-coach .cbar { display: flex; }
-  .cbar .ghost { font-size: 13.5px; }
-  .cbar .ghost b { font-weight: 500; color: var(--ink); }
-  .cbar .dtimer { margin: 0; font-family: var(--mono); font-size: 12px; color: var(--dim); }
-  .cbar .pill { padding: 7px 16px; font-size: 13.5px; }
-  .cbar .pill.fix { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .cbar .status { color: var(--dim); font-size: 12.5px; max-width: 280px; }
+  .cbar .cl, .cbar .cr { display: flex; align-items: center; gap: 12px; }
+  .cbar .pill { padding: 9px 18px; font-size: 14px; }
+  .cbar .pill.fix { background: var(--ink); color: var(--paper); border-color: var(--ink); padding: 10px 22px; font-size: 14.5px; }
+  .cbar .status { color: var(--dim); font-size: 13px; max-width: 420px; }
   .cbar .status:empty { display: none; }
+  .dround { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin: 0 0 6px; display: none; }
+  body.mode-coach .dround { display: block; }
   .tsel { position: relative; }
   .tbtn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 4px 6px; border-radius: 999px; color: var(--dim); font-size: 13px; }
   .tbtn:hover, .tbtn[aria-expanded="true"] { background: rgba(26,26,24,.05); }
   .ttag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; border: 1px solid rgb(var(--g) / .45); background: rgb(var(--g) / .08); color: var(--ink); font-size: 12.5px; }
   .ttag i { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--g)); }
   .tbtn .car { font-size: 10px; margin-left: 2px; }
-  .tmenu { position: absolute; bottom: calc(100% + 12px); left: 0; width: 290px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: #fffdf9; box-shadow: 0 10px 30px rgba(26,26,24,.1); animation: arrive .2s ease both; }
+  .tmenu { position: absolute; top: calc(100% + 10px); right: 0; width: 290px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: #fffdf9; box-shadow: 0 10px 30px rgba(26,26,24,.1); animation: arrive .2s ease both; }
   .tmenu[hidden] { display: none; }
   .thd { margin: 4px 8px 6px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
   .titem { display: flex; align-items: flex-start; gap: 10px; padding: 9px 10px; border-radius: 8px; cursor: pointer; }
@@ -225,7 +231,7 @@
   .titem span { font-size: 12.5px; line-height: 1.4; color: var(--dim); }
   .titem b { display: block; font-weight: 500; font-size: 14px; color: var(--ink); }
   body.mode-coach .sheet { padding-bottom: 50vh; }
-  @media (max-width: 700px) { .cbar { border-radius: 16px; bottom: 10px; } }
+  @media (max-width: 700px) { .cbar { padding: 10px 14px 14px; } .ctop { top: 54px; right: 12px; } }
   /* 30-day challenge: today's prompt sits above the page; the twist unlocks once round 1 is written. */
   body.challenge .editor .sheet { padding-top: var(--dh, 280px); }
   .dayc { position: absolute; top: 96px; transition: top .3s ease; left: 32px; right: 32px; z-index: 3; font-size: 14px; color: var(--ink); }
@@ -369,7 +375,7 @@
       <div class="acts"><button type="button" class="pill go" id="sdGo">Preview tomorrow</button><button type="button" class="link" id="sdBack">Back to today's page</button></div>
     </div>
   </section>
-  <div class="cbar" id="cbar" role="toolbar" aria-label="Your writing">
+  <div class="ctop" id="ctop" aria-label="Today's settings">
     <div class="tsel">
       <button type="button" class="tbtn" id="cbTrain" aria-haspopup="true" aria-expanded="false" title="Change what you're training"></button>
       <div class="tmenu" id="tmenu" hidden>
@@ -379,13 +385,16 @@
         <label class="titem g-voice"><input type="checkbox" value="voice"><i></i><span><b>Keep your voice</b>Keep the lines only you could write.</span></label>
       </div>
     </div>
-    <button type="button" class="pill" id="cbCheck">Check with coach</button>
-    <button type="button" class="pill fix" id="cbNext">My line's ready</button>
+  </div>
+  <div class="cbar" id="cbar" role="toolbar" aria-label="Your writing">
+    <div class="cl"><button type="button" class="pill" id="cbCheck">Check with coach</button></div>
+    <div class="cr"><button type="button" class="pill fix" id="cbNext">Next: the twist →</button></div>
   </div>
   <main class="page">
     <div class="editor" id="editor">
       <section class="dayc" id="dayc" hidden aria-label="Today's challenge">
         <div class="dhd"><span id="dLabel"></span><span class="dnav"><button type="button" id="dPrev" aria-label="Previous day">‹</button><span class="dots" id="dDots"></span><button type="button" id="dNext" aria-label="Next day">›</button></span><span class="dtimer" id="dTimer" title="15 minutes for today's line">15:00</span></div>
+        <p class="dround" id="dRound"></p>
         <p class="dprompt" id="dPrompt"></p>
         <div class="dweek" id="dWeek"></div>
         <div class="dtwist" id="dTwist" hidden><span class="dtag">Round 2 · the twist</span><p id="dTwistText"></p></div>
@@ -1046,8 +1055,8 @@ dDone.addEventListener("click", () => {
 
 // ---- Coach room, step by step ----
 const flow = $("flow"), cbar = $("cbar");
-cbar.insertBefore(dTimer, $("cbCheck"));
-cbar.insertBefore(coachStatus, $("cbCheck"));
+$("ctop").prepend(dTimer);
+cbar.querySelector(".cl").append(coachStatus);
 const gcardBoxes = [...document.querySelectorAll("#gcards input")];
 function showStep(id) {
   document.body.classList.toggle("flowing", !!id);
@@ -1065,7 +1074,8 @@ function updateBar() {
   for (const g of gs) { const t = document.createElement("span"); t.className = "ttag g-" + g; t.innerHTML = "<i></i>"; t.append(GOAL_LABEL[g]); btn.append(t); }
   const car = document.createElement("span"); car.className = "car"; car.textContent = "▾"; btn.append(car);
   tItems.forEach((x) => (x.checked = gs.includes(x.value)));
-  $("cbNext").textContent = ch.unlocked[ch.day] ? "Finish today" : "My line's ready";
+  $("cbNext").textContent = ch.unlocked[ch.day] ? `Finish day ${ch.day + 1} →` : "Next: the twist →";
+  $("dRound").textContent = `Day ${ch.day + 1} · ` + (ch.unlocked[ch.day] ? "Round 2 of 2" : "Round 1 of 2");
 }
 function openTrain() {
   const rec = WEEKS[DAYS[ch.day].week].goals;
