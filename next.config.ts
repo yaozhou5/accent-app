@@ -16,9 +16,9 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return {
-      // The company-newsletter concept page is the homepage. It's a standalone static file
-      // (public/newsletter/index.html). Remove this rule to restore the previous homepage (app/page.tsx).
-      beforeFiles: [{ source: "/", destination: "/newsletter/index.html" }],
+      // The homepage is the static landing page (public/home2/index.html).
+      // The previous homepage, the newsletter concept page, is still at public/newsletter/index.html.
+      beforeFiles: [{ source: "/", destination: "/home2/index.html" }],
       afterFiles: [
         // The stage: standalone live-writing pages (public/stage), no analytics.
         // New landing page draft (public/home2), not linked from anywhere yet.

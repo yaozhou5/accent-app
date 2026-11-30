@@ -11,7 +11,7 @@ export default function TermsPage() {
   return (
     <div className={styles.page}>
       <nav className={styles.nav}>
-        <Link className={styles.logo} href="/new">
+        <Link className={styles.logo} href="/">
           <i></i>accent
         </Link>
         <a className={styles.pill} href="/stage">
