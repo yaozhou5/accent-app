@@ -155,6 +155,8 @@
   .room b { display: block; font-family: var(--serif); font-weight: 400; font-size: 26px; margin: 6px 0 8px; }
   .room p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--dim); }
   .room ul { margin: 12px 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; color: var(--ink); }
+  .room[disabled] { cursor: default; opacity: .6; transform: none; border-color: var(--line); }
+  .room .soon { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); vertical-align: 3px; }
   body.choosing .corner.tr, body.choosing .page, body.choosing #wchat { visibility: hidden; }
   body.mode-coach #watchers, body.mode-coach .modes, body.mode-coach #copy, body.mode-coach #wrapBtn,
   body.mode-coach #cardsBtn, body.mode-coach #live, body.mode-coach #wchat, body.mode-coach #cards, body.mode-coach #floats, body.mode-coach #conn { display: none !important; }
@@ -939,11 +941,20 @@ dDone.addEventListener("click", () => {
 // ---- Two rooms: choose before writing. Coach room = private, challenge + coach. Live room = readers, no AI.
 const roomChoice = $("roomChoice"), switchRoom = $("switchRoom");
 let curRoom = "", liveText = "";
+// The live room opens last, once there are enough writers and readers. Until then it only runs on
+// preview links and locally; on myaccent.io it shows as "coming soon".
+const LIVE_OPEN = /\.vercel\.app$|^localhost$|^127\./.test(location.hostname);
+if (!LIVE_OPEN) {
+  const card = roomChoice.querySelector('.room[data-room="live"]');
+  card.disabled = true; card.setAttribute("aria-disabled", "true");
+  card.querySelector(".rk").insertAdjacentHTML("afterend", '<span class="soon">Coming soon</span>');
+}
 function enterRoom(room) {
   const u = new URL(location.href); u.searchParams.set("room", room); window.history.replaceState(null, "", u);
   document.body.classList.remove("choosing", "mode-coach", "mode-live");
   document.body.classList.add("mode-" + room);
-  roomChoice.hidden = true; switchRoom.hidden = false;
+  roomChoice.hidden = true; switchRoom.hidden = !LIVE_OPEN;
+  document.title = room === "coach" ? "Accent · Write with your coach" : "Accent · The live room";
   $("roomName").textContent = room === "coach" ? "with your coach" : "the live room";
   // Each room keeps its own page: the coach room's lines never show up in the live room.
   if (curRoom === "live") liveText = sheet.value;
@@ -959,7 +970,7 @@ function chooseRoom() {
 }
 roomChoice.querySelectorAll(".room").forEach((b) => b.addEventListener("click", () => enterRoom(b.dataset.room)));
 switchRoom.addEventListener("click", chooseRoom);
-{ const r = new URLSearchParams(location.search).get("room"); if (r === "coach" || r === "live") enterRoom(r); else chooseRoom(); }
+{ const r = new URLSearchParams(location.search).get("room"); if (r === "coach" || (r === "live" && LIVE_OPEN)) enterRoom(r); else chooseRoom(); }
 
 // ---- Room chat --------------------------------------------------------------------------
 const wchat = $("wchat"), wfeed = $("wchatFeed"), wN = $("wchatN");
