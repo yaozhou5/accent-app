@@ -100,6 +100,14 @@ nav.solid .pill { background: var(--brown); color: var(--cream); }
 .c4 .art { background: radial-gradient(50% 40% at 50% 30%, rgba(201,211,230,.85), transparent 70%), radial-gradient(70% 60% at 30% 90%, #7A5A46, transparent 70%), linear-gradient(170deg, #6E5444, #2E211A); }
 .card .tag { position: absolute; top: 24px; right: 22px; z-index: 1; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 500; padding: 6px 10px; border-radius: 999px; background: rgba(244,238,226,.9); color: var(--brown); }
 .card.soon:hover { transform: none; }
+.card.soon p { margin-top: auto; }
+.notify { position: relative; z-index: 1; margin-top: 22px; }
+.notify label { display: block; font-size: 13px; margin-bottom: 10px; opacity: .9; }
+.nrow { display: flex; background: rgba(244,238,226,.92); border-radius: 999px; padding: 4px; }
+.nrow input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 9px 12px; font: inherit; font-size: 14px; color: var(--ink); outline: none; }
+.nrow button { border: 0; border-radius: 999px; background: var(--brown); color: var(--cream); font: inherit; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; padding: 0 14px; cursor: pointer; white-space: nowrap; }
+.nrow button:disabled { opacity: .6; cursor: default; }
+.nmsg { font-size: 13px; margin-top: 10px; min-height: 1.2em; }
 .card .glyph { position: absolute; right: -8%; bottom: 18%; font-family: var(--serif); font-style: italic; font-size: 260px; line-height: 1; color: rgba(244,238,226,.22); filter: blur(3px); }
 
 /* Philosophy */
@@ -272,7 +280,12 @@ footer .fl { display: flex; gap: 28px; }
     <h3>Your<br>coach</h3><p>It asks the question a good teacher would. Then it lets you find the word.</p><i class="k"></i></a>
   <div class="card c3 grain rv soon" aria-label="The live room, coming soon"><div class="art"></div><span class="glyph">3</span>
     <span class="tag">Coming soon</span>
-    <h3>The live<br>room</h3><p>Write while strangers read along. They leave hearts and notes on the lines that land.</p><i class="k"></i></div>
+    <h3>The live<br>room</h3><p>Write while strangers read along. They leave hearts and notes on the lines that land.</p>
+    <form class="notify" id="notify" novalidate>
+      <label for="nEmail">Be first in the room when it opens.</label>
+      <div class="nrow"><input id="nEmail" type="email" placeholder="your@email.com" autocomplete="email" required><button type="submit">Notify me</button></div>
+      <p class="nmsg" id="nMsg" role="status"></p>
+    </form></div>
   <a class="card c4 grain rv"><div class="art"></div><span class="glyph">&amp;</span>
     <h3>Your<br>book</h3><p>Finish all 30 days and we print your lines. A small book, entirely yours.</p><i class="k"></i></a>
 </section>
@@ -340,6 +353,20 @@ function set(on) { sw.classList.toggle("on", on); tog.setAttribute("aria-pressed
 tog.addEventListener("click", () => set(!sw.classList.contains("on")));
 let auto = false;
 new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && !auto) { auto = true; setTimeout(() => set(true), 1400); } }), { threshold: 0.6 }).observe(sw);
+const nf = document.getElementById("notify");
+nf.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const input = document.getElementById("nEmail"), msg = document.getElementById("nMsg"), btn = nf.querySelector("button");
+  const email = input.value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = "That email doesn’t look right."; input.focus(); return; }
+  btn.disabled = true; msg.textContent = "";
+  try {
+    const r = await fetch("/api/live-room-waitlist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
+    if (!r.ok) throw new Error(String(r.status));
+    nf.querySelector("label").hidden = true; nf.querySelector(".nrow").hidden = true;
+    msg.textContent = "You’re on the list. We’ll email you when the room opens.";
+  } catch { msg.textContent = "Something went wrong. Try again in a moment."; btn.disabled = false; }
+});
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.15 });
 document.querySelectorAll(".rv").forEach((el, i) => { el.style.transitionDelay = (i % 4) * 80 + "ms"; io.observe(el); });
 </script>
