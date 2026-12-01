@@ -98,13 +98,15 @@ nav.solid .pill { background: var(--brown); color: var(--cream); }
 .c2 .art { background: radial-gradient(40% 30% at 55% 55%, rgba(242,210,122,.95), transparent 70%), radial-gradient(60% 60% at 40% 70%, #C97C4E, transparent 70%), linear-gradient(170deg, #3B3650, #1E2238); }
 .c3 .art { background: radial-gradient(45% 35% at 40% 40%, rgba(244,238,226,.8), transparent 70%), radial-gradient(60% 60% at 80% 80%, #8FA89B, transparent 70%), linear-gradient(170deg, #9C8E7E, #4A5E58); }
 .c4 .art { background: radial-gradient(50% 40% at 50% 30%, rgba(201,211,230,.85), transparent 70%), radial-gradient(70% 60% at 30% 90%, #7A5A46, transparent 70%), linear-gradient(170deg, #6E5444, #2E211A); }
+.card .tag { position: absolute; top: 24px; right: 22px; z-index: 1; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 500; padding: 6px 10px; border-radius: 999px; background: rgba(244,238,226,.9); color: var(--brown); }
+.card.soon:hover { transform: none; }
 .card .glyph { position: absolute; right: -8%; bottom: 18%; font-family: var(--serif); font-style: italic; font-size: 260px; line-height: 1; color: rgba(244,238,226,.22); filter: blur(3px); }
 
 /* Philosophy */
 .phil { text-align: center; padding: 6vh var(--pad) 20vh; background: #FBF8F2; }
 .phil svg { width: 46px; height: 46px; stroke: #9C8E7E; fill: none; stroke-width: 1.2; }
 .kicker { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; font-weight: 500; color: #9C8E7E; }
-.phil .kicker { margin: 14px 0 40px; }
+.phil .kicker { margin: 14px auto 40px; }
 .phil h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(37.8px, 5.5vw, 89.4px); line-height: .98; letter-spacing: -.02em; max-width: 14em; margin: 0 auto; }
 .phil h2 em { color: var(--deep); }
 .phil p { max-width: 34em; margin: 40px auto 0; font-size: 17px; line-height: 1.65; color: var(--soft); }
@@ -268,8 +270,9 @@ footer .fl { display: flex; gap: 28px; }
     <h3>The 30-day<br>challenge</h3><p>A specific prompt every day. Each one trains one skill, and gets a little harder.</p><i class="k"></i></a>
   <a class="card c2 grain rv" href="/stage?room=coach"><div class="art"></div><span class="glyph">?</span>
     <h3>Your<br>coach</h3><p>It asks the question a good teacher would. Then it lets you find the word.</p><i class="k"></i></a>
-  <a class="card c3 grain rv"><div class="art"></div><span class="glyph">3</span>
-    <h3>The live<br>room</h3><p>Write while strangers read along. They leave hearts and notes on the lines that land.</p><i class="k"></i></a>
+  <div class="card c3 grain rv soon" aria-label="The live room, coming soon"><div class="art"></div><span class="glyph">3</span>
+    <span class="tag">Coming soon</span>
+    <h3>The live<br>room</h3><p>Write while strangers read along. They leave hearts and notes on the lines that land.</p><i class="k"></i></div>
   <a class="card c4 grain rv"><div class="art"></div><span class="glyph">&amp;</span>
     <h3>Your<br>book</h3><p>Finish all 30 days and we print your lines. A small book, entirely yours.</p><i class="k"></i></a>
 </section>
