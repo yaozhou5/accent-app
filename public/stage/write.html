@@ -1103,6 +1103,8 @@ import { DAYS, WEEKS } from "/stage/challenge.js";
 const dayc = $("dayc"), challengeBtn = $("challengeBtn"), dUnlock = $("dUnlock"), dDone = $("dDone"), dHint = $("dHint"), dTimer = $("dTimer");
 let ch = { on: false, day: 0, done: [], unlocked: {}, texts: {} };
 try { ch = { ...ch, ...JSON.parse(localStorage.getItem("stage-challenge") || "{}") }; } catch {}
+// A day can only stay on "Level up" if its first line is still there; otherwise start the day again.
+for (const k of Object.keys(ch.unlocked || {})) if (!(ch.texts?.[k] || "").trim()) delete ch.unlocked[k];
 const saveCh = () => { try { localStorage.setItem("stage-challenge", JSON.stringify(ch)); } catch {} };
 let timerStart = 0, timerTick = 0;
 function challengeTask() {
