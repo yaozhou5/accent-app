@@ -70,8 +70,6 @@ textarea { width: 100%; min-height: 170px; border: 0; resize: vertical; outline:
 .meta .over { color: var(--red); }
 
 
-.row2 { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; margin-top: 28px; }
-@media (max-width: 600px) { .row2 { grid-template-columns: 1fr; } }
 
 .actions { display: flex; align-items: center; gap: 18px; margin-top: 30px; flex-wrap: wrap; }
 .go { text-decoration: none; display: inline-flex; align-items: center; gap: 18px; padding: 15px 22px 15px 26px; border-radius: 999px; border: 0; background: var(--brown); color: var(--cream); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; font-weight: 500; transition: transform .2s, opacity .2s; }
@@ -211,20 +209,13 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
     <div class="actions"><button class="go next" id="edit2Next" disabled>Next</button></div>
   </section>
 
-  <!-- 6. Word from home -->
+  <!-- 6. Your language -->
   <section class="step" data-step="6">
     <div class="kicker"><span class="tag">6 · Your language</span> Optional</div>
     <h2>Now tell the same idea <em>in your own language.</em></h2>
     <p class="hint">Write it the way you'd tell a friend, in whatever language feels most like you. Don't translate your English: just say it again. We'll compare the two.</p>
     <div class="recall"><b>What you wrote in English</b><span id="ideaEcho"></span></div>
     <div class="page"><textarea id="native" spellcheck="false" placeholder="Write in your language…"></textarea></div>
-    <div class="field" style="margin-top:22px">
-      <label>A word from your language that English doesn't have <span style="text-transform:none;letter-spacing:0;color:var(--soft);font-weight:400">(also optional)</span></label>
-      <div class="row2" style="margin-top:0">
-        <input type="text" id="word" placeholder="The word" maxlength="40">
-        <input type="text" id="wordMeaning" placeholder="What it means, in your words" maxlength="220">
-      </div>
-    </div>
     <div class="actions"><button class="go" id="finish">See my voice</button><button class="ghost" id="skip" type="button">I only write in English</button></div>
     <p class="err" id="err"></p>
   </section>
@@ -340,8 +331,6 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
 
   // Submit
   async function finish(skipWord) {
-    const w = skipWord ? "" : $("#word").value.trim();
-    const m = skipWord ? "" : $("#wordMeaning").value.trim();
     const payload = {
       topic: state.topic, firstLanguage: state.lang,
       answers: {
@@ -350,7 +339,6 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
         title: $("#title").value,
         idea: $("#idea").value,
         edit2: { original: EDIT2, edited: $("#edit2").value },
-        word: w ? (m ? `${w}: ${m}` : w) : "",
         native: skipWord ? "" : $("#native").value.trim(),
       },
     };
@@ -387,7 +375,7 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
         ${r.languages.carries ? `<h4>What comes through in both</h4><p class="body">${esc(r.languages.carries)}</p>` : ""}
         ${r.languages.lost ? `<h4>What gets lost in English</h4><p class="body">${esc(r.languages.lost)}</p>` : ""}
         ${r.languages.bring ? `<h4>Bring this across</h4><p class="body">${esc(r.languages.bring)}</p>` : ""}</div>` : ""}
-      ${r.home ? `<h3>What you bring from home</h3><p class="body">${esc(r.home)}</p>` : ""}
+
       ${r.edge && r.edge.note ? `<div class="card edge"><h3 style="margin-top:0">Your growth edge</h3><p class="body">${esc(r.edge.note)}</p>${r.edge.try ? `<div class="try"><b>Try tomorrow</b>${esc(r.edge.try)}</div>` : ""}</div>` : ""}
       ${(r.aiFlags || []).length ? `<h3>Sounds a little like AI</h3>${r.aiFlags.map((f) => `<div class="flag"><div class="quote">“${esc(f.quote)}”</div><p class="body">${esc(f.note)}</p></div>`).join("")}` : ""}`;
 

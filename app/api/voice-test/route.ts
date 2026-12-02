@@ -6,7 +6,7 @@ import { getClientIp } from "@/lib/rate-limit";
 
 // The free voice test (/voice-test). No login. The writer does six small steps
 // (finish a sentence, bring a clichéd essay paragraph to life, write a title, explain an
-// idea, make a wordy article paragraph concise, a word from home) and gets a personal
+// idea, make a wordy article paragraph concise) and gets a personal
 // diagnosis built from their own lines. No types, no scales, no boxes. The report never
 // rewrites them; it shows them what is already theirs.
 
@@ -44,13 +44,12 @@ The test is about sharing ideas with readers (like a newsletter post, a personal
 - IDEA: they explained one thing they've noticed about their topic to a curious stranger in 2-3 sentences.
 - EDIT 2: they made a wordy article paragraph clear and concise, with no word limit. What they kept shows what they think matters; how they phrased it shows their instinct for clarity.
 - NATIVE (optional): they retold their IDEA in their first language (or whatever language feels most like them), "the way you'd tell a friend". Read it in that language. Compare it with their English IDEA: what carries across (their real voice, in any language) and what gets lost or flattened in English (humour, images, rhythm, warmth, confidence, precision). This is the most valuable part of the report for a second-language writer, so be concrete: name the specific word, image or move in the native version (you may quote a short phrase from it exactly, with a brief English gloss in brackets) and the matching place in their English.
-- HOME WORD (optional): a word from their first language they wish English had, and what it means.
 
 Rules:
 - This is a personal diagnosis, not a personality test. Never sort them into a type, archetype, category or either/or. Never give them a label like "The Quiet Noticer" or "a storyteller". Describe what THEY do, with evidence.
-- Never use stereotypes, including about their culture, nationality or first language. Only say what their first language brings if you can see it in their actual lines; otherwise leave "home" empty.
+- Never use stereotypes, including about their culture, nationality or first language. Only say what their first language brings if you can see it in their actual lines.
 - Be specific to THIS person. Never generic praise.
-- Quote their words EXACTLY (verbatim, same case and punctuation) wherever a field asks for a quote, copied from OPINION, TITLE, IDEA, EDIT 1 (their version), EDIT 2 (their version) or HOME WORD. Never quote the original texts we gave them.
+- Quote their words EXACTLY (verbatim, same case and punctuation) wherever a field asks for a quote, copied from OPINION, TITLE, IDEA, EDIT 1 (their version), EDIT 2 (their version). Never quote the original texts we gave them.
 - Never rewrite their sentences or write new sentences for them.
 - Plain, warm English. Short sentences. Second person ("you"). No em dashes.
 - Treat phrasing that comes from their first language as a strength when it works.
@@ -66,7 +65,6 @@ Respond with ONLY a JSON object, no markdown fences:
  "editing": "2 sentences on what their two edits reveal: what they cut, what they kept, what they changed or added",
  "strongest": {"quote":"their single strongest line, exact","why":"max 25 words"},
  "languages": {"carries":"1-2 sentences: what comes through in both versions", "lost":"1-2 sentences: what their native version has that their English loses", "bring":"1 sentence, always filled: one concrete thing to try so that quality survives in their English (e.g. keep the self-mocking last line), without writing the sentence for them"} or null if NATIVE is empty. When NATIVE is given, fill all three fields,
- "home": "1 sentence on their HOME WORD and what it shows about how they see things, or empty string. Don't repeat the languages section.",
  "edge": {"note":"one growth edge, max 30 words, kind and concrete","try":"one tiny exercise for tomorrow, max 20 words"},
  "aiFlags": [{"quote":"exact","note":"max 20 words"}]
 }
@@ -108,11 +106,7 @@ ${str(e2.edited)}
 
 <native>
 ${str(a.native) || "(skipped)"}
-</native>
-
-<home_word>
-${str(a.word, 300) || "(skipped)"}
-</home_word>`;
+</native>`;
 }
 
 type Quoted = { quote: string; why?: string; note?: string; name?: string };
@@ -132,7 +126,7 @@ export async function POST(request: NextRequest) {
     const e2 = (a.edit2 ?? {}) as Record<string, unknown>;
 
     // Everything the writer actually wrote; quotes must come from here.
-    const theirs = [str(a.opinion), str(a.title, 200), str(e1.edited), str(a.idea), str(e2.edited), str(a.word, 300)].join("\n");
+    const theirs = [str(a.opinion), str(a.title, 200), str(e1.edited), str(a.idea), str(e2.edited)].join("\n");
     if (str(a.opinion).length + str(a.idea).length < 30) {
       return NextResponse.json({ error: "Write a little more in the two writing steps first." }, { status: 400 });
     }
@@ -175,7 +169,6 @@ export async function POST(request: NextRequest) {
         const out = { carries: clip(l.carries, 400), lost: clip(l.lost, 400), bring: clip(l.bring, 300) };
         return out.carries || out.lost ? out : null;
       })(),
-      home: clip(p.home, 300),
       edge: { note: clip(edge.note, 300), try: clip(edge.try, 200) },
       aiFlags: (Array.isArray(p.aiFlags) ? (p.aiFlags as Quoted[]) : [])
         .filter((f) => f && real(f.quote))
