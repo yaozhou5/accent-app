@@ -23,6 +23,7 @@ const nextConfig: NextConfig = {
         // The stage: standalone live-writing pages (public/stage), no analytics.
         // New landing page draft (public/home2), not linked from anywhere yet.
         { source: "/new", destination: "/home2/index.html" },
+        { source: "/voice-test", destination: "/voicetest/index.html" },
         { source: "/stage", destination: "/stage/index.html" },
         { source: "/stage/write/:secret", destination: "/stage/write.html" },
         { source: "/stage/watch/:room", destination: "/stage/watch.html" },
