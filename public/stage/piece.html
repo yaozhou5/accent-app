@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>This week's piece · Accent</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/stage/stage.css">
+<link rel="stylesheet" href="/stage/theme.css">
+<style>
+  body { font-family: var(--sans); color: var(--ink); margin: 0; }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 22px 34px; }
+  .top a { color: var(--ink); text-decoration: none; }
+  .brand { font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 20px; }
+  .brand i { color: var(--live); font-style: normal; }
+  .back { font-size: 14px; color: var(--dim) !important; text-decoration: underline !important; text-underline-offset: 3px; }
+  main { max-width: 760px; margin: 0 auto; padding: 30px 24px 120px; }
+  .kick { display: inline-block; background: #fff; padding: 5px 12px; font-size: 12px; letter-spacing: .06em; margin: 0 0 18px; box-shadow: 0 1px 0 rgba(0,0,0,.05); }
+  h1 { font-family: var(--sans); font-weight: 700; letter-spacing: -.035em; line-height: 1.05; font-size: clamp(32px, 3.6vw, 48px); margin: 0 0 12px; }
+  .lede { color: var(--dim); font-size: 16px; line-height: 1.55; margin: 0 0 26px; max-width: 34em; }
+  .modes { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: #fff; margin-bottom: 22px; }
+  .modes button { border: 0; background: none; border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 14.5px; color: var(--dim); cursor: pointer; }
+  .modes button.on { background: var(--ink); color: var(--paper); }
+  .wprompt { font-family: var(--serif); font-size: clamp(22px, 2.4vw, 28px); line-height: 1.35; margin: 0 0 18px; }
+  .wprompt[hidden], .pastenote[hidden] { display: none; }
+  .pastenote { font-size: 15px; color: var(--dim); margin: 0 0 18px; }
+  .pbox { display: block; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+  .pbox textarea { display: block; position: static; width: 100%; height: auto; max-width: none; margin: 0; min-height: 320px; border: 0; background: transparent; resize: vertical; outline: none; box-sizing: border-box; padding: 20px 22px; font-family: var(--serif); font-size: 19px; line-height: 1.65; color: var(--ink); }
+  .pbox .pmeta { position: static; display: flex; justify-content: space-between; padding: 8px 22px 12px; font-size: 13px; color: var(--dim); border-top: 1px solid var(--line); }
+  .acts { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 22px; }
+  .pill { border: 1px solid var(--ink); border-radius: 999px; padding: 11px 22px; font: inherit; font-size: 15px; cursor: pointer; background: transparent; color: var(--ink); }
+  .pill.go { background: var(--ink); color: var(--paper); }
+  .pill:disabled { opacity: .35; cursor: default; }
+  .link { border: 0; background: none; padding: 0; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; font: inherit; font-size: 14px; cursor: pointer; }
+  .err { color: var(--live); font-size: 14px; min-height: 1em; margin: 12px 0 0; }
+  .view[hidden] { display: none; }
+  .loading { text-align: center; padding: 18vh 0; }
+  .loading p { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--dim); transition: opacity .3s; }
+  .sec { margin-top: 40px; }
+  .sec > .lab { font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin: 0 0 12px; }
+  .reader p { font-family: var(--serif); font-size: 19px; line-height: 1.6; margin: 0 0 12px; }
+  .about { font-family: var(--serif); font-size: 21px; line-height: 1.5; padding: 16px 20px; border-left: 3px solid var(--blue); background: rgba(44,73,184,.06); }
+  .score { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .score td { padding: 14px 16px; border-top: 1px solid var(--line); vertical-align: top; font-size: 15px; line-height: 1.5; }
+  .score tr:first-child td { border-top: 0; }
+  .score .a { width: 30%; font-weight: 500; }
+  .score .a small { display: block; font-weight: 400; color: var(--dim); font-size: 12.5px; margin-top: 4px; }
+  .dots { display: inline-flex; gap: 4px; margin-top: 6px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--ink); display: block; }
+  .dots i.on { background: var(--ink); }
+  .total { margin: 10px 2px 0; font-size: 14px; color: var(--dim); }
+  .total b { color: var(--ink); font-weight: 500; }
+  .q { font-family: var(--serif); font-style: italic; font-size: 19px; line-height: 1.5; margin: 0 0 6px; padding-left: 14px; border-left: 2px solid var(--line); }
+  .why { font-size: 15px; line-height: 1.55; margin: 0 0 18px; padding-left: 16px; }
+  .move { font-family: var(--serif); font-size: 21px; line-height: 1.5; background: var(--ink); color: var(--paper); padding: 20px 22px; border-radius: 10px; }
+  .lines[hidden] { display: none; }
+  @media (max-width: 600px) { .top { padding: 18px 20px; } .score .a { width: 38%; } textarea { font-size: 17px; } }
+</style>
+</head>
+<body>
+<div class="top"><a class="brand" href="/">accent<i>.</i></a><a class="back" href="/stage?room=coach">Back to today's line</a></div>
+<main>
+  <section class="view" id="vEdit">
+    <p class="kick" id="kick">This week's piece</p>
+    <h1>Write a whole piece.</h1>
+    <p class="lede">Once a week, put the week's lines to work in a paragraph or a short essay. Your coach reads the whole thing, then scores it on five areas. It never rewrites you.</p>
+    <div class="modes" role="tablist">
+      <button type="button" role="tab" class="on" data-mode="write">Write something new</button>
+      <button type="button" role="tab" data-mode="paste">Paste something you wrote</button>
+    </div>
+    <p class="wprompt" id="wPrompt"></p>
+    <p class="pastenote" id="pasteNote" hidden>A paragraph, a personal essay, a newsletter post, a letter. Anything you wrote yourself, up to about 1,200 words.</p>
+    <div class="pbox"><textarea id="text" spellcheck="false" placeholder="Start here."></textarea><div class="pmeta"><span id="count">0 words</span><span>About 150 words or more</span></div></div>
+    <div class="acts"><button type="button" class="pill go" id="go" disabled>Get feedback</button></div>
+    <p class="err" id="err" role="status"></p>
+  </section>
+
+  <section class="view loading" id="vLoad" hidden><p id="loadLine">Reading the whole thing first…</p></section>
+
+  <section class="view" id="vResult" hidden>
+    <p class="kick">Your coach's response</p>
+    <h1>Here's how it reads.</h1>
+    <div class="sec reader"><p class="lab">As a reader</p><p id="rStayed"></p><p id="rLeaned"></p><p id="rDrifted"></p></div>
+    <div class="sec"><p class="lab">What it's really about</p><p class="about" id="rAbout"></p></div>
+    <div class="sec"><p class="lab">Scorecard</p><table class="score" id="rScore"></table><p class="total" id="rTotal"></p></div>
+    <div class="sec"><p class="lab">What worked</p><div id="rWorked"></div></div>
+    <div class="sec"><p class="lab">One move for the next draft</p><p class="move" id="rMove"></p></div>
+    <div class="sec" id="rLinesWrap"><button type="button" class="link" id="showLines"></button><div class="lines" id="rLines" hidden><p class="lab" style="font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 12px">Line notes</p></div></div>
+    <div class="acts"><button type="button" class="pill go" id="revise">Revise it</button><a class="link" href="/stage?room=coach">Back to today's line</a></div>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+  const PROMPTS = [
+    "Write about someone who made a place feel like home. Show them through what they did, not what they were like.",
+    "Explain something you know well to a reader who has never tried it: a dish, a craft, a street, a ritual.",
+    "Write about a time you changed your mind about something, and what changed it.",
+    "Begin with an object you still own from another part of your life. Let it lead you to the story.",
+    "Write the letter you never sent.",
+  ];
+  const ch = store.get("stage-challenge") || {};
+  const week = Math.min(PROMPTS.length - 1, Math.floor((ch.day || 0) / 7));
+  $("kick").textContent = `Week ${week + 1} · This week's piece`;
+  $("wPrompt").textContent = PROMPTS[week];
+  const lang = (store.get("stage-coach") || {}).lang || "";
+
+  let mode = "write";
+  const drafts = store.get("stage-piece-drafts") || {};
+  const ta = $("text");
+  function setMode(m) {
+    drafts[mode] = ta.value; store.set("stage-piece-drafts", drafts);
+    mode = m;
+    document.querySelectorAll(".modes button").forEach((b) => b.classList.toggle("on", b.dataset.mode === m));
+    $("wPrompt").hidden = m !== "write"; $("pasteNote").hidden = m !== "paste";
+    ta.value = drafts[m] || ""; ta.placeholder = m === "write" ? "Start here." : "Paste your writing here.";
+    upd();
+  }
+  document.querySelectorAll(".modes button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+  const words = () => (ta.value.trim().match(/\S+/g) || []).length;
+  function upd() { const n = words(); $("count").textContent = `${n} word${n === 1 ? "" : "s"}`; $("go").disabled = n < 40; }
+  ta.addEventListener("input", () => { upd(); drafts[mode] = ta.value; store.set("stage-piece-drafts", drafts); });
+  ta.value = drafts.write || ""; upd();
+
+  function show(id) { ["vEdit", "vLoad", "vResult"].forEach((v) => ($(v).hidden = v !== id)); window.scrollTo(0, 0); }
+  const LINES = ["Reading the whole thing first…", "Noticing where I leaned in…", "Looking at the shape of it…", "Picking one move for your next draft…"];
+
+  $("go").addEventListener("click", async () => {
+    $("err").textContent = "";
+    show("vLoad");
+    let i = 0; const t = setInterval(() => { i = Math.min(i + 1, LINES.length - 1); $("loadLine").textContent = LINES[i]; }, 3000);
+    $("loadLine").textContent = LINES[0];
+    try {
+      const r = await fetch("/api/stage/piece", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: ta.value, prompt: mode === "write" ? PROMPTS[week] : "", firstLanguage: lang }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.report) throw new Error(j.error || "Something went wrong. Try again.");
+      render(j.report);
+    } catch (e) { show("vEdit"); $("err").textContent = e.message; }
+    finally { clearInterval(t); }
+  });
+
+  const LABEL = ["", "Getting started", "Developing", "Strong", "Exceptional"];
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  function render(r) {
+    $("rStayed").textContent = r.reader.stayed; $("rLeaned").textContent = r.reader.leaned; $("rDrifted").textContent = r.reader.drifted;
+    $("rAbout").textContent = r.about;
+    const tb = $("rScore"); tb.textContent = "";
+    r.scores.forEach((s) => {
+      const tr = el("tr"); const a = el("td", "a", s.area);
+      const dots = el("span", "dots"); for (let k = 1; k <= 4; k++) dots.append(el("i", k <= s.score ? "on" : ""));
+      a.append(el("small", null, `${s.score} · ${LABEL[s.score]}`), dots);
+      tr.append(a, el("td", null, s.why)); tb.append(tr);
+    });
+    $("rTotal").innerHTML = ""; $("rTotal").append(el("b", null, `${r.total} of 20`), " · Scores describe this draft, not you.");
+    const w = $("rWorked"); w.textContent = "";
+    r.worked.forEach((x) => { w.append(el("p", "q", `“${x.quote}”`), el("p", "why", x.why)); });
+    $("rMove").textContent = r.move;
+    const L = $("rLines"); const lab = L.firstElementChild; L.textContent = ""; L.append(lab); L.hidden = true;
+    r.lines.forEach((x) => { L.append(el("p", "q", `“${x.quote}”`), el("p", "why", x.note)); });
+    $("rLinesWrap").hidden = !r.lines.length;
+    $("showLines").textContent = `Show line notes (${r.lines.length})`;
+    show("vResult");
+  }
+  $("showLines").addEventListener("click", () => { $("rLines").hidden = false; $("showLines").hidden = true; });
+  $("revise").addEventListener("click", () => { show("vEdit"); ta.focus(); $("showLines").hidden = false; });
+})();
+</script>
+</body>
+</html>

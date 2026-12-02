@@ -25,6 +25,7 @@ const nextConfig: NextConfig = {
         { source: "/new", destination: "/home2/index.html" },
         { source: "/voice-test", destination: "/voicetest/index.html" },
         { source: "/stage", destination: "/stage/index.html" },
+        { source: "/stage/piece", destination: "/stage/piece.html" },
         { source: "/stage/write/:secret", destination: "/stage/write.html" },
         { source: "/stage/watch/:room", destination: "/stage/watch.html" },
         {
