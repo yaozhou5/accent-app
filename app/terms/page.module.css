@@ -15,10 +15,28 @@
 .logo i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: block; }
 .pill { display: inline-flex; align-items: center; gap: 22px; padding: 12px 18px 12px 22px; border-radius: 999px; font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; background: #4A3326; color: #F4EEE2; text-decoration: none; }
 .pill::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
-.body { max-width: 640px; margin: 18vh auto 0; }
+.body { max-width: 720px; margin: 9vh auto 0; }
 .kicker { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; font-weight: 500; color: #9C8E7E; margin: 0; }
-.title { font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: clamp(48px, 6.8vw, 96px); line-height: .95; letter-spacing: -.02em; margin: 18px 0 34px; }
+.title { font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: clamp(48px, 6.8vw, 96px); line-height: .95; letter-spacing: -.02em; margin: 18px 0 20px; }
 .text { font-size: 17px; line-height: 1.65; color: #7D7568; margin: 0 0 22px; }
 .text a { color: #4A3326; text-decoration: underline; text-underline-offset: 3px; }
 .cookie { margin-top: 10px; }
 .cookie button { font: inherit; font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; color: #4A3326; background: none; border: 1px solid rgba(74,51,38,.3); border-radius: 999px; padding: 11px 20px; cursor: pointer; }
+
+/* Policy text */
+.updated { font-size: 14px; color: #9C8E7E; margin: 0 0 40px; }
+.doc { font-size: 16.5px; line-height: 1.7; color: #3A332C; }
+.doc h2 { font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: clamp(26px, 3vw, 34px); line-height: 1.15; color: #1E1B18; margin: 56px 0 14px; letter-spacing: -.01em; }
+.doc p { margin: 0 0 16px; }
+.doc ul { margin: 0 0 18px; padding-left: 22px; }
+.doc li { margin: 0 0 8px; }
+.doc a { color: #4A3326; text-decoration: underline; text-underline-offset: 3px; }
+.doc strong { font-weight: 500; color: #1E1B18; }
+.tableWrap { overflow-x: auto; margin: 8px 0 22px; border: 1px solid rgba(74,51,38,.16); border-radius: 12px; background: #fff; }
+.doc table { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.5; min-width: 560px; }
+.doc th { text-align: left; font-weight: 500; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #7D7568; background: #F4EEE2; padding: 12px 14px; }
+.doc td { padding: 12px 14px; border-top: 1px solid rgba(74,51,38,.12); vertical-align: top; }
+.footer { max-width: 720px; margin: 80px auto 0; padding-top: 26px; border-top: 1px solid rgba(74,51,38,.16); font-size: 13.5px; line-height: 1.6; color: #7D7568; }
+.footerLinks { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-bottom: 14px; }
+.footerLinks a { color: #4A3326; }
+.footer .cookie { margin: 0; }
