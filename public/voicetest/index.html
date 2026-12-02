@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What does your writing sound like? · Accent</title>
+<meta name="description" content="A free 10-minute voice test. Six small steps, no blank page. See the writing voice you already have.">
+<link rel="icon" href="/favicon.svg">
+<style>
+@font-face { font-family: "Newsreader"; font-weight: 400; src: url("/fonts/newsreader-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Newsreader"; font-weight: 400; font-style: italic; src: url("/fonts/newsreader-latin-400-italic.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Newsreader"; font-weight: 500; src: url("/fonts/newsreader-latin-500-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Newsreader"; font-weight: 500; font-style: italic; src: url("/fonts/newsreader-latin-500-italic.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Inter Tight"; font-weight: 400; src: url("/fonts/inter-tight-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Inter Tight"; font-weight: 500; src: url("/fonts/inter-tight-latin-500-normal.woff2") format("woff2"); font-display: swap; }
+
+:root {
+  --cream: #F4EEE2; --cream2: #EAE2D3; --paper: #FBF8F2; --blue: #9DB3FF; --deep: #2C49B8;
+  --brown: #4A3326; --brown2: #3B281D; --ink: #1E1B18; --soft: #7D7568; --line: rgba(30,27,24,.12);
+  --butter: #F2D27A; --red: #B3261E;
+  --serif: "Newsreader", Georgia, serif; --sans: "Inter Tight", system-ui, sans-serif;
+  --pad: clamp(18px, 4vw, 56px);
+}
+* { box-sizing: border-box; margin: 0; }
+body { font-family: var(--sans); color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; min-height: 100vh; }
+a { color: inherit; }
+button { font: inherit; cursor: pointer; }
+
+nav { display: flex; align-items: center; justify-content: space-between; padding: 22px var(--pad); color: var(--brown); }
+.logo { display: flex; align-items: center; gap: 12px; font-family: var(--serif); font-weight: 500; font-size: 24px; letter-spacing: .02em; text-decoration: none; }
+.logo i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: block; }
+.prog { display: flex; gap: 6px; }
+.prog b { width: 22px; height: 4px; border-radius: 4px; background: var(--line); transition: background .3s; }
+.prog b.on { background: var(--brown); }
+.prog.hide { visibility: hidden; }
+
+main { max-width: 760px; margin: 0 auto; padding: 4vh var(--pad) 12vh; }
+.step { display: none; animation: rise .45s ease both; }
+.step.on { display: block; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+
+.kicker { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; font-weight: 500; color: var(--soft); margin-bottom: 18px; display: flex; gap: 10px; align-items: center; }
+.kicker .tag { background: var(--cream); color: var(--brown); padding: 5px 10px; border-radius: 999px; letter-spacing: .12em; }
+h1, h2 { font-family: var(--serif); font-weight: 500; color: var(--brown2); letter-spacing: -.01em; }
+h1 { font-size: clamp(40px, 6.4vw, 68px); line-height: 1.02; }
+h2 { font-size: clamp(28px, 4.2vw, 42px); line-height: 1.1; }
+h1 em, h2 em { font-style: italic; color: var(--deep); }
+.lead { font-size: 18px; line-height: 1.55; color: #4f473f; margin-top: 18px; max-width: 34em; }
+.recall { margin-top: 24px; padding: 14px 18px; border-left: 2px solid var(--blue); background: rgba(157,179,255,.1); border-radius: 0 12px 12px 0; font-family: var(--serif); font-style: italic; font-size: 17px; line-height: 1.5; color: #4f473f; }
+.recall b { display: block; font-family: var(--sans); font-style: normal; font-weight: 500; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--soft); margin-bottom: 4px; }
+.lang2 { background: var(--cream); }
+.sec .card > h3:first-child { margin-top: 0; }
+.lang2 h4 { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 500; color: var(--brown); margin: 18px 0 6px; }
+.hint { font-size: 14.5px; line-height: 1.5; color: var(--soft); margin-top: 12px; }
+
+.field { margin-top: 30px; }
+.field label { display: block; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; font-weight: 500; color: var(--brown); margin-bottom: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 10px 16px; font-size: 15px; transition: all .2s; }
+.chip:hover { border-color: var(--brown); }
+.chip.on { background: var(--brown); color: var(--cream); border-color: var(--brown); }
+input[type=text], input[type=email] { width: 100%; border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 14px 16px; font: inherit; font-size: 16px; color: var(--ink); outline: none; }
+input:focus, textarea:focus { border-color: var(--brown); }
+.chips + input { margin-top: 12px; }
+
+.page { margin-top: 28px; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 8px; box-shadow: 0 1px 0 rgba(30,27,24,.03), 0 18px 40px -28px rgba(59,40,29,.35); }
+textarea { width: 100%; min-height: 170px; border: 0; resize: vertical; outline: none; background: transparent; padding: 18px 20px; font-family: var(--serif); font-size: 21px; line-height: 1.55; color: var(--ink); }
+.meta { display: flex; justify-content: space-between; align-items: center; padding: 6px 20px 12px; font-size: 13px; color: var(--soft); }
+.meta .ok { color: #2f7a4b; }
+.meta .over { color: var(--red); }
+
+
+
+.actions { display: flex; align-items: center; gap: 18px; margin-top: 30px; flex-wrap: wrap; }
+.go { text-decoration: none; display: inline-flex; align-items: center; gap: 18px; padding: 15px 22px 15px 26px; border-radius: 999px; border: 0; background: var(--brown); color: var(--cream); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; font-weight: 500; transition: transform .2s, opacity .2s; }
+.go::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.go:hover { transform: translateY(-1px); }
+.go:disabled { opacity: .35; transform: none; cursor: default; }
+.ghost { background: none; border: 0; color: var(--soft); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.err { color: var(--red); font-size: 14px; margin-top: 14px; min-height: 1em; }
+
+.hero-note { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 26px; font-size: 14px; color: var(--soft); }
+.hero-note span::before { content: "·"; margin-right: 8px; color: var(--brown); }
+
+/* Loading */
+.loading { text-align: center; padding-top: 14vh; }
+.loading .dots { display: inline-flex; gap: 8px; margin-top: 26px; }
+.loading .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--brown); animation: blink 1.2s infinite; }
+.loading .dots i:nth-child(2) { animation-delay: .2s; } .loading .dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 50% { opacity: .2; } }
+.loading .line { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--soft); margin-top: 30px; min-height: 1.5em; transition: opacity .4s; }
+
+/* Report */
+.card { border-radius: 22px; padding: clamp(26px, 5vw, 48px); margin-top: 18px; }
+.cover { padding-bottom: 58px !important; background: linear-gradient(160deg, #4E5A78 0%, #5E5246 60%, #3B281D 100%); color: var(--cream); position: relative; overflow: hidden; }
+.cover .kicker { color: rgba(244,238,226,.7); }
+.cover h1 { color: var(--cream); font-size: clamp(34px, 5.2vw, 54px); line-height: 1.1; }
+.cover h1 em { color: var(--blue); }
+.cover p { font-family: var(--serif); font-size: clamp(19px, 2.4vw, 23px); line-height: 1.5; margin-top: 22px; max-width: 30em; color: rgba(244,238,226,.92); }
+.cover .brand { position: absolute; right: 24px; bottom: 20px; font-family: var(--serif); font-size: 15px; opacity: .6; }
+.sec h3 { font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase; font-weight: 500; color: var(--soft); margin: 44px 0 14px; }
+.move { border-top: 1px solid var(--line); padding: 22px 0; }
+.move h4 { font-family: var(--serif); font-weight: 500; font-size: 24px; color: var(--brown2); }
+.move blockquote, .quote { font-family: var(--serif); font-style: italic; font-size: 21px; line-height: 1.5; color: var(--deep); margin: 10px 0 8px; padding-left: 16px; border-left: 2px solid var(--blue); }
+.move p, .sec p.body { font-size: 16px; line-height: 1.6; color: #4f473f; }
+.big { background: var(--brown); color: var(--cream); }
+.big .quote { color: var(--cream); border-color: var(--butter); font-size: clamp(24px, 3.4vw, 32px); }
+.big p { color: rgba(244,238,226,.8); font-size: 16px; line-height: 1.6; }
+.big h3 { color: rgba(244,238,226,.6); margin-top: 0; }
+.edge { background: #EEF1FB; }
+.edge .try { margin-top: 14px; font-family: var(--serif); font-size: 20px; color: var(--deep); }
+.edge .try b { font-family: var(--sans); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--brown); display: block; margin-bottom: 6px; }
+.flag { background: #FBEDEA; border-radius: 14px; padding: 16px 18px; margin-top: 10px; }
+.flag .quote { color: var(--red); border-color: rgba(179,38,30,.4); font-size: 18px; margin-top: 0; }
+
+.locked { position: relative; }
+.locked .blur { filter: blur(7px); pointer-events: none; user-select: none; max-height: 520px; overflow: hidden; }
+.gate { position: absolute; inset: 40px 0 auto; display: flex; justify-content: center; }
+.gate .box { background: var(--paper); border: 1px solid var(--line); border-radius: 22px; padding: 30px; max-width: 470px; width: 100%; box-shadow: 0 30px 60px -30px rgba(59,40,29,.45); }
+.gate h2 { font-size: 30px; }
+.gate p { font-size: 15.5px; line-height: 1.55; color: #4f473f; margin-top: 10px; }
+.gate form { display: flex; gap: 8px; margin-top: 18px; }
+.gate input { flex: 1; min-width: 0; }
+.gate .go { padding: 14px 18px; }
+.gate .go::after { display: none; }
+.gate small { display: block; font-size: 12.5px; color: var(--soft); margin-top: 12px; }
+input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text-fill-color: var(--ink); }
+
+.end { text-align: left; margin-top: 56px; border-top: 1px solid var(--line); padding-top: 36px; }
+.end .actions { margin-top: 18px; }
+.go.light { background: var(--cream); color: var(--brown); }
+.toast { font-size: 14px; color: #2f7a4b; }
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="/"><i></i>Accent</a>
+  <div class="prog hide" id="prog"><b></b><b></b><b></b><b></b><b></b><b></b></div>
+</nav>
+
+<main>
+  <!-- 0. Intro -->
+  <section class="step on" data-step="0">
+    <div class="kicker"><span class="tag">Free voice test</span> About 10 minutes</div>
+    <h1>What does your writing <em>sound like?</em></h1>
+    <p class="lead">Six small steps. Finish a sentence, bring a stiff paragraph to life, explain an idea you care about, then say it again in your own language. No blank page and no right answers. At the end, you'll see the voice you already have, quoted from your own lines.</p>
+
+    <div class="field">
+      <label>Pick something you could talk about for ten minutes</label>
+      <div class="chips" id="topics">
+        <button class="chip">Food</button><button class="chip">My city</button><button class="chip">A hobby</button>
+        <button class="chip">Books and films</button><button class="chip">My job</button><button class="chip">Learning languages</button>
+        <button class="chip">Living abroad</button><button class="chip">Parenting</button><button class="chip">Design</button>
+      </div>
+      <input type="text" id="topicOwn" placeholder="Or type your own: running, tea, startups…" maxlength="60">
+    </div>
+    <div class="field">
+      <label>Your first language <span style="text-transform:none;letter-spacing:0;color:var(--soft);font-weight:400">(optional)</span></label>
+      <input type="text" id="lang" placeholder="e.g. Mandarin, Portuguese, Dutch" maxlength="40">
+    </div>
+    <div class="actions">
+      <button class="go" id="start" disabled>Start</button>
+      <div class="hero-note"><span>No sign-up</span><span>We never rewrite you</span></div>
+    </div>
+  </section>
+
+  <!-- 1. Opinion -->
+  <section class="step" data-step="1">
+    <div class="kicker"><span class="tag">1 · Write</span> Finish the sentence</div>
+    <h2>What do most people get wrong about <em class="t">your topic</em>?</h2>
+    <p class="hint">One or two sentences. Say what you actually believe, the way you'd say it to a reader.</p>
+    <div class="page"><textarea id="opinion" spellcheck="false"></textarea><div class="meta"><span>Already started for you. Keep going.</span><span id="opinionCount"></span></div></div>
+    <div class="actions"><button class="go next" data-need="opinion" data-min="35">Next</button></div>
+  </section>
+
+  <!-- 2. Edit the stiff opening -->
+  <section class="step" data-step="2">
+    <div class="kicker"><span class="tag">2 · Edit</span> Make it yours</div>
+    <h2>This paragraph from a personal essay is full of clichés. <em>Make it real.</em></h2>
+    <p class="hint">Cut, swap, add. Change the details to your own if you like. Keep going until it sounds like a real person wrote it.</p>
+    <div class="page"><textarea id="edit1" spellcheck="false"></textarea><div class="meta"><span id="edit1Count">Nothing changed yet</span><button class="ghost" id="edit1Reset" type="button">Reset</button></div></div>
+    <div class="actions"><button class="go next" data-need="edit1" data-changed="1">Next</button></div>
+  </section>
+
+  <!-- 3. Title -->
+  <section class="step" data-step="3">
+    <div class="kicker"><span class="tag">3 · Write</span> One line</div>
+    <h2>Your post about <em class="t">your topic</em> needs a title.</h2>
+    <p class="hint">Write the title you'd actually want to click. It can be a question, a claim, a joke, anything.</p>
+    <div class="page"><textarea id="title" spellcheck="false" style="min-height:90px" maxlength="140"></textarea></div>
+    <div class="actions"><button class="go next" data-need="title" data-min="4">Next</button></div>
+  </section>
+
+  <!-- 4. Explain an idea -->
+  <section class="step" data-step="4">
+    <div class="kicker"><span class="tag">4 · Write</span> Explain one idea</div>
+    <h2>Tell a curious stranger one thing you've noticed about <em class="t">your topic</em>.</h2>
+    <p class="hint">Two or three sentences. Start with an example if you can. Imagine it's the first paragraph of your post.</p>
+    <div class="page"><textarea id="idea" spellcheck="false"></textarea><div class="meta"><span>Delete the starter if you like.</span><span id="ideaCount"></span></div></div>
+    <div class="actions"><button class="go next" data-need="idea" data-min="45">Next</button></div>
+  </section>
+
+  <!-- 5. Cut in half -->
+  <section class="step" data-step="5">
+    <div class="kicker"><span class="tag">5 · Edit</span> Clear and concise</div>
+    <h2>This paragraph says something simple in too many words. <em>Make it clear.</em></h2>
+    <p class="hint">Cut what doesn't earn its place, and keep what you think matters. There's no word limit.</p>
+    <div class="page"><textarea id="edit2" spellcheck="false" style="min-height:200px"></textarea><div class="meta"><span id="edit2Count"></span><button class="ghost" id="edit2Reset" type="button">Reset</button></div></div>
+    <div class="actions"><button class="go next" id="edit2Next" disabled>Next</button></div>
+  </section>
+
+  <!-- 6. Your language -->
+  <section class="step" data-step="6">
+    <div class="kicker"><span class="tag">6 · Your language</span> Optional</div>
+    <h2>Now tell the same idea <em>in your own language.</em></h2>
+    <p class="hint">Write it the way you'd tell a friend, in whatever language feels most like you. Don't translate your English: just say it again. We'll compare the two.</p>
+    <div class="recall"><b>What you wrote in English</b><span id="ideaEcho"></span></div>
+    <div class="page"><textarea id="native" spellcheck="false" placeholder="Write in your language…"></textarea></div>
+    <div class="actions"><button class="go" id="finish">See my voice</button><button class="ghost" id="skip" type="button">I only write in English</button></div>
+    <p class="err" id="err"></p>
+  </section>
+
+  <!-- 7. Loading -->
+  <section class="step loading" data-step="7">
+    <h2>Reading your lines…</h2>
+    <div class="dots"><i></i><i></i><i></i></div>
+    <p class="line" id="loadLine"></p>
+  </section>
+
+  <!-- 8. Report -->
+  <section class="step" data-step="8" id="report"></section>
+</main>
+
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const words = (s) => (s.trim().match(/\S+/g) || []).length;
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+    del(k) { try { localStorage.removeItem(k); } catch {} },
+  };
+
+  const EDIT1 = () => "Growing up, my grandmother's kitchen was a place of warmth and love. Every Sunday, the air was filled with the aroma of freshly baked bread, and laughter echoed through the house. It was there that I learned the true meaning of family, a lesson that has stayed with me to this day.";
+  const EDIT2 = "There are many different reasons why people might decide that they want to start cooking at home more often, and it is fair to say that for a lot of people, one of the most important reasons is probably the fact that it can help them save a significant amount of money over time. Of course, there are also a number of other benefits as well, such as the fact that it can allow them to eat in a way that is healthier, and the fact that it gives them more control over exactly what goes into the food that they are eating.";
+  const LOAD_LINES = ["Looking at what you cut…", "Listening for your rhythm…", "Finding the line that's most you…", "Almost there…"];
+
+  const state = { topic: "", lang: "" };
+  let cur = 0;
+
+  function show(n) {
+    cur = n;
+    $$(".step").forEach((s) => s.classList.toggle("on", +s.dataset.step === n));
+    const prog = $("#prog");
+    prog.classList.toggle("hide", n < 1 || n > 6);
+    $$("b", prog).forEach((b, i) => b.classList.toggle("on", i < n));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    const ta = $(`.step[data-step="${n}"] textarea`);
+    if (ta && matchMedia("(min-width: 700px)").matches) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+  }
+
+  // Step 0
+  const startBtn = $("#start");
+  const setTopic = (t) => { state.topic = t.trim(); startBtn.disabled = !state.topic; };
+  $$("#topics .chip").forEach((c) => c.addEventListener("click", () => {
+    $$("#topics .chip").forEach((x) => x.classList.remove("on"));
+    c.classList.add("on"); $("#topicOwn").value = ""; setTopic(c.textContent);
+  }));
+  $("#topicOwn").addEventListener("input", (e) => { $$("#topics .chip").forEach((x) => x.classList.remove("on")); setTopic(e.target.value); });
+  startBtn.addEventListener("click", () => {
+    state.lang = $("#lang").value.trim();
+    const t = state.topic.toLowerCase();
+    state.topicPhrase = t;
+    $$("em.t").forEach((e) => (e.textContent = t));
+    $("#opinion").value = `When it comes to ${t}, most people think `;
+    $("#edit1").value = EDIT1(t);
+    $("#idea").value = "Here's something I noticed: ";
+    $("#title").value = "";
+    $("#edit2").value = EDIT2;
+    updEdit1(); updEdit2(); updCount("opinion"); updCount("idea");
+    show(1);
+  });
+
+  // Writing counters
+  function updCount(id) { const el = $("#" + id + "Count"); if (el) el.textContent = words($("#" + id).value) + " words"; }
+  ["opinion", "idea", "title"].forEach((id) => $("#" + id).addEventListener("input", () => { updCount(id); checkNext(); }));
+
+  // Edit 1: count changed words
+  function changedWords(a, b) {
+    const A = a.toLowerCase().match(/[\p{L}']+/gu) || [], B = b.toLowerCase().match(/[\p{L}']+/gu) || [];
+    const bag = {}; A.forEach((w) => (bag[w] = (bag[w] || 0) + 1));
+    let kept = 0; B.forEach((w) => { if (bag[w]) { bag[w]--; kept++; } });
+    return { cut: A.length - kept, added: B.length - kept };
+  }
+  function updEdit1() {
+    const { cut, added } = changedWords(EDIT1(), $("#edit1").value);
+    $("#edit1Count").textContent = cut + added === 0 ? "Nothing changed yet" : `You cut ${cut} words and added ${added}`;
+    checkNext();
+  }
+  $("#edit1").addEventListener("input", updEdit1);
+  $("#edit1Reset").addEventListener("click", () => { $("#edit1").value = EDIT1(); updEdit1(); });
+
+  // Edit 2: 12 words
+  const EDIT2_WORDS = words(EDIT2);
+  function updEdit2() {
+    const n = words($("#edit2").value);
+    const el = $("#edit2Count");
+    const cut = EDIT2_WORDS - n;
+    const ok = n >= 5 && cut >= Math.round(EDIT2_WORDS * 0.2);
+    el.className = ok ? "ok" : "";
+    el.textContent = cut <= 0 ? `${n} words` : `${n} words · you cut ${cut}`;
+    $("#edit2Next").disabled = !ok;
+  }
+  $("#edit2").addEventListener("input", updEdit2);
+  $("#edit2Reset").addEventListener("click", () => { $("#edit2").value = EDIT2; updEdit2(); });
+  $("#edit2Next").addEventListener("click", () => { $("#ideaEcho").textContent = $("#idea").value.trim(); show(6); });
+
+  // Next buttons with requirements
+  function checkNext() {
+    $$(".next[data-need]").forEach((b) => {
+      const v = $("#" + b.dataset.need).value;
+      let ok = true;
+      if (b.dataset.min) ok = v.trim().length >= +b.dataset.min;
+      if (b.dataset.changed) { const c = changedWords(EDIT1(), v); ok = c.cut + c.added >= 4; }
+      b.disabled = !ok;
+    });
+  }
+  $$(".next[data-need]").forEach((b) => b.addEventListener("click", () => show(cur + 1)));
+
+  // Submit
+  async function finish(skipWord) {
+    const payload = {
+      topic: state.topic, firstLanguage: state.lang,
+      answers: {
+        opinion: $("#opinion").value,
+        edit1: { original: EDIT1(), edited: $("#edit1").value },
+        title: $("#title").value,
+        idea: $("#idea").value,
+        edit2: { original: EDIT2, edited: $("#edit2").value },
+        native: skipWord ? "" : $("#native").value.trim(),
+      },
+    };
+    show(7);
+    let li = 0; const ll = $("#loadLine"); ll.textContent = LOAD_LINES[0];
+    const timer = setInterval(() => { li = Math.min(li + 1, LOAD_LINES.length - 1); ll.textContent = LOAD_LINES[li]; }, 2600);
+    try {
+      const r = await fetch("/api/voice-test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.report) throw new Error(j.error || "Something went wrong. Try again.");
+      const saved = { report: j.report, unlocked: !!store.get("accent-voice-unlocked"), at: Date.now() };
+      store.set("accent-voice-report", saved);
+      render(saved);
+    } catch (e) {
+      show(6); $("#err").textContent = e.message;
+    } finally { clearInterval(timer); }
+  }
+  $("#finish").addEventListener("click", () => finish(false));
+  $("#skip").addEventListener("click", () => finish(true));
+
+  // Report
+  function render(saved) {
+    const r = saved.report;
+    const unlocked = saved.unlocked;
+    const moves = (r.moves || []).map((m) => `
+      <div class="move"><h4>${esc(m.name)}</h4><blockquote>“${esc(m.quote)}”</blockquote><p>${esc(m.why)}</p></div>`);
+    const first = moves[0] || "";
+    const rest = `
+      ${moves.slice(1).join("")}
+      ${r.title && r.title.note ? `<h3>Your title</h3><div class="quote">“${esc(r.title.text)}”</div><p class="body">${esc(r.title.note)}</p>` : ""}
+      ${r.editing ? `<h3>How you edit</h3><p class="body">${esc(r.editing)}</p>` : ""}
+      ${r.strongest ? `<div class="card big"><h3>Your most “you” line</h3><div class="quote">“${esc(r.strongest.quote)}”</div><p>${esc(r.strongest.why)}</p></div>` : ""}
+      ${r.languages ? `<div class="card lang2"><h3>Your voice in two languages</h3>
+        ${r.languages.carries ? `<h4>What comes through in both</h4><p class="body">${esc(r.languages.carries)}</p>` : ""}
+        ${r.languages.lost ? `<h4>What gets lost in English</h4><p class="body">${esc(r.languages.lost)}</p>` : ""}
+        ${r.languages.bring ? `<h4>Bring this across</h4><p class="body">${esc(r.languages.bring)}</p>` : ""}</div>` : ""}
+
+      ${r.edge && r.edge.note ? `<div class="card edge"><h3 style="margin-top:0">Your growth edge</h3><p class="body">${esc(r.edge.note)}</p>${r.edge.try ? `<div class="try"><b>Try tomorrow</b>${esc(r.edge.try)}</div>` : ""}</div>` : ""}
+      ${(r.aiFlags || []).length ? `<h3>Sounds a little like AI</h3>${r.aiFlags.map((f) => `<div class="flag"><div class="quote">“${esc(f.quote)}”</div><p class="body">${esc(f.note)}</p></div>`).join("")}` : ""}`;
+
+    $("#report").innerHTML = `
+      <div class="card cover"><div class="kicker">Your writing voice</div><h1 class="hl">${esc(r.headline)}</h1><p>${esc(r.snapshot)}</p><span class="brand">myaccent.io</span></div>
+      <div class="sec"><h3>Your signature moves</h3>${first}
+        ${unlocked ? rest : `<div class="locked"><div class="blur">${rest || "<p class='body'>Your full report.</p>"}</div>
+          <div class="gate"><div class="box">
+            <h2>There's <em>more</em> in your writing.</h2>
+            <p>See your other signature moves, the line that's most you, how you edit, and one thing to try tomorrow.</p>
+            <form id="gate"><input type="email" id="email" placeholder="you@email.com" required autocomplete="email"><button class="go" type="submit">Show me</button></form>
+            <small>We'll save your profile and only write to you about Accent. Leave any time.</small>
+            <p class="err" id="gateErr"></p>
+          </div></div></div>`}
+      </div>
+      <div class="end">
+        <h2>You already have a voice. <em>Now use it.</em></h2>
+        <p class="lead">Accent is a 30-day writing challenge with a coach that never writes for you. One good line a day, in your own words.</p>
+        <div class="actions">
+          <a class="go" href="/">See the challenge</a>
+          <button class="ghost" id="share" type="button">Share my voice</button>
+          <button class="ghost" id="retake" type="button">Take it again</button>
+          <span class="toast" id="toast"></span>
+        </div>
+      </div>`;
+    show(8);
+
+    const gate = $("#gate");
+    if (gate) gate.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = $("button", gate); btn.disabled = true; $("#gateErr").textContent = "";
+      try {
+        const res = await fetch("/api/voice-test/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: $("#email").value }) });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(j.error === "invalid_email" ? "That email doesn't look right." : "Couldn't save just now. Try again.");
+        store.set("accent-voice-unlocked", true);
+        saved.unlocked = true; store.set("accent-voice-report", saved);
+        render(saved);
+        $("#toast").textContent = "Saved. Here's the rest of your report.";
+      } catch (err) { $("#gateErr").textContent = err.message; btn.disabled = false; }
+    });
+    $("#share").addEventListener("click", async () => {
+      const text = `My writing voice, according to Accent: "${r.headline}" What does yours sound like?`;
+      const url = location.origin + "/voice-test";
+      try {
+        if (navigator.share) await navigator.share({ title: "My writing voice", text, url });
+        else { await navigator.clipboard.writeText(`${text} ${url}`); $("#toast").textContent = "Link copied."; }
+      } catch {}
+    });
+    $("#retake").addEventListener("click", () => { store.del("accent-voice-report"); location.reload(); });
+  }
+
+  // Coming back to the page shows the last report.
+  const last = store.get("accent-voice-report");
+  if (last && last.report && !new URLSearchParams(location.search).has("new")) render(last);
+})();
+</script>
+</body>
+</html>

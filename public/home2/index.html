@@ -223,6 +223,16 @@ footer .fl { display: flex; gap: 28px; }
   .cards, .steps { padding-bottom: 12vh; }
 }
 
+/* Voice test band */
+.vt { margin: 0 var(--pad) 14vh; border-radius: 28px; padding: clamp(34px, 6vw, 80px); color: var(--cream); position: relative; overflow: hidden;
+  background: radial-gradient(50% 70% at 85% 20%, rgba(122,146,224,.45), transparent 70%), linear-gradient(160deg, #4E5A78 0%, #5E5246 55%, #3B281D 100%);
+  display: grid; grid-template-columns: 1.4fr 1fr; gap: 5vw; align-items: end; }
+.vt .kicker { color: rgba(244,238,226,.65); }
+.vt h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(38px, 4.8vw, 70px); line-height: 1.02; letter-spacing: -.02em; margin-top: 18px; }
+.vt h2 em { color: var(--blue); }
+.vt p.d { font-size: 17px; line-height: 1.65; color: rgba(244,238,226,.85); max-width: 28em; margin-bottom: 26px; }
+.vt .facts { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 16px; font-size: 13px; color: rgba(244,238,226,.7); }
+@media (max-width: 760px) { .vt { grid-template-columns: 1fr; align-items: start; text-align: left; } }
 .rv { opacity: 0; transform: translateY(22px); transition: opacity 1s ease, transform 1s ease; }
 .rv.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; } .hero .word, .hero .arc path { animation: none; stroke-dashoffset: 0; } }
@@ -279,6 +289,18 @@ footer .fl { display: flex; gap: 28px; }
     <div><dt>Cost</dt><dd>Free</dd></div>
     <div><dt>Bring</dt><dd>A pen, or a blank page<br>and someone to write to</dd></div>
   </dl>
+</section>
+
+<section class="vt grain" id="voice">
+  <div>
+    <p class="kicker">Free voice test</p>
+    <h2 class="rv">What does your writing <em>sound like?</em></h2>
+  </div>
+  <div class="rv">
+    <p class="d">Six small writing steps, no blank page. Then a report built from your own lines: what makes your writing yours, and what gets lost when you write in English.</p>
+    <a class="pill" href="/voice-test">Discover your voice</a>
+    <div class="facts"><span>About 10 minutes</span><span>No sign-up</span><span>We never rewrite you</span></div>
+  </div>
 </section>
 
 <section class="cards" id="rooms">
