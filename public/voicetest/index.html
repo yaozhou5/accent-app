@@ -64,12 +64,6 @@ textarea { width: 100%; min-height: 170px; border: 0; resize: vertical; outline:
 .meta .ok { color: #2f7a4b; }
 .meta .over { color: var(--red); }
 
-.pairs { margin-top: 30px; display: grid; gap: 22px; }
-.pair p { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; font-weight: 500; color: var(--soft); margin-bottom: 10px; }
-.pair div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.pair button { border: 1px solid var(--line); background: #fff; border-radius: 14px; padding: 18px 16px; font-family: var(--serif); font-size: 20px; color: var(--ink); text-align: left; transition: all .2s; }
-.pair button:hover { border-color: var(--brown); }
-.pair button.on { background: var(--brown); color: var(--cream); border-color: var(--brown); }
 
 .row2 { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; margin-top: 28px; }
 @media (max-width: 600px) { .row2 { grid-template-columns: 1fr; } }
@@ -97,16 +91,10 @@ textarea { width: 100%; min-height: 170px; border: 0; resize: vertical; outline:
 .card { border-radius: 22px; padding: clamp(26px, 5vw, 48px); margin-top: 18px; }
 .cover { padding-bottom: 58px !important; background: linear-gradient(160deg, #4E5A78 0%, #5E5246 60%, #3B281D 100%); color: var(--cream); position: relative; overflow: hidden; }
 .cover .kicker { color: rgba(244,238,226,.7); }
-.cover h1 { color: var(--cream); font-size: clamp(44px, 7.6vw, 78px); }
+.cover h1 { color: var(--cream); font-size: clamp(34px, 5.2vw, 54px); line-height: 1.1; }
 .cover h1 em { color: var(--blue); }
 .cover p { font-family: var(--serif); font-size: clamp(19px, 2.4vw, 23px); line-height: 1.5; margin-top: 22px; max-width: 30em; color: rgba(244,238,226,.92); }
 .cover .brand { position: absolute; right: 24px; bottom: 20px; font-family: var(--serif); font-size: 15px; opacity: .6; }
-.scales { background: var(--cream); }
-.scale { margin-top: 20px; }
-.scale:first-of-type { margin-top: 6px; }
-.scale .ends { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--brown); margin-bottom: 8px; }
-.scale .track { position: relative; height: 6px; border-radius: 6px; background: rgba(74,51,38,.15); }
-.scale .dot { position: absolute; top: 50%; width: 18px; height: 18px; border-radius: 50%; background: var(--deep); border: 3px solid var(--cream); box-shadow: 0 0 0 1px var(--deep); transform: translate(-50%, -50%); left: 50%; transition: left 1s cubic-bezier(.2,.8,.2,1); }
 .sec h3 { font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase; font-weight: 500; color: var(--soft); margin: 44px 0 14px; }
 .move { border-top: 1px solid var(--line); padding: 22px 0; }
 .move h4 { font-family: var(--serif); font-weight: 500; font-size: 24px; color: var(--brown2); }
@@ -152,7 +140,7 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
   <section class="step on" data-step="0">
     <div class="kicker"><span class="tag">Free voice test</span> About 6 minutes</div>
     <h1>What does your writing <em>sound like?</em></h1>
-    <p class="lead">Six small steps. Finish a sentence, fix a stiff paragraph, explain an idea you care about. No blank page and no right answers. At the end, you'll see the voice you already have, quoted from your own lines.</p>
+    <p class="lead">Six small steps. Finish a sentence, bring a stiff paragraph to life, explain an idea you care about. No blank page and no right answers. At the end, you'll see the voice you already have, quoted from your own lines.</p>
 
     <div class="field">
       <label>Pick something you could talk about for ten minutes</label>
@@ -185,18 +173,19 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
   <!-- 2. Edit the stiff opening -->
   <section class="step" data-step="2">
     <div class="kicker"><span class="tag">2 · Edit</span> Make it yours</div>
-    <h2>This newsletter opening sounds like a robot. <em>Fix it.</em></h2>
-    <p class="hint">Cut, swap, add. Change it until you'd be happy to send it to your readers. There's no wrong way.</p>
+    <h2>This paragraph from a personal essay is full of clichés. <em>Make it real.</em></h2>
+    <p class="hint">Cut, swap, add. Change the details to your own if you like. Keep going until it sounds like a real person wrote it.</p>
     <div class="page"><textarea id="edit1" spellcheck="false"></textarea><div class="meta"><span id="edit1Count">Nothing changed yet</span><button class="ghost" id="edit1Reset" type="button">Reset</button></div></div>
     <div class="actions"><button class="go next" data-need="edit1" data-changed="1">Next</button></div>
   </section>
 
-  <!-- 3. Quick choices -->
+  <!-- 3. Title -->
   <section class="step" data-step="3">
-    <div class="kicker"><span class="tag">3 · Choose</span> Go with your gut</div>
-    <h2>When you share an idea, <em>you…</em></h2>
-    <div class="pairs" id="pairs"></div>
-    <div class="actions"><button class="go next" id="pairsNext" disabled>Next</button></div>
+    <div class="kicker"><span class="tag">3 · Write</span> One line</div>
+    <h2>Your post about <em class="t">your topic</em> needs a title.</h2>
+    <p class="hint">Write the title you'd actually want to click. It can be a question, a claim, a joke, anything.</p>
+    <div class="page"><textarea id="title" spellcheck="false" style="min-height:90px" maxlength="140"></textarea></div>
+    <div class="actions"><button class="go next" data-need="title" data-min="4">Next</button></div>
   </section>
 
   <!-- 4. Explain an idea -->
@@ -210,10 +199,10 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
 
   <!-- 5. Cut in half -->
   <section class="step" data-step="5">
-    <div class="kicker"><span class="tag">5 · Edit</span> Cut it in half</div>
-    <h2>Cut this to <em>12 words</em> or fewer.</h2>
-    <p class="hint">Keep what matters to you. Change any words you like.</p>
-    <div class="page"><textarea id="edit2" spellcheck="false" style="min-height:130px"></textarea><div class="meta"><span id="edit2Count"></span><button class="ghost" id="edit2Reset" type="button">Reset</button></div></div>
+    <div class="kicker"><span class="tag">5 · Edit</span> Clear and concise</div>
+    <h2>This paragraph says something simple in too many words. <em>Make it clear.</em></h2>
+    <p class="hint">Cut what doesn't earn its place, and keep what you think matters. There's no word limit.</p>
+    <div class="page"><textarea id="edit2" spellcheck="false" style="min-height:200px"></textarea><div class="meta"><span id="edit2Count"></span><button class="ghost" id="edit2Reset" type="button">Reset</button></div></div>
     <div class="actions"><button class="go next" id="edit2Next" disabled>Next</button></div>
   </section>
 
@@ -253,18 +242,11 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
     del(k) { try { localStorage.removeItem(k); } catch {} },
   };
 
-  const EDIT1 = (t) => `In today's fast-paced world, it has never been more important to slow down and reflect. In this post, we will delve into why ${t} is a true game changer, and how it can unlock a richer, more meaningful life. Let's dive in!`;
-  const EDIT2 = "I just wanted to take a moment to share some of my honest thoughts about why I really believe that paying a little more attention to the small things is something that all of us could probably benefit from.";
-  const PAIRS = [
-    ["To open a post, you start with", "A story", "The point"],
-    ["You'd rather your reader feels", "Understood", "Surprised"],
-    ["You'd rather write", "One long sentence", "Three short ones"],
-    ["When you're not sure, you", "Say so", "Pick a side anyway"],
-    ["You like to end with", "A question", "A clear takeaway"],
-  ];
+  const EDIT1 = () => "Growing up, my grandmother's kitchen was a place of warmth and love. Every Sunday, the air was filled with the aroma of freshly baked bread, and laughter echoed through the house. It was there that I learned the true meaning of family, a lesson that has stayed with me to this day.";
+  const EDIT2 = "There are many different reasons why people might decide that they want to start cooking at home more often, and it is fair to say that for a lot of people, one of the most important reasons is probably the fact that it can help them save a significant amount of money over time. Of course, there are also a number of other benefits as well, such as the fact that it can allow them to eat in a way that is healthier, and the fact that it gives them more control over exactly what goes into the food that they are eating.";
   const LOAD_LINES = ["Looking at what you cut…", "Listening for your rhythm…", "Finding the line that's most you…", "Almost there…"];
 
-  const state = { topic: "", lang: "", choices: [] };
+  const state = { topic: "", lang: "" };
   let cur = 0;
 
   function show(n) {
@@ -294,6 +276,7 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
     $("#opinion").value = `When it comes to ${t}, most people think `;
     $("#edit1").value = EDIT1(t);
     $("#idea").value = "Here's something I noticed: ";
+    $("#title").value = "";
     $("#edit2").value = EDIT2;
     updEdit1(); updEdit2(); updCount("opinion"); updCount("idea");
     show(1);
@@ -301,7 +284,7 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
 
   // Writing counters
   function updCount(id) { const el = $("#" + id + "Count"); if (el) el.textContent = words($("#" + id).value) + " words"; }
-  ["opinion", "idea"].forEach((id) => $("#" + id).addEventListener("input", () => { updCount(id); checkNext(); }));
+  ["opinion", "idea", "title"].forEach((id) => $("#" + id).addEventListener("input", () => { updCount(id); checkNext(); }));
 
   // Edit 1: count changed words
   function changedWords(a, b) {
@@ -311,20 +294,23 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
     return { cut: A.length - kept, added: B.length - kept };
   }
   function updEdit1() {
-    const { cut, added } = changedWords(EDIT1(state.topicPhrase || ""), $("#edit1").value);
+    const { cut, added } = changedWords(EDIT1(), $("#edit1").value);
     $("#edit1Count").textContent = cut + added === 0 ? "Nothing changed yet" : `You cut ${cut} words and added ${added}`;
     checkNext();
   }
   $("#edit1").addEventListener("input", updEdit1);
-  $("#edit1Reset").addEventListener("click", () => { $("#edit1").value = EDIT1(state.topicPhrase); updEdit1(); });
+  $("#edit1Reset").addEventListener("click", () => { $("#edit1").value = EDIT1(); updEdit1(); });
 
   // Edit 2: 12 words
+  const EDIT2_WORDS = words(EDIT2);
   function updEdit2() {
     const n = words($("#edit2").value);
     const el = $("#edit2Count");
-    el.className = n <= 12 && n >= 3 ? "ok" : n > 12 ? "over" : "";
-    el.textContent = n <= 12 && n >= 3 ? `${n} words. Nice.` : `${n} words · ${Math.max(0, n - 12)} to cut`;
-    $("#edit2Next").disabled = !(n <= 12 && n >= 3);
+    const cut = EDIT2_WORDS - n;
+    const ok = n >= 5 && cut >= Math.round(EDIT2_WORDS * 0.2);
+    el.className = ok ? "ok" : "";
+    el.textContent = cut <= 0 ? `${n} words` : `${n} words · you cut ${cut}`;
+    $("#edit2Next").disabled = !ok;
   }
   $("#edit2").addEventListener("input", updEdit2);
   $("#edit2Reset").addEventListener("click", () => { $("#edit2").value = EDIT2; updEdit2(); });
@@ -336,25 +322,11 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
       const v = $("#" + b.dataset.need).value;
       let ok = true;
       if (b.dataset.min) ok = v.trim().length >= +b.dataset.min;
-      if (b.dataset.changed) { const c = changedWords(EDIT1(state.topicPhrase || ""), v); ok = c.cut + c.added >= 4; }
+      if (b.dataset.changed) { const c = changedWords(EDIT1(), v); ok = c.cut + c.added >= 4; }
       b.disabled = !ok;
     });
   }
   $$(".next[data-need]").forEach((b) => b.addEventListener("click", () => show(cur + 1)));
-
-  // Pairs
-  const pairsEl = $("#pairs");
-  PAIRS.forEach(([q, a, b], i) => {
-    const d = document.createElement("div"); d.className = "pair";
-    d.innerHTML = `<p>${esc(q)}</p><div><button type="button">${esc(a)}</button><button type="button">${esc(b)}</button></div>`;
-    $$("button", d).forEach((btn) => btn.addEventListener("click", () => {
-      $$("button", d).forEach((x) => x.classList.remove("on")); btn.classList.add("on");
-      state.choices[i] = `${q}: ${btn.textContent}`;
-      $("#pairsNext").disabled = state.choices.filter(Boolean).length < PAIRS.length;
-    }));
-    pairsEl.appendChild(d);
-  });
-  $("#pairsNext").addEventListener("click", () => show(4));
 
   // Submit
   async function finish(skipWord) {
@@ -364,8 +336,8 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
       topic: state.topic, firstLanguage: state.lang,
       answers: {
         opinion: $("#opinion").value,
-        edit1: { original: EDIT1(state.topicPhrase), edited: $("#edit1").value },
-        choices: state.choices.filter(Boolean),
+        edit1: { original: EDIT1(), edited: $("#edit1").value },
+        title: $("#title").value,
         idea: $("#idea").value,
         edit2: { original: EDIT2, edited: $("#edit2").value },
         word: w ? (m ? `${w}: ${m}` : w) : "",
@@ -389,22 +361,15 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
   $("#skip").addEventListener("click", () => finish(true));
 
   // Report
-  function nameHtml(n) {
-    const parts = esc(n).split(" ");
-    if (parts.length < 2) return `<em>${parts.join(" ")}</em>`;
-    return parts.slice(0, -1).join(" ") + " <em>" + parts[parts.length - 1] + "</em>";
-  }
   function render(saved) {
     const r = saved.report;
     const unlocked = saved.unlocked;
-    const scales = Object.keys(r.labels || {}).map((k) => `
-      <div class="scale"><div class="ends"><span>${esc(r.labels[k][0])}</span><span>${esc(r.labels[k][1])}</span></div>
-      <div class="track"><span class="dot" data-v="${+r.scales[k] || 50}"></span></div></div>`).join("");
     const moves = (r.moves || []).map((m) => `
       <div class="move"><h4>${esc(m.name)}</h4><blockquote>“${esc(m.quote)}”</blockquote><p>${esc(m.why)}</p></div>`);
     const first = moves[0] || "";
     const rest = `
       ${moves.slice(1).join("")}
+      ${r.title && r.title.note ? `<h3>Your title</h3><div class="quote">“${esc(r.title.text)}”</div><p class="body">${esc(r.title.note)}</p>` : ""}
       ${r.editing ? `<h3>How you edit</h3><p class="body">${esc(r.editing)}</p>` : ""}
       ${r.strongest ? `<div class="card big"><h3>Your most “you” line</h3><div class="quote">“${esc(r.strongest.quote)}”</div><p>${esc(r.strongest.why)}</p></div>` : ""}
       ${r.home ? `<h3>What you bring from home</h3><p class="body">${esc(r.home)}</p>` : ""}
@@ -412,8 +377,7 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
       ${(r.aiFlags || []).length ? `<h3>Sounds a little like AI</h3>${r.aiFlags.map((f) => `<div class="flag"><div class="quote">“${esc(f.quote)}”</div><p class="body">${esc(f.note)}</p></div>`).join("")}` : ""}`;
 
     $("#report").innerHTML = `
-      <div class="card cover"><div class="kicker">Your writing voice</div><h1>${nameHtml(r.name)}</h1><p>${esc(r.snapshot)}</p><span class="brand">myaccent.io</span></div>
-      <div class="card scales"><div class="kicker" style="margin-bottom:8px">Where you sit</div>${scales}</div>
+      <div class="card cover"><div class="kicker">Your writing voice</div><h1 class="hl">${esc(r.headline)}</h1><p>${esc(r.snapshot)}</p><span class="brand">myaccent.io</span></div>
       <div class="sec"><h3>Your signature moves</h3>${first}
         ${unlocked ? rest : `<div class="locked"><div class="blur">${rest || "<p class='body'>Your full report.</p>"}</div>
           <div class="gate"><div class="box">
@@ -435,7 +399,6 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
         </div>
       </div>`;
     show(8);
-    requestAnimationFrame(() => setTimeout(() => $$(".dot").forEach((d) => (d.style.left = d.dataset.v + "%")), 60));
 
     const gate = $("#gate");
     if (gate) gate.addEventListener("submit", async (e) => {
@@ -452,7 +415,7 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
       } catch (err) { $("#gateErr").textContent = err.message; btn.disabled = false; }
     });
     $("#share").addEventListener("click", async () => {
-      const text = `My writing voice: ${r.name}. What's yours?`;
+      const text = `My writing voice, according to Accent: "${r.headline}" What does yours sound like?`;
       const url = location.origin + "/voice-test";
       try {
         if (navigator.share) await navigator.share({ title: "My writing voice", text, url });

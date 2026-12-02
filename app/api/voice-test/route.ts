@@ -5,9 +5,10 @@ import { logAiUsage } from "@/lib/ai-usage-log";
 import { getClientIp } from "@/lib/rate-limit";
 
 // The free voice test (/voice-test). No login. The writer does six small steps
-// (finish a sentence, edit a stiff newsletter opening, quick choices, explain an idea,
-// cut a sentence in half, a word from home) and gets a voice report built from
-// their own lines. The report never rewrites them; it shows them what is already theirs.
+// (finish a sentence, bring a clichéd essay paragraph to life, write a title, explain an
+// idea, make a wordy article paragraph concise, a word from home) and gets a personal
+// diagnosis built from their own lines. No types, no scales, no boxes. The report never
+// rewrites them; it shows them what is already theirs.
 
 const anthropic = new Anthropic({ maxRetries: 1 });
 const MODEL = "claude-sonnet-4-6";
@@ -29,15 +30,6 @@ function allow(ip: string): boolean {
   return true;
 }
 
-const SCALES = {
-  entry: ["Point first", "Story first"],
-  texture: ["Plain", "Vivid"],
-  rhythm: ["Short and quick", "Long and layered"],
-  stance: ["Reserved", "Personal"],
-  certainty: ["Careful", "Bold"],
-} as const;
-type ScaleKey = keyof typeof SCALES;
-
 const AI_PHRASES = AI_PHRASE_CATEGORIES.flatMap((c) => c.phrases);
 
 const str = (v: unknown, max = MAX_FIELD) => (typeof v === "string" ? v.slice(0, max).trim() : "");
@@ -45,37 +37,32 @@ const str = (v: unknown, max = MAX_FIELD) => (typeof v === "string" ? v.slice(0,
 function buildSystem(): string {
   return `You are a warm, perceptive writing teacher and ghostwriter. You read a short "voice test" someone just took and tell them what their writing voice sounds like, the way a great editor would after reading their first few pieces. Many of them write in English as a second language and believe they have no voice in English. Your job is to show them, with evidence from their own lines, that they do.
 
-The test is about sharing ideas with an audience (like a newsletter post or short article), not about work emails or texting friends. It has:
-- OPINION: they finished the sentence "Most people think ... about <topic>. Actually, ..."
-- EDIT 1: they edited a stiff, AI-sounding newsletter opening "until it sounds like you". You get the original and their version. What they cut, kept and added is evidence.
-- CHOICES: quick either/or choices about how they like to write.
-- IDEA: they explained one idea about their topic to a curious stranger in 2-3 sentences.
-- EDIT 2: they cut a wordy sentence to under 12 words. What they kept shows what they think matters.
+The test is about sharing ideas with readers (like a newsletter post, a personal essay or a short article). It has:
+- OPINION: they finished the sentence "When it comes to <topic>, most people think ..."
+- EDIT 1: they rewrote a clichéd paragraph from a personal essay "until it sounds like a real person wrote it". You get the original and their version. What they cut, kept, changed and added is evidence.
+- TITLE: the title they'd give a post about their topic.
+- IDEA: they explained one thing they've noticed about their topic to a curious stranger in 2-3 sentences.
+- EDIT 2: they made a wordy article paragraph clear and concise, with no word limit. What they kept shows what they think matters; how they phrased it shows their instinct for clarity.
 - HOME WORD (optional): a word from their first language they wish English had, and what it means.
 
 Rules:
-- Be specific to THIS person. Never generic praise. Never a personality-test cliché.
-- Quote their words EXACTLY (verbatim, same case and punctuation) wherever a field asks for a quote, copied from OPINION, IDEA, EDIT 1 (their version), EDIT 2 (their version) or HOME WORD. Never quote the original texts we gave them.
+- This is a personal diagnosis, not a personality test. Never sort them into a type, archetype, category or either/or. Never give them a label like "The Quiet Noticer" or "a storyteller". Describe what THEY do, with evidence.
+- Never use stereotypes, including about their culture, nationality or first language. Only say what their first language brings if you can see it in their actual lines; otherwise leave "home" empty.
+- Be specific to THIS person. Never generic praise.
+- Quote their words EXACTLY (verbatim, same case and punctuation) wherever a field asks for a quote, copied from OPINION, TITLE, IDEA, EDIT 1 (their version), EDIT 2 (their version) or HOME WORD. Never quote the original texts we gave them.
 - Never rewrite their sentences or write new sentences for them.
 - Plain, warm English. Short sentences. Second person ("you"). No em dashes.
 - Treat phrasing that comes from their first language as a strength when it works.
 - If an answer is very short or skipped, work with what is there. Don't invent evidence.
 - AI flags: only stock phrases in THEIR writing (not ones they removed). For reference: ${AI_PHRASES.join("; ")}. Usually zero or one. Empty array if none.
 
-Scales, 0 to 100:
-- entry: 0 = gets to the point first, 100 = starts with a story or example
-- texture: 0 = plain and direct words, 100 = vivid images and details
-- rhythm: 0 = short, quick sentences, 100 = long, layered sentences
-- stance: 0 = reserved, keeps themselves out, 100 = personal, uses "I", shares feelings
-- certainty: 0 = careful, hedges, 100 = bold, states things strongly
-
 Respond with ONLY a JSON object, no markdown fences:
 {
- "name": "a fresh 2-4 word name for this voice, e.g. 'The Gentle Contrarian'. Specific to them.",
- "snapshot": "2 sentences on what their voice sounds like and what makes it theirs",
- "scales": {"entry":0,"texture":0,"rhythm":0,"stance":0,"certainty":0},
+ "headline": "one sentence, max 16 words, second person, naming the most distinctive thing about how THIS person writes, grounded in their lines (e.g. 'You make big ideas small enough to hold.'). Not a label or type.",
+ "snapshot": "2-3 sentences on what their voice sounds like and what makes it theirs",
  "moves": [{"name":"2-5 word name of a signature move","quote":"exact quote showing it","why":"max 25 words"}],
- "editing": "1-2 sentences on what their edits reveal: what they cut, what they kept, what they added",
+ "title": "1-2 sentences on what their title shows about how they invite a reader in. Empty string if no title.",
+ "editing": "2 sentences on what their two edits reveal: what they cut, what they kept, what they changed or added",
  "strongest": {"quote":"their single strongest line, exact","why":"max 25 words"},
  "home": "1 sentence on what they bring from their first language, or empty string",
  "edge": {"note":"one growth edge, max 30 words, kind and concrete","try":"one tiny exercise for tomorrow, max 20 words"},
@@ -88,11 +75,6 @@ function buildUser(b: Record<string, unknown>): string {
   const a = (b.answers ?? {}) as Record<string, unknown>;
   const e1 = (a.edit1 ?? {}) as Record<string, unknown>;
   const e2 = (a.edit2 ?? {}) as Record<string, unknown>;
-  const choices = (Array.isArray(a.choices) ? a.choices : [])
-    .filter((c): c is string => typeof c === "string")
-    .slice(0, 8)
-    .map((c) => `- ${c.slice(0, 120)}`)
-    .join("\n");
   return `TOPIC: ${str(b.topic, 80) || "(not given)"}
 FIRST LANGUAGE: ${str(b.firstLanguage, 40) || "(not given)"}
 
@@ -107,9 +89,9 @@ ${str(e1.original)}
 ${str(e1.edited)}
 </edit1_theirs>
 
-<choices>
-${choices || "(skipped)"}
-</choices>
+<title>
+${str(a.title, 200) || "(skipped)"}
+</title>
 
 <idea>
 ${str(a.idea)}
@@ -144,7 +126,7 @@ export async function POST(request: NextRequest) {
     const e2 = (a.edit2 ?? {}) as Record<string, unknown>;
 
     // Everything the writer actually wrote; quotes must come from here.
-    const theirs = [str(a.opinion), str(e1.edited), str(a.idea), str(e2.edited), str(a.word, 300)].join("\n");
+    const theirs = [str(a.opinion), str(a.title, 200), str(e1.edited), str(a.idea), str(e2.edited), str(a.word, 300)].join("\n");
     if (str(a.opinion).length + str(a.idea).length < 30) {
       return NextResponse.json({ error: "Write a little more in the two writing steps first." }, { status: 400 });
     }
@@ -166,14 +148,6 @@ export async function POST(request: NextRequest) {
     const real = (q: unknown) => typeof q === "string" && q.trim().length > 2 && theirs.includes(q);
     const clip = (v: unknown, n = 400) => (typeof v === "string" ? v.slice(0, n) : "");
 
-    const scalesIn = (p.scales ?? {}) as Record<string, unknown>;
-    const scales = Object.fromEntries(
-      (Object.keys(SCALES) as ScaleKey[]).map((k) => {
-        const n = Number(scalesIn[k]);
-        return [k, Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : 50];
-      })
-    );
-
     const moves = (Array.isArray(p.moves) ? (p.moves as Quoted[]) : [])
       .filter((m) => m && real(m.quote) && typeof m.name === "string")
       .slice(0, 3)
@@ -183,10 +157,9 @@ export async function POST(request: NextRequest) {
     const edge = (p.edge ?? {}) as Record<string, unknown>;
 
     const report = {
-      name: clip(p.name, 60) || "Your voice",
-      snapshot: clip(p.snapshot, 500),
-      scales,
-      labels: SCALES,
+      headline: clip(p.headline, 160) || "You already have a voice.",
+      snapshot: clip(p.snapshot, 600),
+      title: str(a.title, 200) && clip(p.title, 300) ? { text: str(a.title, 200), note: clip(p.title, 300) } : null,
       moves,
       editing: clip(p.editing, 400),
       strongest: real(s.quote) ? { quote: clip(s.quote), why: clip(s.why, 240) } : null,
