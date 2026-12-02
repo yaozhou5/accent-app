@@ -88,7 +88,7 @@ textarea { width: 100%; min-height: 170px; border: 0; resize: vertical; outline:
 .loading .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--brown); animation: blink 1.2s infinite; }
 .loading .dots i:nth-child(2) { animation-delay: .2s; } .loading .dots i:nth-child(3) { animation-delay: .4s; }
 @keyframes blink { 50% { opacity: .2; } }
-.loading .line { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--soft); margin-top: 30px; min-height: 1.5em; transition: opacity .4s; }
+.loading .line { font-family: var(--serif); font-style: italic; font-size: 22px; line-height: 1.4; color: #5c534a; margin: 30px auto 0; max-width: 22em; min-height: 1.5em; transition: opacity .4s; }
 
 /* Report */
 .card { border-radius: 22px; padding: clamp(26px, 5vw, 48px); margin-top: 18px; }
@@ -245,7 +245,15 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
 
   const EDIT1 = () => "Growing up, my grandmother's kitchen was a place of warmth and love. Every Sunday, the air was filled with the aroma of freshly baked bread, and laughter echoed through the house. It was there that I learned the true meaning of family, a lesson that has stayed with me to this day.";
   const EDIT2 = "There are many different reasons why people might decide that they want to start cooking at home more often, and it is fair to say that for a lot of people, one of the most important reasons is probably the fact that it can help them save a significant amount of money over time. Of course, there are also a number of other benefits as well, such as the fact that it can allow them to eat in a way that is healthier, and the fact that it gives them more control over exactly what goes into the food that they are eating.";
-  const LOAD_LINES = ["Looking at what you cut…", "Listening for your rhythm…", "Finding the line that's most you…", "Almost there…"];
+  const LOAD_LINES = [
+    "Counting how many times you said \u201cactually\u201d…",
+    "Judging your commas. Lovingly.",
+    "Wow. Okay. Interesting choice there.",
+    "Reading that one sentence twice. You know which one.",
+    "Deleting nothing. Tempted, though.",
+    "Hmm. Someone\u2019s been reading too many LinkedIn posts.",
+  ];
+  const LOAD_LAST = "Okay, this part is actually good. Don\u2019t let it go to your head.";
 
   const state = { topic: "", lang: "" };
   let cur = 0;
@@ -343,8 +351,13 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
       },
     };
     show(7);
-    let li = 0; const ll = $("#loadLine"); ll.textContent = LOAD_LINES[0];
-    const timer = setInterval(() => { li = Math.min(li + 1, LOAD_LINES.length - 1); ll.textContent = LOAD_LINES[li]; }, 2600);
+    const order = LOAD_LINES.slice().sort(() => Math.random() - 0.5).concat(LOAD_LAST);
+    let li = 0; const ll = $("#loadLine"); ll.textContent = order[0];
+    const timer = setInterval(() => {
+      li = (li + 1) % order.length;
+      ll.style.opacity = 0;
+      setTimeout(() => { ll.textContent = order[li]; ll.style.opacity = 1; }, 250);
+    }, 2400);
     try {
       const r = await fetch("/api/voice-test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const j = await r.json().catch(() => ({}));
