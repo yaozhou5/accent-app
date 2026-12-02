@@ -65,7 +65,7 @@ Respond with ONLY a JSON object, no markdown fences:
  "title": "1-2 sentences on what their title shows about how they invite a reader in. Empty string if no title.",
  "editing": "2 sentences on what their two edits reveal: what they cut, what they kept, what they changed or added",
  "strongest": {"quote":"their single strongest line, exact","why":"max 25 words"},
- "languages": {"carries":"1-2 sentences: what comes through in both versions", "lost":"1-2 sentences: what their native version has that their English loses", "bring":"1 sentence: one concrete way to bring that into their English, without writing it for them"} or null if NATIVE is empty,
+ "languages": {"carries":"1-2 sentences: what comes through in both versions", "lost":"1-2 sentences: what their native version has that their English loses", "bring":"1 sentence, always filled: one concrete thing to try so that quality survives in their English (e.g. keep the self-mocking last line), without writing the sentence for them"} or null if NATIVE is empty. When NATIVE is given, fill all three fields,
  "home": "1 sentence on their HOME WORD and what it shows about how they see things, or empty string. Don't repeat the languages section.",
  "edge": {"note":"one growth edge, max 30 words, kind and concrete","try":"one tiny exercise for tomorrow, max 20 words"},
  "aiFlags": [{"quote":"exact","note":"max 20 words"}]
