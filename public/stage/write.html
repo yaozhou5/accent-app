@@ -183,6 +183,18 @@
   .step .acts .go { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .step .link { border: 0; background: none; padding: 0; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
   .step .err { color: var(--live); font-size: 13.5px; margin: 10px 0 0; min-height: 1em; }
+  .rpass { margin: 6px 0 22px; }
+  .rpass blockquote { margin: 0; padding: 18px 22px; border-left: 3px solid var(--ink); background: #FBF8F3; font-family: var(--serif); font-size: clamp(20px, 2vw, 24px); line-height: 1.55; }
+  .rpass figcaption { margin-top: 10px; font-size: 13.5px; color: var(--dim); }
+  .rpass figcaption i { font-style: italic; }
+  .rq { display: block; font-size: 16px; margin: 0 0 8px; }
+  .rq span { display: block; font-size: 13px; color: var(--dim); margin-top: 2px; }
+  .rguess { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; font-size: 16px; background: #fff; color: var(--ink); resize: vertical; }
+  #srActs1[hidden], .rreveal[hidden] { display: none; }
+  .rreveal { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .rlab { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin: 0 0 6px; }
+  .rdid { font-size: 17px; line-height: 1.55; margin: 0 0 20px; }
+  .rtry { font-family: var(--serif); font-size: 21px; line-height: 1.45; margin: 0; }
   .lpickl { display: block; font-size: 13px; color: var(--dim); margin: 0 0 6px; }
   .lother { display: block; width: min(360px, 100%); border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; font: inherit; font-size: 15px; background: #fff; color: var(--ink); }
   .lother[hidden] { display: none; }
@@ -400,6 +412,21 @@
       </div>
       <div class="acts"><button type="button" class="pill go" id="trainGo">Continue</button></div>
       <p class="err" id="trainErr" role="status"></p>
+    </div>
+    <div class="step read" id="stRead" hidden>
+      <p class="kick" id="srKick"></p>
+      <h1>Read like a writer.</h1>
+      <figure class="rpass"><blockquote id="srText"></blockquote><figcaption id="srCite"></figcaption></figure>
+      <label class="rq" for="srGuess">What did the writer do here? <span>One or two words is enough. Optional.</span></label>
+      <textarea class="rguess" id="srGuess" rows="2" placeholder="I noticed…"></textarea>
+      <div class="acts" id="srActs1"><button type="button" class="pill go" id="srShow">Show me</button><button type="button" class="link" id="srSkip">Skip to today's prompt</button></div>
+      <div class="rreveal" id="srReveal" hidden>
+        <p class="rlab">What they did</p>
+        <p class="rdid" id="srDid"></p>
+        <p class="rlab">Try it in today's line</p>
+        <p class="rtry" id="srTry"></p>
+        <div class="acts"><button type="button" class="pill go" id="srGo">See today's prompt</button></div>
+      </div>
     </div>
     <div class="step" id="stPrompt" hidden>
       <p class="kick" id="spKick"></p>
@@ -1090,6 +1117,7 @@ coachGo.addEventListener("click", async () => {
 });
 // ---- 30-day challenge: one prompt a day above the page; the twist unlocks once round 1 is written.
 import { DAYS, WEEKS } from "/stage/challenge.js";
+import { READINGS } from "/stage/reading.js";
 const dayc = $("dayc"), challengeBtn = $("challengeBtn"), dUnlock = $("dUnlock"), dDone = $("dDone"), dHint = $("dHint"), dTimer = $("dTimer");
 let ch = { on: false, day: 0, done: [], unlocked: {}, texts: {} };
 try { ch = { ...ch, ...JSON.parse(localStorage.getItem("stage-challenge") || "{}") }; } catch {}
@@ -1222,15 +1250,43 @@ $("trainGo").addEventListener("click", () => {
   goalBoxes.forEach((b) => (b.checked = on.includes(b.value)));
   saveCoach();
   try { localStorage.setItem("stage-coach-trained", "1"); } catch {}
-  coach = []; closeCard(); updateBar(); openPrompt();
+  coach = []; closeCard(); updateBar(); openRead();
 });
 gcardBoxes.forEach((b) => b.addEventListener("change", () => ($("trainErr").textContent = "")));
+// ---- Read like a writer: a short passage before today's prompt, once per day.
+let readDone = {};
+try { readDone = JSON.parse(localStorage.getItem("stage-read") || "{}"); } catch {}
+function openRead() {
+  const rd = READINGS[ch.day];
+  if (!rd || readDone[ch.day]) return openPrompt();
+  $("srKick").textContent = `Day ${ch.day + 1} of 30 · Before you write`;
+  $("srText").textContent = rd.text;
+  $("srCite").innerHTML = "";
+  $("srCite").append(`${rd.author}, `, Object.assign(document.createElement("i"), { textContent: rd.work }), ` (${rd.year})`);
+  $("srDid").textContent = rd.did;
+  $("srTry").textContent = rd.tryIt;
+  $("srGuess").value = "";
+  $("srReveal").hidden = true; $("srActs1").hidden = false;
+  showStep("stRead");
+}
+$("srShow").addEventListener("click", () => {
+  $("srReveal").hidden = false; $("srActs1").hidden = true;
+  $("srReveal").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+function afterRead() {
+  readDone[ch.day] = true;
+  try { localStorage.setItem("stage-read", JSON.stringify(readDone)); } catch {}
+  openPrompt();
+}
+$("srGo").addEventListener("click", afterRead);
+$("srSkip").addEventListener("click", afterRead);
 function openPrompt() {
   const dd = DAYS[ch.day];
   $("spKick").textContent = `Day ${ch.day + 1} of 30 · ${WEEKS[dd.week].name}`;
   $("spPrompt").textContent = dd.prompt;
   const gs = chosenGoals();
-  $("spLede").textContent = `One line, about 15 minutes. Your coach is watching for: ${goalNames(gs)}.`;
+  const rd = READINGS[ch.day];
+  $("spLede").textContent = (rd ? `Today's move: ${rd.tryIt} ` : "") + `Your coach is watching for: ${goalNames(gs)}.`;
   showStep("stPrompt");
 }
 $("spStart").addEventListener("click", () => { showStep(null); updateBar(); renderDay(); sheet.focus(); sheet.setSelectionRange(sheet.value.length, sheet.value.length); });
@@ -1276,13 +1332,13 @@ $("cbNext").addEventListener("click", () => {
   showStep("stDone");
 });
 $("stwGo").addEventListener("click", () => { showStep(null); renderDay(); updateBar(); sheet.focus(); sheet.setSelectionRange(sheet.value.length, sheet.value.length); });
-$("sdGo").addEventListener("click", () => { setDay(ch.day + 1); updateBar(); openPrompt(); });
+$("sdGo").addEventListener("click", () => { setDay(ch.day + 1); updateBar(); openRead(); });
 $("sdBack").addEventListener("click", () => { showStep(null); renderDay(); });
 function startFlow() {
   updateBar();
   let asked = false, trained = false;
   try { asked = localStorage.getItem("stage-coach-lang-asked") === "1"; trained = localStorage.getItem("stage-coach-trained") === "1"; } catch {}
-  if (!asked) openLang(); else if (trained) openPrompt(); else openTrain();
+  if (!asked) openLang(); else if (trained) openRead(); else openTrain();
 }
 
 // ---- The language you feel most at home in: what the coach compares your English with.
@@ -1302,7 +1358,7 @@ function afterLang() {
   updateLangName();
   if (langBack) { const b = langBack; langBack = null; b(); return; }
   let trained = false; try { trained = localStorage.getItem("stage-coach-trained") === "1"; } catch {}
-  if (trained) openPrompt(); else openTrain();
+  if (trained) openRead(); else openTrain();
 }
 $("langGo").addEventListener("click", () => {
   const lang = $("lPick").value.replace(/[^\p{L}\s()-]/gu, "").trim();
