@@ -46,6 +46,11 @@ h1 { font-size: clamp(40px, 6.4vw, 68px); line-height: 1.02; }
 h2 { font-size: clamp(28px, 4.2vw, 42px); line-height: 1.1; }
 h1 em, h2 em { font-style: italic; color: var(--deep); }
 .lead { font-size: 18px; line-height: 1.55; color: #4f473f; margin-top: 18px; max-width: 34em; }
+.recall { margin-top: 24px; padding: 14px 18px; border-left: 2px solid var(--blue); background: rgba(157,179,255,.1); border-radius: 0 12px 12px 0; font-family: var(--serif); font-style: italic; font-size: 17px; line-height: 1.5; color: #4f473f; }
+.recall b { display: block; font-family: var(--sans); font-style: normal; font-weight: 500; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--soft); margin-bottom: 4px; }
+.lang2 { background: var(--cream); }
+.sec .card > h3:first-child { margin-top: 0; }
+.lang2 h4 { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 500; color: var(--brown); margin: 18px 0 6px; }
 .hint { font-size: 14.5px; line-height: 1.5; color: var(--soft); margin-top: 12px; }
 
 .field { margin-top: 30px; }
@@ -140,7 +145,7 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
   <section class="step on" data-step="0">
     <div class="kicker"><span class="tag">Free voice test</span> About 6 minutes</div>
     <h1>What does your writing <em>sound like?</em></h1>
-    <p class="lead">Six small steps. Finish a sentence, bring a stiff paragraph to life, explain an idea you care about. No blank page and no right answers. At the end, you'll see the voice you already have, quoted from your own lines.</p>
+    <p class="lead">Six small steps. Finish a sentence, bring a stiff paragraph to life, explain an idea you care about, then say it again in your own language. No blank page and no right answers. At the end, you'll see the voice you already have, quoted from your own lines.</p>
 
     <div class="field">
       <label>Pick something you could talk about for ten minutes</label>
@@ -208,14 +213,19 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
 
   <!-- 6. Word from home -->
   <section class="step" data-step="6">
-    <div class="kicker"><span class="tag">6 · Bonus</span> Optional</div>
-    <h2>A word from your language that <em>English doesn't have.</em></h2>
-    <p class="hint">Everyone has one. Write the word, then what it means to you.</p>
-    <div class="row2">
-      <input type="text" id="word" placeholder="The word" maxlength="40">
-      <input type="text" id="wordMeaning" placeholder="What it means, in your words" maxlength="220">
+    <div class="kicker"><span class="tag">6 · Your language</span> Optional</div>
+    <h2>Now tell the same idea <em>in your own language.</em></h2>
+    <p class="hint">Write it the way you'd tell a friend, in whatever language feels most like you. Don't translate your English: just say it again. We'll compare the two.</p>
+    <div class="recall"><b>What you wrote in English</b><span id="ideaEcho"></span></div>
+    <div class="page"><textarea id="native" spellcheck="false" placeholder="Write in your language…"></textarea></div>
+    <div class="field" style="margin-top:22px">
+      <label>A word from your language that English doesn't have <span style="text-transform:none;letter-spacing:0;color:var(--soft);font-weight:400">(also optional)</span></label>
+      <div class="row2" style="margin-top:0">
+        <input type="text" id="word" placeholder="The word" maxlength="40">
+        <input type="text" id="wordMeaning" placeholder="What it means, in your words" maxlength="220">
+      </div>
     </div>
-    <div class="actions"><button class="go" id="finish">See my voice</button><button class="ghost" id="skip" type="button">Skip this one</button></div>
+    <div class="actions"><button class="go" id="finish">See my voice</button><button class="ghost" id="skip" type="button">I only write in English</button></div>
     <p class="err" id="err"></p>
   </section>
 
@@ -314,7 +324,7 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
   }
   $("#edit2").addEventListener("input", updEdit2);
   $("#edit2Reset").addEventListener("click", () => { $("#edit2").value = EDIT2; updEdit2(); });
-  $("#edit2Next").addEventListener("click", () => show(6));
+  $("#edit2Next").addEventListener("click", () => { $("#ideaEcho").textContent = $("#idea").value.trim(); show(6); });
 
   // Next buttons with requirements
   function checkNext() {
@@ -341,6 +351,7 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
         idea: $("#idea").value,
         edit2: { original: EDIT2, edited: $("#edit2").value },
         word: w ? (m ? `${w}: ${m}` : w) : "",
+        native: skipWord ? "" : $("#native").value.trim(),
       },
     };
     show(7);
@@ -372,6 +383,10 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
       ${r.title && r.title.note ? `<h3>Your title</h3><div class="quote">“${esc(r.title.text)}”</div><p class="body">${esc(r.title.note)}</p>` : ""}
       ${r.editing ? `<h3>How you edit</h3><p class="body">${esc(r.editing)}</p>` : ""}
       ${r.strongest ? `<div class="card big"><h3>Your most “you” line</h3><div class="quote">“${esc(r.strongest.quote)}”</div><p>${esc(r.strongest.why)}</p></div>` : ""}
+      ${r.languages ? `<div class="card lang2"><h3>Your voice in two languages</h3>
+        ${r.languages.carries ? `<h4>What comes through in both</h4><p class="body">${esc(r.languages.carries)}</p>` : ""}
+        ${r.languages.lost ? `<h4>What gets lost in English</h4><p class="body">${esc(r.languages.lost)}</p>` : ""}
+        ${r.languages.bring ? `<h4>Bring this across</h4><p class="body">${esc(r.languages.bring)}</p>` : ""}</div>` : ""}
       ${r.home ? `<h3>What you bring from home</h3><p class="body">${esc(r.home)}</p>` : ""}
       ${r.edge && r.edge.note ? `<div class="card edge"><h3 style="margin-top:0">Your growth edge</h3><p class="body">${esc(r.edge.note)}</p>${r.edge.try ? `<div class="try"><b>Try tomorrow</b>${esc(r.edge.try)}</div>` : ""}</div>` : ""}
       ${(r.aiFlags || []).length ? `<h3>Sounds a little like AI</h3>${r.aiFlags.map((f) => `<div class="flag"><div class="quote">“${esc(f.quote)}”</div><p class="body">${esc(f.note)}</p></div>`).join("")}` : ""}`;

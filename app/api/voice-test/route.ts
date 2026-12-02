@@ -43,6 +43,7 @@ The test is about sharing ideas with readers (like a newsletter post, a personal
 - TITLE: the title they'd give a post about their topic.
 - IDEA: they explained one thing they've noticed about their topic to a curious stranger in 2-3 sentences.
 - EDIT 2: they made a wordy article paragraph clear and concise, with no word limit. What they kept shows what they think matters; how they phrased it shows their instinct for clarity.
+- NATIVE (optional): they retold their IDEA in their first language (or whatever language feels most like them), "the way you'd tell a friend". Read it in that language. Compare it with their English IDEA: what carries across (their real voice, in any language) and what gets lost or flattened in English (humour, images, rhythm, warmth, confidence, precision). This is the most valuable part of the report for a second-language writer, so be concrete: name the specific word, image or move in the native version (you may quote a short phrase from it exactly, with a brief English gloss in brackets) and the matching place in their English.
 - HOME WORD (optional): a word from their first language they wish English had, and what it means.
 
 Rules:
@@ -64,7 +65,8 @@ Respond with ONLY a JSON object, no markdown fences:
  "title": "1-2 sentences on what their title shows about how they invite a reader in. Empty string if no title.",
  "editing": "2 sentences on what their two edits reveal: what they cut, what they kept, what they changed or added",
  "strongest": {"quote":"their single strongest line, exact","why":"max 25 words"},
- "home": "1 sentence on what they bring from their first language, or empty string",
+ "languages": {"carries":"1-2 sentences: what comes through in both versions", "lost":"1-2 sentences: what their native version has that their English loses", "bring":"1 sentence: one concrete way to bring that into their English, without writing it for them"} or null if NATIVE is empty,
+ "home": "1 sentence on their HOME WORD and what it shows about how they see things, or empty string. Don't repeat the languages section.",
  "edge": {"note":"one growth edge, max 30 words, kind and concrete","try":"one tiny exercise for tomorrow, max 20 words"},
  "aiFlags": [{"quote":"exact","note":"max 20 words"}]
 }
@@ -104,6 +106,10 @@ ${str(e2.original)}
 ${str(e2.edited)}
 </edit2_theirs>
 
+<native>
+${str(a.native) || "(skipped)"}
+</native>
+
 <home_word>
 ${str(a.word, 300) || "(skipped)"}
 </home_word>`;
@@ -133,7 +139,7 @@ export async function POST(request: NextRequest) {
 
     const message = await anthropic.messages.create({
       model: MODEL,
-      max_tokens: 1600,
+      max_tokens: 2000,
       system: buildSystem(),
       messages: [{ role: "user", content: buildUser(body) }],
     });
@@ -163,6 +169,12 @@ export async function POST(request: NextRequest) {
       moves,
       editing: clip(p.editing, 400),
       strongest: real(s.quote) ? { quote: clip(s.quote), why: clip(s.why, 240) } : null,
+      languages: (() => {
+        const l = p.languages as Record<string, unknown> | null | undefined;
+        if (!str(a.native) || !l || typeof l !== "object") return null;
+        const out = { carries: clip(l.carries, 400), lost: clip(l.lost, 400), bring: clip(l.bring, 300) };
+        return out.carries || out.lost ? out : null;
+      })(),
       home: clip(p.home, 300),
       edge: { note: clip(edge.note, 300), try: clip(edge.try, 200) },
       aiFlags: (Array.isArray(p.aiFlags) ? (p.aiFlags as Quoted[]) : [])
