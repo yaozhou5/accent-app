@@ -300,17 +300,23 @@ footer .fl { display: flex; gap: 28px; }
 </section>
 
 <section class="cards" id="rooms">
-  <a class="card c1 grain rv" href="/stage?room=coach"><div class="art"></div><span class="glyph">30</span>
+  <a class="card c1 grain rv" href="#coach"><div class="art"></div><span class="glyph">30</span>
     <h3>The 30-day<br>challenge</h3><p>One prompt a day for people who write in English as a second language. Each one trains one skill, and gets a little harder.</p><i class="k"></i></a>
-  <a class="card c2 grain rv" href="/stage?room=coach"><div class="art"></div><span class="glyph">?</span>
-    <h3>Your<br>coach</h3><p>It asks the question a good teacher would. Then it lets you find the word.</p><i class="k"></i></a>
+  <div class="card c2 grain rv soon" id="coach" aria-label="Your coach, coming soon"><div class="art"></div><span class="glyph">?</span>
+    <span class="tag">Coming soon</span>
+    <h3>Your<br>coach</h3><p>It asks the question a good teacher would. Then it lets you find the word.</p>
+    <form class="notify" data-list="coach" novalidate>
+      <label for="cEmail">Get a note when your coach is ready.</label>
+      <div class="nrow"><input id="cEmail" type="email" placeholder="your@email.com" autocomplete="email" required><button type="submit">Notify me</button></div>
+      <p class="nmsg" role="status" data-done="You’re on the list. We’ll email you when the coach opens."></p>
+    </form></div>
   <div class="card c3 grain rv soon" aria-label="The live room, coming soon"><div class="art"></div><span class="glyph">3</span>
     <span class="tag">Coming soon</span>
     <h3>The live<br>room</h3><p>Write while strangers read along. They leave hearts and notes on the lines that land.</p>
-    <form class="notify" id="notify" novalidate>
+    <form class="notify" data-list="live-room" novalidate>
       <label for="nEmail">Be first in the room when it opens.</label>
       <div class="nrow"><input id="nEmail" type="email" placeholder="your@email.com" autocomplete="email" required><button type="submit">Notify me</button></div>
-      <p class="nmsg" id="nMsg" role="status"></p>
+      <p class="nmsg" role="status" data-done="You’re on the list. We’ll email you when the room opens."></p>
     </form></div>
   <a class="card c4 grain rv"><div class="art"></div><span class="glyph">&amp;</span>
     <h3>Your<br>book</h3><p>Finish all 30 days and we print your lines. A small book, entirely yours.</p><i class="k"></i></a>
@@ -339,10 +345,10 @@ footer .fl { display: flex; gap: 28px; }
   <div class="plans">
     <div class="plan rv"><p class="kicker">The challenge</p><div class="amt">€29</div><p>Thirty days, one prompt a day, with the coach.</p>
       <ul><li>30 specific prompts</li><li>AI coach for every line</li><li>Your lines printed as a book</li></ul>
-      <a class="pill" href="/stage?room=coach">Start the challenge</a></div>
+      <a class="pill" href="#coach">Join the waitlist</a></div>
     <div class="plan feat rv"><p class="kicker">After the challenge</p><div class="amt">€9.99<small>/ month</small></div><p>Keep your coach, and keep growing. Or €79 a year.</p>
       <ul><li>A new challenge every month</li><li>A coach that knows your patterns</li><li>Live writing sessions</li></ul>
-      <a class="pill" href="/stage?room=coach">Keep writing</a></div>
+      <a class="pill" href="#coach">Join the waitlist</a></div>
   </div>
 </section>
 
@@ -379,20 +385,19 @@ function set(on) { sw.classList.toggle("on", on); tog.setAttribute("aria-pressed
 tog.addEventListener("click", () => set(!sw.classList.contains("on")));
 let auto = false;
 new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && !auto) { auto = true; setTimeout(() => set(true), 1400); } }), { threshold: 0.6 }).observe(sw);
-const nf = document.getElementById("notify");
-nf.addEventListener("submit", async (e) => {
+document.querySelectorAll("form.notify").forEach((nf) => nf.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const input = document.getElementById("nEmail"), msg = document.getElementById("nMsg"), btn = nf.querySelector("button");
+  const input = nf.querySelector("input"), msg = nf.querySelector(".nmsg"), btn = nf.querySelector("button");
   const email = input.value.trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = "That email doesn’t look right."; input.focus(); return; }
   btn.disabled = true; msg.textContent = "";
   try {
-    const r = await fetch("/api/live-room-waitlist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
+    const r = await fetch("/api/live-room-waitlist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, list: nf.dataset.list }) });
     if (!r.ok) throw new Error(String(r.status));
     nf.querySelector("label").hidden = true; nf.querySelector(".nrow").hidden = true;
-    msg.textContent = "You’re on the list. We’ll email you when the room opens.";
+    msg.textContent = msg.dataset.done;
   } catch { msg.textContent = "Something went wrong. Try again in a moment."; btn.disabled = false; }
-});
+}));
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.15 });
 document.querySelectorAll(".rv").forEach((el, i) => { el.style.transitionDelay = (i % 4) * 80 + "ms"; io.observe(el); });
 </script>
