@@ -350,6 +350,15 @@
     aside { width: 86vw; }
     .hide-sm { display: none; }
   }
+  /* Phones: logo on its own row, buttons on a second row that scrolls sideways instead of squeezing. */
+  @media (max-width: 700px) {
+    .corner.tl { top: 20px; left: 22px; }
+    .corner.tr { top: 60px; left: 10px; right: 10px; padding: 0 12px; gap: 6px; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .corner.tr::-webkit-scrollbar { display: none; }
+    .corner.tr > * { flex: none; white-space: nowrap; }
+    .corner.tr .watchers { display: none; }
+    .corner.tr #live { position: fixed; top: 16px; right: 20px; z-index: 6; }
+  }
   @media (prefers-reduced-motion: reduce) { .float { animation-duration: 1.2s; } }
 </style>
 <link rel="stylesheet" href="/stage/theme.css">
