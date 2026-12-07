@@ -350,6 +350,8 @@
     aside { width: 86vw; }
     .hide-sm { display: none; }
   }
+  .ctools .stuck { font-size: 13px; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; cursor: pointer; padding: 4px 2px; }
+  .ctools .stuck[hidden] { display: none; }
   /* A message to reply to */
   .msgb { position: relative; max-width: 460px; margin: 0 0 18px; padding: 12px 16px 13px; background: #FCFAF6; border: 1px solid var(--line); border-radius: 16px 16px 16px 4px; box-shadow: 0 2px 10px rgba(30, 27, 24, .06); }
   .msgb .mfrom, .cmsg .mfrom { display: block; font-family: var(--sans); font-size: 12px; font-weight: 500; color: var(--dim); margin-bottom: 4px; }
@@ -533,7 +535,7 @@
       </section>
       <div class="sheet mirror" id="mirror" aria-hidden="true"></div>
       <textarea class="sheet" id="sheet" spellcheck="false" autocomplete="off" placeholder="Begin. Nobody sees this until you go live." aria-label="Your writing"></textarea>
-      <div class="ctools" id="cbar"><button type="button" class="pill" id="cbCheck">Check with coach</button></div>
+      <div class="ctools" id="cbar"><button type="button" class="pill" id="cbCheck">Check with coach</button><button type="button" class="link stuck" id="cbStuck" hidden>Stuck? Try another start</button></div>
       <div class="ccard" id="ccard" hidden role="dialog" aria-label="Coach note"></div>
       <div class="gutter" id="gutter"></div>
     </div>
@@ -1152,7 +1154,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ccard.h
 coachGo.addEventListener("click", async () => {
   const goals = goalBoxes.filter((b) => b.checked).map((b) => b.value);
   if (!goals.length) { coachStatus.textContent = "Switch on at least one thing to work on."; return; }
-  if (sheet.value.trim().length < 20) { coachStatus.textContent = "Write a little more first."; return; }
+  if (sheet.value.trim().length < 20 || (ch.on && isStarterOnly(sheet.value))) { coachStatus.textContent = "Finish the sentence first, any way you like."; sheet.focus(); return; }
   coachGo.disabled = true; coachStatus.textContent = "Reading your writing…";
   try {
     const res = await fetch("/api/stage/coach", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: sheet.value, goals, firstLanguage: $("flang").value.trim(), task: challengeTask() }) });
@@ -1249,7 +1251,7 @@ sheet.addEventListener("input", () => {
   ch.texts[ch.day] = sheet.value; clearTimeout(saveCh.t); saveCh.t = setTimeout(saveCh, 400);
 });
 dUnlock.addEventListener("click", () => {
-  if (sheet.value.trim().length < 15) { dHint.textContent = "Write your line first."; sheet.focus(); return; }
+  if (sheet.value.trim().length < 15 || isStarterOnly(sheet.value)) { dHint.textContent = "Write your line first."; sheet.focus(); return; }
   const open = visible().filter((c) => c.goal !== "voice").length;
   if (open) { dHint.textContent = `Your coach has ${open} note${open > 1 ? "s" : ""} left on this line. Fix or keep ${open > 1 ? "them" : "it"} first.`; return; }
   ch.unlocked[ch.day] = true; saveCh();
@@ -1438,10 +1440,25 @@ function openPrompt() {
   $("spPrompt").textContent = dd.prompt;
   const gs = chosenGoals();
   fillModel($("spModel"), $("spModelText"), $("spModelCite"), dd.model);
-  $("spLede").textContent = (dd.model ? "Borrow the move, tell your own story. " : "Take your time. One line, about 15 minutes, and no wrong answers. ") + `Your coach is watching for: ${goalNames(gs)}.`;
+  $("spLede").textContent = (dd.model ? "Borrow the move, tell your own story. " : (dd.starts && dd.starts.length ? "We’ve written the first few words for you. Keep them, change them, or delete them. " : "Take your time, and no wrong answers. ")) + `Your coach is watching for: ${goalNames(gs)}.`;
   showStep("stPrompt");
 }
-$("spStart").addEventListener("click", () => { showStep(null); updateBar(); renderDay(); sheet.focus(); sheet.setSelectionRange(sheet.value.length, sheet.value.length); });
+// Starters: open the page with the first few words already written, so starting is one tap.
+function isStarterOnly(v) { const t = v.trim(); return !t || (dayData().starts || []).some((x) => x.trim() === t); }
+function showStuck() { $("cbStuck").hidden = !(ch.on && (dayData().starts || []).length > 1 && isStarterOnly(sheet.value)); }
+$("cbStuck").addEventListener("click", () => {
+  const st = dayData().starts, cur = st.findIndex((x) => x.trim() === sheet.value.trim());
+  loadText(st[(cur + 1) % st.length]); track("starter_swapped");
+  sheet.focus(); sheet.setSelectionRange(sheet.value.length, sheet.value.length);
+});
+sheet.addEventListener("input", showStuck);
+$("spStart").addEventListener("click", () => {
+  showStep(null); updateBar(); renderDay();
+  const st = dayData().starts;
+  if (!sheet.value.trim() && st.length) loadText(st[0]);
+  showStuck();
+  sheet.focus(); sheet.setSelectionRange(sheet.value.length, sheet.value.length);
+});
 $("spTrain").addEventListener("click", openTrain);
 // The training menu changes goals in place, without leaving the page.
 function openMenu(on) {
@@ -1461,7 +1478,7 @@ tItems.forEach((x) => x.addEventListener("change", () => {
 $("cbCheck").addEventListener("click", () => coachGo.click());
 $("cbNext").addEventListener("click", () => {
   if (!ch.unlocked[ch.day]) {
-    if (sheet.value.trim().length < 15) { coachStatus.textContent = "Write your line first."; sheet.focus(); return; }
+    if (sheet.value.trim().length < 15 || isStarterOnly(sheet.value)) { coachStatus.textContent = "Write your line first."; sheet.focus(); return; }
     const open = visible().filter((c) => c.goal !== "voice").length;
     if (open) { coachStatus.textContent = `Your coach has ${open} note${open > 1 ? "s" : ""} left. Fix or keep ${open > 1 ? "them" : "it"} first.`; return; }
     ch.unlocked[ch.day] = true; saveCh();
