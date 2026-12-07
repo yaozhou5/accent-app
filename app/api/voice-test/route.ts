@@ -146,7 +146,14 @@ export async function POST(request: NextRequest) {
     const p = JSON.parse(match[0]) as Record<string, unknown>;
 
     const real = (q: unknown) => typeof q === "string" && q.trim().length > 2 && theirs.includes(q);
-    const clip = (v: unknown, n = 400) => (typeof v === "string" ? v.slice(0, n) : "");
+    // Trim overlong fields at a sentence end, never mid-word.
+    const clip = (v: unknown, n = 700) => {
+      if (typeof v !== "string") return "";
+      if (v.length <= n) return v;
+      const cut = v.slice(0, n);
+      const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+      return end > n * 0.5 ? cut.slice(0, end + 1) : cut.slice(0, cut.lastIndexOf(" ")) + "…";
+    };
 
     const moves = (Array.isArray(p.moves) ? (p.moves as Quoted[]) : [])
       .filter((m) => m && real(m.quote) && typeof m.name === "string")
@@ -161,12 +168,12 @@ export async function POST(request: NextRequest) {
       snapshot: clip(p.snapshot, 600),
       title: str(a.title, 200) && clip(p.title, 300) ? { text: str(a.title, 200), note: clip(p.title, 300) } : null,
       moves,
-      editing: clip(p.editing, 400),
+      editing: clip(p.editing, 900),
       strongest: real(s.quote) ? { quote: clip(s.quote), why: clip(s.why, 240) } : null,
       languages: (() => {
         const l = p.languages as Record<string, unknown> | null | undefined;
         if (!str(a.native) || !l || typeof l !== "object") return null;
-        const out = { carries: clip(l.carries, 400), lost: clip(l.lost, 400), bring: clip(l.bring, 300) };
+        const out = { carries: clip(l.carries), lost: clip(l.lost), bring: clip(l.bring, 500) };
         return out.carries || out.lost ? out : null;
       })(),
       edge: { note: clip(edge.note, 300), try: clip(edge.try, 200) },

@@ -197,7 +197,7 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
     <h2>Tell a curious stranger one thing you've noticed about <em class="t">your topic</em>.</h2>
     <p class="hint">Two or three sentences. Start with an example if you can. Imagine it's the first paragraph of your post.</p>
     <div class="page"><textarea id="idea" spellcheck="false"></textarea><div class="meta"><span>Delete the starter if you like.</span><span id="ideaCount"></span></div></div>
-    <div class="actions"><button class="go next" data-need="idea" data-min="45">Next</button></div>
+    <div class="actions"><button class="go next" data-need="idea" data-min="25">Next</button></div>
   </section>
 
   <!-- 5. Cut in half -->
@@ -283,9 +283,11 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
     const t = state.topic.toLowerCase();
     state.topicPhrase = t;
     $$("em.t").forEach((e) => (e.textContent = t));
-    $("#opinion").value = `When it comes to ${t}, most people think `;
+    STARTERS.opinion = `When it comes to ${t}, most people think `;
+    STARTERS.idea = "Here's something I noticed: ";
+    $("#opinion").value = STARTERS.opinion;
     $("#edit1").value = EDIT1(t);
-    $("#idea").value = "Here's something I noticed: ";
+    $("#idea").value = STARTERS.idea;
     $("#title").value = "";
     $("#edit2").value = EDIT2;
     updEdit1(); updEdit2(); updCount("opinion"); updCount("idea");
@@ -327,11 +329,17 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
   $("#edit2Next").addEventListener("click", () => { $("#ideaEcho").textContent = $("#idea").value.trim(); show(6); });
 
   // Next buttons with requirements
+  // Count only what the writer added, not the starter we typed for them.
+  const STARTERS = {};
+  function ownLength(id, v) {
+    const st = (STARTERS[id] || "").trim(), t = v.trim();
+    return st && t.startsWith(st) ? t.length - st.length : t.length;
+  }
   function checkNext() {
     $$(".next[data-need]").forEach((b) => {
       const v = $("#" + b.dataset.need).value;
       let ok = true;
-      if (b.dataset.min) ok = v.trim().length >= +b.dataset.min;
+      if (b.dataset.min) ok = ownLength(b.dataset.need, v) >= +b.dataset.min;
       if (b.dataset.changed) { const c = changedWords(EDIT1(), v); ok = c.cut + c.added >= 4; }
       b.disabled = !ok;
     });
