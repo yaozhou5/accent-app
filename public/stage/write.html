@@ -360,8 +360,11 @@
   .card .face { position: absolute; inset: 0; border-radius: 14px; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 12px 30px rgba(30, 27, 24, .22); }
   .card .back { background: #1E1B18 radial-gradient(rgba(245, 240, 232, .16) 1px, transparent 1.3px) 0 0 / 14px 14px; display: flex; align-items: center; justify-content: center; }
   .card .back::before { content: ""; position: absolute; inset: 10px; border: 1px solid rgba(245, 240, 232, .3); border-radius: 9px; }
-  .card .back span { position: relative; display: inline-flex; align-items: center; gap: 9px; padding: 4px 12px; background: #1E1B18; color: #F5F0E8; font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: 22px; letter-spacing: .02em; }
-  .card .back span i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .card .back::after { content: ""; position: absolute; inset: 24px; border-radius: 6px; border: 1px solid rgba(245, 240, 232, .22);
+    background:
+      repeating-linear-gradient(45deg, transparent 0 13px, rgba(245, 240, 232, .2) 13px 14px),
+      repeating-linear-gradient(-45deg, transparent 0 13px, rgba(245, 240, 232, .2) 13px 14px),
+      #1E1B18; }
   .card .front { transform: rotateY(180deg); background: #FCFAF6; border: 1px solid var(--line); padding: 22px 20px; display: flex; flex-direction: column; gap: 12px; text-align: left; color: var(--ink); overflow: hidden; }
   .card .front .k { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
   .card .front p { margin: 0; font-family: var(--serif); font-size: 17px; line-height: 1.38; }
@@ -1348,7 +1351,7 @@ async function dealCards(again) {
     const { k, t } = cardFace(DAYS[idx]);
     const b = document.createElement("button");
     b.type = "button"; b.className = "card"; b.setAttribute("aria-label", `Card ${n + 1}, face down`);
-    b.innerHTML = `<span class="inner"><span class="face back"><span><i></i>accent</span></span><span class="face front"><span class="k"></span><p></p><span class="n"><i></i>Day ${ch.day + 1}</span></span></span>`;
+    b.innerHTML = `<span class="inner"><span class="face back"></span><span class="face front"><span class="k"></span><p></p><span class="n"><i></i>Day ${ch.day + 1}</span></span></span>`;
     b.querySelector(".k").textContent = k; b.querySelector("p").textContent = t;
     b.style.setProperty("--r", `${(Math.random() * 6 - 3).toFixed(1)}deg`);
     b.addEventListener("click", () => pickCard(b, n));
