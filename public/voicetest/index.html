@@ -19,15 +19,15 @@
   --brown: #4A3326; --brown2: #3B281D; --ink: #1E1B18; --soft: #7D7568; --line: rgba(30,27,24,.12);
   --butter: #F2D27A; --red: #B3261E;
   --serif: "Newsreader", Georgia, serif; --sans: "Inter Tight", system-ui, sans-serif;
-  --pad: clamp(18px, 4vw, 56px);
+  --pad: clamp(17.2px, 3.8vw, 58.5px);
 }
 * { box-sizing: border-box; margin: 0; }
 body { font-family: var(--sans); color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; min-height: 100vh; }
 a { color: inherit; }
 button { font: inherit; cursor: pointer; }
 
-nav { display: flex; align-items: center; justify-content: space-between; padding: 22px var(--pad); color: var(--brown); }
-.logo { display: flex; align-items: center; gap: 12px; font-family: var(--serif); font-weight: 500; font-size: 24px; letter-spacing: .02em; text-decoration: none; }
+nav { display: flex; align-items: center; justify-content: space-between; padding: 33px var(--pad) 26px; color: var(--brown); }
+.logo { display: flex; align-items: center; gap: 12px; font-family: var(--serif); font-weight: 500; font-size: 26px; letter-spacing: .02em; text-decoration: none; }
 .logo i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: block; }
 .prog { display: flex; gap: 6px; }
 .prog b { width: 22px; height: 4px; border-radius: 4px; background: var(--line); transition: background .3s; }
@@ -135,7 +135,7 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
 </head>
 <body>
 <nav>
-  <a class="logo" href="/"><i></i>Accent</a>
+  <a class="logo" href="/"><i></i>accent</a>
   <div class="prog hide" id="prog"><b></b><b></b><b></b><b></b><b></b><b></b></div>
 </nav>
 
@@ -417,7 +417,7 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
       </div>
       <div class="end">
         <h2>You already have a voice. <em>Now use it.</em></h2>
-        <p class="lead">Accent is a 30-day writing challenge with a coach that never writes for you. One good line a day, in your own words.</p>
+        <p class="lead">Accent is a 30-day writing challenge with a coach in your corner. One good line a day, in a voice that’s unmistakably yours.</p>
         <div class="actions">
           <a class="go" href="/">See the challenge</a>
           <button class="ghost" id="share" type="button">Share my voice</button>

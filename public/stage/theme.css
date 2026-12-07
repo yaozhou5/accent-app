@@ -55,7 +55,6 @@ body::before {
 a { color: var(--blue); }
 
 /* The brand mark keeps its serif; the dot is deck red. */
-.mark i { color: var(--live); }
 
 /* Full-screen steps sit on the same page. */
 .roomchoice, .flow {
