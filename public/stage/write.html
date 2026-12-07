@@ -359,6 +359,13 @@
     .corner.tr .watchers { display: none; }
     .corner.tr #live { position: fixed; top: 16px; right: 20px; z-index: 6; }
   }
+  .mnotes p { margin: 8px 0 0; font-family: var(--sans); font-size: 14px; line-height: 1.5; color: var(--dim); max-width: 60ch; }
+  .mnotes b { font-weight: 600; color: var(--ink); margin-right: 4px; }
+  .mmore { margin-top: 8px; }
+  .mmore summary { cursor: pointer; font-family: var(--sans); font-size: 13px; color: var(--dim); list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+  .mmore summary::-webkit-details-marker { display: none; }
+  .mmore summary::after { content: "+"; font-size: 15px; }
+  .mmore[open] summary::after { content: "–"; }
   @media (prefers-reduced-motion: reduce) { .float { animation-duration: 1.2s; } }
 </style>
 <link rel="stylesheet" href="/stage/theme.css">
@@ -421,7 +428,7 @@
     </div>
     <div class="step" id="stPrompt" hidden>
       <p class="kick" id="spKick"></p>
-      <figure class="rpass" id="spModel" hidden><blockquote id="spModelText"></blockquote><figcaption id="spModelCite"></figcaption></figure>
+      <figure class="rpass" id="spModel" hidden><blockquote id="spModelText"></blockquote><figcaption id="spModelCite"></figcaption><div class="mnotes" id="spModelNotes"></div></figure>
       <h1 id="spPrompt"></h1>
       <p class="lede" id="spLede"></p>
       <div class="acts"><button type="button" class="pill go" id="spStart">Start writing</button><button type="button" class="link" id="spTrain">Change what you're training</button></div>
@@ -465,7 +472,7 @@
         <div class="dhd"><span id="dLabel"></span><span class="dnav"><button type="button" id="dPrev" aria-label="Previous day">‹</button><span class="dots" id="dDots"></span><button type="button" id="dNext" aria-label="Next day">›</button></span><span class="dtimer" id="dTimer" title="15 minutes for today's line">15:00</span></div>
         <p class="dround" id="dRound"></p>
         <p class="dprompt" id="dPrompt"></p>
-        <figure class="dmodel" id="dModel" hidden><blockquote id="dModelText"></blockquote><figcaption id="dModelCite"></figcaption></figure>
+        <figure class="dmodel" id="dModel" hidden><blockquote id="dModelText"></blockquote><figcaption id="dModelCite"></figcaption><details class="mmore"><summary>About this line</summary><div class="mnotes" id="dModelNotes"></div></details></figure>
         <div class="dweek" id="dWeek"></div>
         <div class="dtwist" id="dTwist" hidden><span class="dtag">Level up</span><p id="dTwistText"></p></div>
         <div class="dacts"><button type="button" class="pill" id="dUnlock">My line's ready: unlock the twist</button><button type="button" class="pill fix" id="dDone" hidden>Finish today</button><span class="dhint" id="dHint" role="status"></span></div>
@@ -1122,7 +1129,7 @@ let timerStart = 0, timerTick = 0;
 function challengeTask() {
   if (!ch.on) return "";
   const dd = DAYS[ch.day];
-  return `Day ${ch.day + 1} prompt: ${dd.prompt}` + (dd.model ? ` (Model passage, ${dd.model.author}: "${dd.model.text}")` : "") + (ch.unlocked[ch.day] ? ` Level-up rule for the second line: ${dd.twist}` : "");
+  return `Day ${ch.day + 1} prompt: ${dd.prompt}` + (dd.model ? ` (Model passage, ${dd.model.author}: "${dd.model.text}". The move to borrow: ${dd.model.move || ""})` : "") + (ch.unlocked[ch.day] ? ` Level-up rule for the second line: ${dd.twist}` : "");
 }
 function renderDay() {
   const dd = DAYS[ch.day], wk = WEEKS[dd.week];
@@ -1146,6 +1153,8 @@ function renderDay() {
   });
   requestAnimationFrame(() => { document.body.style.setProperty("--dh", (dayc.offsetTop + dayc.offsetHeight + 56) + "px"); grow(); draw(); });
 }
+// Opening or closing "About this line" changes the card height, so push the writing down to match.
+document.querySelector("#dModel .mmore")?.addEventListener("toggle", () => requestAnimationFrame(() => { document.body.style.setProperty("--dh", (dayc.offsetTop + dayc.offsetHeight + 56) + "px"); grow(); draw(); }));
 function loadText(t) {
   sheet.value = t; sheet.dispatchEvent(new Event("input"));
 }
@@ -1256,6 +1265,14 @@ function fillModel(fig, txt, cite, model) {
   txt.textContent = model.text;
   cite.textContent = "";
   cite.append(`${model.author}, `, Object.assign(document.createElement("i"), { textContent: model.work }), ` (${model.year})`);
+  const notes = fig.querySelector(".mnotes"); if (!notes) return;
+  notes.textContent = "";
+  for (const [label, text] of [["Where it's from", model.from], ["The move", model.move]]) {
+    if (!text) continue;
+    const p = document.createElement("p");
+    p.append(Object.assign(document.createElement("b"), { textContent: label }), " " + text);
+    notes.append(p);
+  }
 }
 function openPrompt() {
   const dd = DAYS[ch.day];
