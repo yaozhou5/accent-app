@@ -361,8 +361,8 @@
   .card .front.hasmsg p { font-size: 15px; }
   /* Card draw */
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .deck { position: relative; height: 380px; max-width: 560px; margin: 8px 0 0; perspective: 1400px; }
-  .card { --x: 0px; --y: 0px; --r: 0deg; --s: 1; position: absolute; left: 50%; top: 14px; width: 220px; height: 320px; margin-left: -110px; padding: 0; border: 0; background: none; cursor: pointer; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(var(--s)); transition: transform .55s cubic-bezier(.2,.8,.2,1), opacity .45s; -webkit-tap-highlight-color: transparent; }
+  .deck { position: relative; height: 396px; max-width: 560px; margin: 8px 0 0; perspective: 1400px; }
+  .card { --x: 0px; --y: 0px; --r: 0deg; --s: 1; position: absolute; left: 50%; top: 14px; width: 220px; height: 336px; margin-left: -110px; padding: 0; border: 0; background: none; cursor: pointer; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(var(--s)); transition: transform .55s cubic-bezier(.2,.8,.2,1), opacity .45s; -webkit-tap-highlight-color: transparent; }
   .card .inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .75s cubic-bezier(.3,.7,.2,1); }
   .deck:not(.picked) .card:hover .inner, .deck:not(.picked) .card:focus-visible .inner { transform: translateY(-14px); }
   .card.flipped .inner { transform: rotateY(180deg); }
@@ -385,8 +385,8 @@
   .drawacts { justify-content: center; max-width: 560px; }
   .step .drawacts[hidden] { display: none; }
   @media (max-width: 600px) {
-    .deck { height: 340px; }
-    .card { width: 196px; height: 286px; margin-left: -98px; }
+    .deck { height: 356px; }
+    .card { width: 196px; height: 300px; margin-left: -98px; }
     .card .front p { font-size: 15.5px; }
     .card .front.hasmsg p { font-size: 13.5px; }
     .cmsg { font-size: 12px; padding: 8px 10px; }
@@ -473,7 +473,7 @@
     <div class="step" id="stDraw" hidden>
       <p class="kick" id="drKick"></p>
       <h1>Pick a card</h1>
-      <p class="lede">Three prompts from this week, shuffled face down. Whichever you turn over is today's.</p>
+      <p class="lede">Three prompts from this week, face down. Whichever you turn over is today’s. Take a breath first.</p>
       <div class="deck" id="deck" role="group" aria-label="Face-down prompt cards"></div>
       <p class="sr" id="drLive" aria-live="polite"></p>
       <div class="acts drawacts" id="drActs" hidden><button type="button" class="pill go" id="drGo">Write this one</button><button type="button" class="link" id="drAgain">Shuffle again</button></div>
@@ -1438,7 +1438,7 @@ function openPrompt() {
   $("spPrompt").textContent = dd.prompt;
   const gs = chosenGoals();
   fillModel($("spModel"), $("spModelText"), $("spModelCite"), dd.model);
-  $("spLede").textContent = (dd.model ? "Borrow the move, tell your own story. " : "One line, about 15 minutes. ") + `Your coach is watching for: ${goalNames(gs)}.`;
+  $("spLede").textContent = (dd.model ? "Borrow the move, tell your own story. " : "Take your time. One line, about 15 minutes, and no wrong answers. ") + `Your coach is watching for: ${goalNames(gs)}.`;
   showStep("stPrompt");
 }
 $("spStart").addEventListener("click", () => { showStep(null); updateBar(); renderDay(); sheet.focus(); sheet.setSelectionRange(sheet.value.length, sheet.value.length); });
