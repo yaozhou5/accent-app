@@ -131,6 +131,7 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
 .go.light { background: var(--cream); color: var(--brown); }
 .toast { font-size: 14px; color: #2f7a4b; }
 </style>
+<script src="/a.js"></script>
 </head>
 <body>
 <nav>
@@ -260,6 +261,7 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
 
   function show(n) {
     cur = n;
+    track("voice_test_step", { step: n });
     $$(".step").forEach((s) => s.classList.toggle("on", +s.dataset.step === n));
     const prog = $("#prog");
     prog.classList.toggle("hide", n < 1 || n > 6);
@@ -364,8 +366,10 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
       if (!r.ok || !j.report) throw new Error(j.error || "Something went wrong. Try again.");
       const saved = { report: j.report, unlocked: !!store.get("accent-voice-unlocked"), at: Date.now() };
       store.set("accent-voice-report", saved);
+      track("voice_test_report", { skipped_native: skipWord });
       render(saved);
     } catch (e) {
+      track("voice_test_error");
       show(6); $("#err").textContent = e.message;
     } finally { clearInterval(timer); }
   }
@@ -425,6 +429,7 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
         const j = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(j.error === "invalid_email" ? "That email doesn't look right." : "Couldn't save just now. Try again.");
         store.set("accent-voice-unlocked", true);
+        track("voice_test_email_saved");
         saved.unlocked = true; store.set("accent-voice-report", saved);
         render(saved);
         $("#toast").textContent = "Saved. Here's the rest of your report.";
@@ -433,6 +438,7 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; -webkit-text
     $("#share").addEventListener("click", async () => {
       const text = `My writing voice, according to Accent: "${r.headline}" What does yours sound like?`;
       const url = location.origin + "/voice-test";
+      track("voice_test_share");
       try {
         if (navigator.share) await navigator.share({ title: "My writing voice", text, url });
         else { await navigator.clipboard.writeText(`${text} ${url}`); $("#toast").textContent = "Link copied."; }

@@ -353,6 +353,7 @@
   @media (prefers-reduced-motion: reduce) { .float { animation-duration: 1.2s; } }
 </style>
 <link rel="stylesheet" href="/stage/theme.css">
+<script src="/a.js"></script>
 </head>
 <body>
   <div class="corner tl"><a class="mark" href="/stage" title="Start a new stage">accent<i>.</i></a><span class="mono hide-sm roomname" id="roomName">the stage</span><button class="ghost" id="switchRoom" type="button" hidden>Switch room</button></div>
@@ -1042,6 +1043,7 @@ function bridgeBox(c, lang) {
       const line = lineRanges(sheet.value).find((r) => c.start >= r.start && c.start <= r.end);
       const r = await fetch("/api/stage/bridge", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sentence: line ? line.text : sheet.value.slice(0, 600), quote: c.quote, native, language: lang }) });
       const d = await r.json().catch(() => ({}));
+      track("native_bridge_used");
       c.bridge = r.ok ? { native, meaning: d.meaning || "", options: d.options || [] } : { native, error: d.error || "The coach couldn't read that just now. Try again." };
     } catch { c.bridge = { native, error: "The coach couldn't read that just now. Try again." }; }
     go.disabled = false; go.textContent = "Find";
@@ -1086,6 +1088,7 @@ coachGo.addEventListener("click", async () => {
     const res = await fetch("/api/stage/coach", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: sheet.value, goals, firstLanguage: $("flang").value.trim(), task: challengeTask() }) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || "The coach couldn't read this just now. Try again.");
+    track("coach_used");
     coach = (data.items || []).map((it) => ({ goal: it.goal, quote: it.quote, note: it.note, options: it.options || [], start: -1, end: -1 }));
     locate();
     const list = visible().sort((a, b) => a.start - b.start);
