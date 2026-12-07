@@ -237,6 +237,7 @@ footer .fl { display: flex; gap: 28px; }
 .rv.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; } .hero .word, .hero .arc path { animation: none; stroke-dashoffset: 0; } }
 </style>
+<script src="/a.js"></script>
 </head>
 <body>
 
@@ -391,7 +392,12 @@ nf.addEventListener("submit", async (e) => {
     if (!r.ok) throw new Error(String(r.status));
     nf.querySelector("label").hidden = true; nf.querySelector(".nrow").hidden = true;
     msg.textContent = "You’re on the list. We’ll email you when the room opens.";
+    track("live_waitlist_joined");
   } catch { msg.textContent = "Something went wrong. Try again in a moment."; btn.disabled = false; }
+});
+document.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href="/voice-test"], a[href="#live"]');
+  if (a) track(a.getAttribute("href") === "#live" ? "live_session_click" : "voice_test_click", { button: a.textContent.trim().slice(0, 40) });
 });
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.15 });
 document.querySelectorAll(".rv").forEach((el, i) => { el.style.transitionDelay = (i % 4) * 80 + "ms"; io.observe(el); });

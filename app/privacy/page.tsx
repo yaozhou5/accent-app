@@ -130,7 +130,10 @@ export default function PrivacyPage() {
 
           <h2>Analytics and cookies</h2>
           <p>
-            The homepage, the writing room and the voice test use no analytics and set no cookies.
+            The homepage, the writing room and the voice test set no cookies and store nothing on your device. They
+            count visits and a few anonymous steps, such as finishing the voice test or using the coach, with PostHog
+            and Vercel Web Analytics. Nothing you write is included, and you get a fresh anonymous ID on every page
+            load, so visits aren&apos;t linked to you or to each other.
           </p>
           <p>
             The account pages measure visits without cookies by default. If you choose <strong>Accept</strong> in the
