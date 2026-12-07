@@ -56,9 +56,32 @@ const nextConfig: NextConfig = {
         destination: "/practice",
         permanent: true,
       },
+      // Old onboarding (signup, login, dashboard, the old voice quiz) is retired.
+      // Google, old Reddit posts and the old voice-report email still point here.
+      // Temporary redirects so they're easy to undo.
       {
         source: "/onboard/:path*",
-        destination: "/voice",
+        destination: "/voice-test",
+        permanent: false,
+      },
+      {
+        source: "/voice/:path*",
+        destination: "/voice-test",
+        permanent: false,
+      },
+      {
+        source: "/signup",
+        destination: "/",
+        permanent: false,
+      },
+      {
+        source: "/login",
+        destination: "/",
+        permanent: false,
+      },
+      {
+        source: "/dashboard/:path*",
+        destination: "/",
         permanent: false,
       },
       {
