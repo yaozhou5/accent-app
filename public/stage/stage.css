@@ -1,9 +1,11 @@
-@font-face { font-family: "Newsreader"; font-weight: 500; src: url("/fonts/newsreader-latin-500-normal.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "Fraunces"; src: url("/fonts/fraunces-300-normal.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: swap; }
-@font-face { font-family: "Fraunces"; src: url("/fonts/fraunces-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "Fraunces"; src: url("/fonts/fraunces-600-italic.woff2") format("woff2"); font-weight: 600; font-style: italic; font-display: swap; }
-@font-face { font-family: "DM Sans"; src: url("/fonts/dm-sans-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "DM Sans"; src: url("/fonts/dm-sans-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader-300-normal.woff2") format("woff2"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader-latin-400-italic.woff2") format("woff2"); font-weight: 300 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader-latin-500-normal.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader-latin-500-italic.woff2") format("woff2"); font-weight: 500 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Inter Tight"; src: url("/fonts/inter-tight-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter Tight"; src: url("/fonts/inter-tight-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Inter Tight"; src: url("/fonts/inter-tight-latin-700-normal.woff2") format("woff2"); font-weight: 600 700; font-display: swap; }
 @font-face { font-family: "DM Mono"; src: url("/fonts/dm-mono-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 
 :root {
@@ -13,8 +15,8 @@
   --faint: rgba(26, 26, 24, 0.28);
   --line: rgba(26, 26, 24, 0.1);
   --live: #9B2C1F;
-  --sans: "DM Sans", system-ui, sans-serif;
-  --serif: "Fraunces", Georgia, serif;
+  --sans: "Inter Tight", system-ui, sans-serif;
+  --serif: "Newsreader", Georgia, serif;
   --mono: "DM Mono", ui-monospace, monospace;
 }
 * { box-sizing: border-box; }
