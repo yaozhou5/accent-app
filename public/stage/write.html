@@ -1249,6 +1249,15 @@ function catchWords() {
   fillWords($("dWords"));
 }
 const saveCh = () => { try { localStorage.setItem("stage-challenge", JSON.stringify(ch)); } catch {} };
+// Returning writer: fire once per visit on a new calendar day, after at least one finished day.
+(() => {
+  const today = new Date().toLocaleDateString("en-CA");
+  if (ch.lastSeen && ch.lastSeen !== today && ch.done.length) {
+    const gap = Math.round((Date.parse(today) - Date.parse(ch.lastSeen)) / 864e5);
+    track("challenge_returned", { days_done: ch.done.length, days_since_last: gap });
+  }
+  ch.lastSeen = today; saveCh();
+})();
 let timerStart = 0, timerTick = 0;
 function challengeTask() {
   if (!ch.on) return "";
@@ -1320,7 +1329,7 @@ dUnlock.addEventListener("click", () => {
   if (sheet.value.trim().length < 15 || isStarterOnly(sheet.value)) { dHint.textContent = "Write your line first."; sheet.focus(); return; }
   const open = visible().filter((c) => c.goal !== "voice").length;
   if (open) { dHint.textContent = `Your coach has ${open} note${open > 1 ? "s" : ""} left on this line. Fix or keep ${open > 1 ? "them" : "it"} first.`; return; }
-  ch.unlocked[ch.day] = true; saveCh();
+  ch.unlocked[ch.day] = true; saveCh(); track("level_up_unlocked", { day: ch.day + 1 });
   dHint.textContent = "Write round 2 under your first line.";
   const v = sheet.value.replace(/\s+$/, "");
   loadText(v + "\n\n");
@@ -1328,7 +1337,7 @@ dUnlock.addEventListener("click", () => {
   sheet.focus(); sheet.setSelectionRange(sheet.value.length, sheet.value.length);
 });
 dDone.addEventListener("click", () => {
-  if (!ch.done.includes(ch.day)) ch.done.push(ch.day);
+  if (!ch.done.includes(ch.day)) { ch.done.push(ch.day); track("day_finished", { day: ch.day + 1, days_done: ch.done.length }); }
   saveCh();
   if (ch.day < DAYS.length - 1) setDay(ch.day + 1);
   else { dHint.textContent = "That's 30 days. Your book is ready to make."; renderDay(); }
@@ -1549,14 +1558,14 @@ $("cbNext").addEventListener("click", () => {
     if (sheet.value.trim().length < 15 || isStarterOnly(sheet.value)) { coachStatus.textContent = "Write your line first."; sheet.focus(); return; }
     const open = visible().filter((c) => c.goal !== "voice").length;
     if (open) { coachStatus.textContent = `Your coach has ${open} note${open > 1 ? "s" : ""} left. Fix or keep ${open > 1 ? "them" : "it"} first.`; return; }
-    ch.unlocked[ch.day] = true; saveCh();
+    ch.unlocked[ch.day] = true; saveCh(); track("level_up_unlocked", { day: ch.day + 1 });
     coach = []; closeCard(); coachStatus.textContent = "";
     loadText(sheet.value.replace(/\s+$/, "") + "\n\n");
     $("stwText").textContent = dayData().twist;
     showStep("stTwist");
     return;
   }
-  if (!ch.done.includes(ch.day)) ch.done.push(ch.day);
+  if (!ch.done.includes(ch.day)) { ch.done.push(ch.day); track("day_finished", { day: ch.day + 1, days_done: ch.done.length }); }
   ch.texts[ch.day] = sheet.value; saveCh();
   $("sdKick").textContent = `Day ${ch.day + 1} of 30`;
   $("sdLines").textContent = sheet.value.trim();
