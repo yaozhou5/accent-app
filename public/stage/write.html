@@ -352,6 +352,19 @@
   }
   .ctools .stuck { font-size: 13px; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; cursor: pointer; padding: 4px 2px; }
   .ctools .stuck[hidden] { display: none; }
+  /* Word bank */
+  .ccard .opts .optw { font-family: var(--serif); font-size: 15px; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; margin-left: 5px; background: #fff; cursor: pointer; }
+  .ccard .opts .optw.on { border-color: var(--ink); }
+  .ccard .opts .optw.on::after { content: " ✓"; font-size: 12px; }
+  .words { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 4px 0 18px; font-family: var(--sans); font-size: 13px; color: var(--dim); }
+  .words[hidden] { display: none; }
+  .dayc .words { margin: 8px 0 4px; }
+  .words .wlist { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+  .wchip { font-family: var(--serif); font-size: 15px; color: var(--ink); padding: 1px 9px; border: 1px dashed var(--faint, #bbb); border-radius: 999px; background: #FCFAF6; transition: background .2s, border-color .2s; }
+  .wchip.used { border-style: solid; border-color: var(--ink); background: var(--ink); color: var(--paper); }
+  .wchip.used::after { content: " ✓"; font-size: 12px; }
+  .wdone { font-family: var(--sans); font-size: 14px; color: var(--ink); margin: 12px 0 0; }
+  .wdone[hidden] { display: none; }
   /* A message to reply to */
   .msgb { position: relative; max-width: 460px; margin: 0 0 18px; padding: 12px 16px 13px; background: #FCFAF6; border: 1px solid var(--line); border-radius: 16px 16px 16px 4px; box-shadow: 0 2px 10px rgba(30, 27, 24, .06); }
   .msgb .mfrom, .cmsg .mfrom { display: block; font-family: var(--sans); font-size: 12px; font-weight: 500; color: var(--dim); margin-bottom: 4px; }
@@ -486,6 +499,7 @@
       <div class="msgb" id="spMsg" hidden><span class="mfrom"></span><p></p></div>
       <h1 id="spPrompt"></h1>
       <p class="lede" id="spLede"></p>
+      <div class="words" id="spWords" hidden><span class="wlabel">Bonus: use one of your words</span><span class="wlist"></span></div>
       <div class="acts"><button type="button" class="pill go" id="spStart">Start writing</button><button type="button" class="link" id="spTrain">Change what you're training</button></div>
     </div>
     <div class="step" id="stTwist" hidden>
@@ -498,6 +512,7 @@
       <p class="kick" id="sdKick"></p>
       <h1>One good line, done.</h1>
       <blockquote id="sdLines"></blockquote>
+      <p class="wdone" id="sdWords" hidden></p>
       <div class="dots" id="sdDots"></div>
       <p class="lede" id="sdNext" style="margin-top:18px"></p>
       <div class="acts"><button type="button" class="pill go" id="sdGo">Preview tomorrow</button><button type="button" class="link" id="sdBack">Back to today's page</button><a class="link" href="/stage/piece">Write this week's full piece →</a></div>
@@ -528,6 +543,7 @@
         <p class="dround" id="dRound"></p>
         <div class="msgb" id="dMsg" hidden><span class="mfrom"></span><p></p></div>
         <p class="dprompt" id="dPrompt"></p>
+        <div class="words" id="dWords" hidden><span class="wlabel">Bonus: use one of your words</span><span class="wlist"></span></div>
         <figure class="dmodel" id="dModel" hidden><blockquote id="dModelText"></blockquote><figcaption id="dModelCite"></figcaption><details class="mmore"><summary>About this line</summary><div class="mnotes" id="dModelNotes"></div></details></figure>
         <div class="dweek" id="dWeek"></div>
         <div class="dtwist" id="dTwist" hidden><span class="dtag">Level up</span><p id="dTwistText"></p></div>
@@ -1050,7 +1066,12 @@ function openCard(i, view) {
     ccard.append(hd, body);
     if (c.options.length) {
       const o = document.createElement("div"); o.className = "opts"; o.append("Try:");
-      for (const w of c.options) { const e = document.createElement("em"); e.textContent = w; o.append(e); }
+      for (const w of c.options) {
+        const e = document.createElement("button"); e.type = "button"; e.className = "optw" + (bank.some((x) => x.w.toLowerCase() === w.toLowerCase()) ? " on" : "");
+        e.textContent = w; e.title = "Save to my words";
+        e.onclick = () => { addWord(w, c.quote); e.classList.add("on"); coachStatus.textContent = `“${w}” saved to your words. Now rewrite the line yourself.`; };
+        o.append(e);
+      }
       ccard.append(o);
     }
     const acts = document.createElement("div"); acts.className = "acts";
@@ -1095,13 +1116,13 @@ function bridgeBox(c, lang) {
     for (const o of b.options) {
       const r = document.createElement("button"); r.type = "button"; r.className = "bopt" + (b.picked === o.word ? " on" : "");
       r.textContent = o.word; r.title = o.shade || "";
-      r.addEventListener("click", () => { b.picked = o.word; show(); });
+      r.addEventListener("click", () => { b.picked = o.word; addWord(o.word, c.quote); show(); });
       chips.append(r);
     }
     res.append(chips);
     const pick = b.options.find((o) => o.word === b.picked);
     const h = document.createElement("p"); h.className = "bhint";
-    h.textContent = pick ? (pick.shade ? pick.shade + ". " : "") + "Now rewrite the line yourself." : "Tap the closest one.";
+    h.textContent = pick ? (pick.shade ? pick.shade + ". " : "") + "Saved to your words. Now rewrite the line yourself." : "Tap the closest one.";
     res.append(h);
     placeCard();
   };
@@ -1117,6 +1138,7 @@ function bridgeBox(c, lang) {
       const d = await r.json().catch(() => ({}));
       track("native_bridge_used");
       c.bridge = r.ok ? { native, meaning: d.meaning || "", options: d.options || [] } : { native, error: d.error || "The coach couldn't read that just now. Try again." };
+      if (r.ok) for (const o of c.bridge.options) offered.push({ w: o.word, from: c.quote });
     } catch { c.bridge = { native, error: "The coach couldn't read that just now. Try again." }; }
     go.disabled = false; go.textContent = "Find";
     show();
@@ -1162,6 +1184,7 @@ coachGo.addEventListener("click", async () => {
     if (!res.ok) throw new Error(data.error || "The coach couldn't read this just now. Try again.");
     track("coach_used");
     coach = (data.items || []).map((it) => ({ goal: it.goal, quote: it.quote, note: it.note, options: it.options || [], start: -1, end: -1 }));
+    for (const c of coach) for (const w of c.options) offered.push({ w, from: c.quote });
     locate();
     const list = visible().sort((a, b) => a.start - b.start);
     coach = [...list, ...coach.filter((c) => !list.includes(c))];
@@ -1183,17 +1206,60 @@ for (const k of Object.keys(ch.unlocked || {})) if (!(ch.texts?.[k] || "").trim(
 ch.pick ||= {}; ch.redraw ||= {};
 // Today's prompt: the card drawn for this day, or the day's own prompt if none was drawn.
 const dayData = (i = ch.day) => DAYS[ch.pick[i] ?? i];
+// ---- Word bank: words you chose from the coach, brought back later as a bonus challenge ----
+const WB_KEY = "accent-words";
+let bank = []; try { bank = JSON.parse(localStorage.getItem(WB_KEY) || "[]"); } catch {}
+const saveBank = () => { try { localStorage.setItem(WB_KEY, JSON.stringify(bank)); } catch {} };
+const offered = [];  // words the coach suggested this session: {w, from}
+const hasWord = (text, w) => new RegExp(`(^|[^\\p{L}])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^\\p{L}]|$)`, "iu").test(text);
+function addWord(w, from) {
+  w = (w || "").trim(); if (!w || w.length > 40) return false;
+  if (bank.some((x) => x.w.toLowerCase() === w.toLowerCase())) return false;
+  bank.push({ w, from: (from || "").slice(0, 60), day: ch.day, at: Date.now(), uses: 0 }); saveBank();
+  track("word_saved"); return true;
+}
+// Up to three older words, least practised first, fixed for the day once chosen.
+function bonusWords() {
+  ch.bonus ||= {};
+  if (!ch.bonus[ch.day]) {
+    const pool = bank.filter((x) => x.day !== ch.day).sort((a, b) => a.uses - b.uses || a.at - b.at).slice(0, 3).map((x) => x.w);
+    if (!pool.length) return [];
+    ch.bonus[ch.day] = pool; saveCh();
+  }
+  return ch.bonus[ch.day];
+}
+function fillWords(box) {
+  if (!box) return;
+  const ws = ch.on ? bonusWords() : [];
+  box.hidden = !ws.length; if (!ws.length) return;
+  const list = box.querySelector(".wlist"); list.textContent = "";
+  for (const w of ws) { const e = document.createElement("span"); e.className = "wchip" + (hasWord(sheet.value, w) ? " used" : ""); e.textContent = w; list.append(e); }
+}
+function creditWords() {
+  ch.credited ||= {};
+  if (ch.credited[ch.day]) return [];
+  const used = (ch.bonus?.[ch.day] || []).filter((w) => hasWord(sheet.value, w));
+  for (const w of used) { const x = bank.find((b) => b.w.toLowerCase() === w.toLowerCase()); if (x) x.uses++; }
+  if (used.length) { ch.credited[ch.day] = true; saveBank(); saveCh(); track("word_reused"); }
+  return used;
+}
+// If you rewrite a line with a word the coach suggested, it goes in your bank automatically.
+function catchWords() {
+  for (const o of offered) if (!o.saved && hasWord(sheet.value, o.w) && !hasWord(o.from, o.w)) { o.saved = true; if (addWord(o.w, o.from)) coachStatus.textContent = `“${o.w}” saved to your words.`; }
+  fillWords($("dWords"));
+}
 const saveCh = () => { try { localStorage.setItem("stage-challenge", JSON.stringify(ch)); } catch {} };
 let timerStart = 0, timerTick = 0;
 function challengeTask() {
   if (!ch.on) return "";
   const dd = dayData();
-  return `Day ${ch.day + 1} prompt: ${dd.msg ? `(Replying to this message from ${dd.msg.from}: "${dd.msg.text}") ` : ""}${dd.prompt}` + (dd.model ? ` (Model passage, ${dd.model.author}: "${dd.model.text}". Why it works: ${dd.model.why || ""} Try it: ${dd.model.try || ""})` : "") + (ch.unlocked[ch.day] ? ` Level-up rule for the second line: ${dd.twist}` : "");
+  return `Day ${ch.day + 1} prompt: ${dd.msg ? `(Replying to this message from ${dd.msg.from}: "${dd.msg.text}") ` : ""}${dd.prompt}` + (dd.model ? ` (Model passage, ${dd.model.author}: "${dd.model.text}". Why it works: ${dd.model.why || ""} Try it: ${dd.model.try || ""})` : "") + (ch.unlocked[ch.day] ? ` Level-up rule for the second line: ${dd.twist}` : "") + ((ch.bonus?.[ch.day] || []).length ? ` Bonus (optional): the writer is practising these words from earlier days: ${ch.bonus[ch.day].join(", ")}. If they used one, say in one note whether it fits naturally; never demand it.` : "");
 }
 function renderDay() {
   const dd = dayData(), wk = WEEKS[dd.week];
   $("dLabel").textContent = `Day ${ch.day + 1} of 30 · ${wk.name}`;
   fillMsg($("dMsg"), dd.msg);
+  fillWords($("dWords"));
   if (ch.on) sheet.placeholder = dd.msg ? "Write your reply here." : "Write your line here.";
   $("dPrompt").textContent = dd.prompt;
   fillModel($("dModel"), $("dModelText"), $("dModelCite"), dd.model);
@@ -1437,6 +1503,7 @@ function openPrompt() {
   const dd = dayData();
   $("spKick").textContent = `Day ${ch.day + 1} of 30 · ${WEEKS[dd.week].name}`;
   fillMsg($("spMsg"), dd.msg);
+  fillWords($("spWords"));
   $("spPrompt").textContent = dd.prompt;
   const gs = chosenGoals();
   fillModel($("spModel"), $("spModelText"), $("spModelCite"), dd.model);
@@ -1452,6 +1519,7 @@ $("cbStuck").addEventListener("click", () => {
   sheet.focus(); sheet.setSelectionRange(sheet.value.length, sheet.value.length);
 });
 sheet.addEventListener("input", showStuck);
+sheet.addEventListener("input", () => { clearTimeout(catchWords.t); catchWords.t = setTimeout(catchWords, 300); });
 $("spStart").addEventListener("click", () => {
   showStep(null); updateBar(); renderDay();
   const st = dayData().starts;
@@ -1492,6 +1560,9 @@ $("cbNext").addEventListener("click", () => {
   ch.texts[ch.day] = sheet.value; saveCh();
   $("sdKick").textContent = `Day ${ch.day + 1} of 30`;
   $("sdLines").textContent = sheet.value.trim();
+  const reused = creditWords();
+  $("sdWords").hidden = !reused.length;
+  $("sdWords").textContent = reused.length ? `Bonus: you used ${reused.map((w) => `“${w}”`).join(" and ")} again. ${bank.length} word${bank.length === 1 ? "" : "s"} in your bank.` : "";
   const dots = $("sdDots"); dots.textContent = "";
   DAYS.forEach((_, i) => { const d = document.createElement("span"); if (ch.done.includes(i)) d.className = "done"; d.title = `Day ${i + 1}`; dots.append(d); });
   const last = ch.day >= DAYS.length - 1;
