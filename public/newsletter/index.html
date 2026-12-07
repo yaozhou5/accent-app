@@ -15,6 +15,8 @@
   <title>accent. · Interviews, demos and updates. One newsletter.</title>
   <link rel="icon" href="/favicon.svg">
   <style>
+@font-face { font-family: "Newsreader"; font-weight: 500; src: url("/fonts/newsreader-latin-500-normal.woff2") format("woff2"); font-display: swap; }
+
     @font-face { font-family: "Fraunces"; src: url("/fonts/fraunces-300-normal.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: swap; }
     @font-face { font-family: "Fraunces"; src: url("/fonts/fraunces-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
     @font-face { font-family: "Fraunces"; src: url("/fonts/fraunces-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
@@ -48,7 +50,8 @@
     .nav { position: fixed; inset: 0 0 auto 0; height: 52px; z-index: 50; transition: background .3s, border-color .3s; border-bottom: 1px solid transparent; }
     .nav.scrolled { background: rgba(245,240,232,0.92); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom-color: var(--line); }
     .nav-inner { max-width: 1040px; margin: 0 auto; height: 100%; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; }
-    .logo { font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 20px; color: #fff; text-decoration: none; transition: color .3s; }
+    .logo { display: inline-flex; align-items: center; gap: 12px; font-family: "Newsreader", Georgia, serif; font-style: normal; font-weight: 500; font-size: 26px; letter-spacing: .02em; color: #fff; text-decoration: none; transition: color .3s; }
+    .logo i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: block; }
     .nav-right { display: flex; align-items: center; gap: 18px; }
     .nav-login { font-weight: 600; font-size: 13px; color: #fff; text-decoration: none; transition: color .3s; padding: 12px 4px; }
     .nav-cta { font-weight: 600; font-size: 13px; padding: 8px 16px; background: var(--cream); color: #1a1a1a; border: 0; cursor: pointer; }
@@ -232,7 +235,7 @@
 
   <header class="nav" id="nav">
     <div class="nav-inner">
-      <a class="logo" href="/">accent</a>
+      <a class="logo" href="/"><i></i>accent</a>
       <div class="nav-right">
         <a class="nav-login" href="/login">Log in</a>
         <button class="nav-cta" type="button" data-open-form>Join the early-access list</button>
@@ -357,7 +360,7 @@
 
   <footer>
     <div class="foot">
-      <a class="logo" href="/">accent</a>
+      <a class="logo" href="/"><i></i>accent</a>
       <nav aria-label="Footer">
         <a href="/privacy">Privacy</a>
         <a href="mailto:hello@myaccent.io">Contact</a>
