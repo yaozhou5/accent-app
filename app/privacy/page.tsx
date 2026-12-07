@@ -158,11 +158,11 @@ export default function PrivacyPage() {
                 </tr>
               </thead>
               <tbody>
-                <tr><td>Vercel</td><td>Hosting the site and running the server</td><td>EU (Ireland)</td></tr>
+                <tr><td>Vercel</td><td>Hosting the site, running the server and counting visits</td><td>EU (Ireland)</td></tr>
                 <tr><td>Supabase</td><td>Database, sign-in, the live room&rsquo;s realtime connection</td><td>EU (Ireland)</td></tr>
                 <tr><td>Anthropic</td><td>AI feedback</td><td>US</td></tr>
                 <tr><td>Resend</td><td>Sending email</td><td>EU (Ireland); US company</td></tr>
-                <tr><td>PostHog</td><td>Analytics on account pages, and session recording with your consent</td><td>EU</td></tr>
+                <tr><td>PostHog</td><td>Anonymous visit counts across the site, and on account pages session recording with your consent</td><td>EU</td></tr>
               </tbody>
             </table>
           </div>
