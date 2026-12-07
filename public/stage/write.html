@@ -1129,7 +1129,7 @@ let timerStart = 0, timerTick = 0;
 function challengeTask() {
   if (!ch.on) return "";
   const dd = DAYS[ch.day];
-  return `Day ${ch.day + 1} prompt: ${dd.prompt}` + (dd.model ? ` (Model passage, ${dd.model.author}: "${dd.model.text}". The move to borrow: ${dd.model.move || ""})` : "") + (ch.unlocked[ch.day] ? ` Level-up rule for the second line: ${dd.twist}` : "");
+  return `Day ${ch.day + 1} prompt: ${dd.prompt}` + (dd.model ? ` (Model passage, ${dd.model.author}: "${dd.model.text}". Why it works: ${dd.model.why || ""} Try it: ${dd.model.try || ""})` : "") + (ch.unlocked[ch.day] ? ` Level-up rule for the second line: ${dd.twist}` : "");
 }
 function renderDay() {
   const dd = DAYS[ch.day], wk = WEEKS[dd.week];
@@ -1267,7 +1267,7 @@ function fillModel(fig, txt, cite, model) {
   cite.append(`${model.author}, `, Object.assign(document.createElement("i"), { textContent: model.work }), ` (${model.year})`);
   const notes = fig.querySelector(".mnotes"); if (!notes) return;
   notes.textContent = "";
-  for (const [label, text] of [["Where it's from", model.from], ["The move", model.move]]) {
+  for (const [label, text] of [["Where it's from", model.from], ["Why it works", model.why], ["Try it", model.try]]) {
     if (!text) continue;
     const p = document.createElement("p");
     p.append(Object.assign(document.createElement("b"), { textContent: label }), " " + text);
