@@ -1179,7 +1179,7 @@ coachGo.addEventListener("click", async () => {
   if (sheet.value.trim().length < 20 || (ch.on && isStarterOnly(sheet.value))) { coachStatus.textContent = "Finish the sentence first, any way you like."; sheet.focus(); return; }
   coachGo.disabled = true; coachStatus.textContent = "Reading your writing…";
   try {
-    const res = await fetch("/api/stage/coach", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: sheet.value, goals, firstLanguage: $("flang").value.trim(), task: challengeTask() }) });
+    const res = await fetch("/api/stage/coach", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: sheet.value, goals, firstLanguage: $("flang").value.trim(), task: challengeTask(), starter: ch.on ? ((dayData().starts || []).find((x) => sheet.value.startsWith(x.trim())) || "").trim() : "" }) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || "The coach couldn't read this just now. Try again.");
     track("coach_used");
@@ -1188,7 +1188,8 @@ coachGo.addEventListener("click", async () => {
     locate();
     const list = visible().sort((a, b) => a.start - b.start);
     coach = [...list, ...coach.filter((c) => !list.includes(c))];
-    coachStatus.textContent = list.length ? `${list.length} note${list.length > 1 ? "s" : ""}. One at a time.` : "Nothing to flag for these goals. Keep going.";
+    const good = (data.working || "").trim();
+    coachStatus.textContent = (good ? `What’s working: ${good} ` : "") + (list.length ? `${list.length} thing${list.length > 1 ? "s" : ""} to look at, one at a time.` : "Nothing to change. Move on when you’re ready.");
     if (list.length) openCard(0); else { closeCard(); }
   } catch (e) {
     coachStatus.textContent = e.message;

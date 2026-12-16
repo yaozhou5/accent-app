@@ -39,7 +39,7 @@ const GOALS = {
   show: {
     label: "Show, don't tell",
     brief:
-      "Find lines that state a feeling, judgement or quality abstractly (e.g. 'I was nervous', 'it was beautiful', 'he was rude'). Ask one short question that helps the writer find a concrete detail, action or image instead. Do not write the image for them.",
+      "Find lines where an abstract word does all the work and nothing concrete is there (e.g. 'I was nervous', 'it was beautiful', 'he was rude', with no image, action or detail around it). A line that already gives a concrete thing (a seagull, a bus stop, cold noodles) IS showing, even if it also names a feeling: leave it alone. Ask one short question, tied to this exact moment, that helps the writer find a detail. Do not write the image for them.",
   },
   noai: {
     label: "No AI phrases",
@@ -56,21 +56,22 @@ type GoalId = keyof typeof GOALS;
 
 const AI_PHRASES = AI_PHRASE_CATEGORIES.flatMap((c) => c.phrases);
 
-function buildSystem(goals: GoalId[], firstLanguage: string, task: string): string {
+function buildSystem(goals: GoalId[], firstLanguage: string, task: string, starter: string): string {
   const list = goals.map((g) => `- "${g}" (${GOALS[g].label}): ${GOALS[g].brief}`).join("\n");
   return `You are a warm, sharp creative writing teacher coaching someone who writes in English, often as a second language. The writer chose what they want to work on today. Coach ONLY on these goals:
 ${list}
-${goals.includes("noai") ? `\nPhrases that often signal AI-written text, for reference: ${AI_PHRASES.join("; ")}.\n` : ""}${firstLanguage ? `\nThe writer's first language is ${firstLanguage}. Use this only to understand their phrasing, mainly for "Keep your voice".\n` : ""}${task ? `\nThe writer is doing today's exercise from a 30-day writing challenge. ${task}\nCoach in light of the exercise: if a line breaks the level-up rule (e.g. uses a banned word or misses a word limit), point that out under the most relevant goal. Never use the word "twist".\n` : ""}
+${goals.includes("noai") ? `\nPhrases that often signal AI-written text, for reference: ${AI_PHRASES.join("; ")}.\n` : ""}${firstLanguage ? `\nThe writer's first language is ${firstLanguage}. Use this only to understand their phrasing, mainly for "Keep your voice".\n` : ""}${task ? `\nThe writer is doing today's exercise from a 30-day writing challenge. ${task}\nCoach in light of the exercise: if a line breaks the level-up rule (e.g. uses a banned word or misses a word limit), point that out under the most relevant goal. Never use the word "twist".\n` : ""}${starter ? `\nThe app gave the writer these opening words as a starter: "${starter}". They are not the writer’s choice: never quote, judge or flag them. Coach only what the writer added.\n` : ""}
 Rules:
 - Never rewrite the writer's sentences and never write new sentences for them. Your job is to help them see, not to do it for them.
 - Every note points at one place in the text. "quote" must be copied EXACTLY from the text (verbatim, same case and punctuation), a few words to one sentence long, so the app can find it.
 - "note": at most 25 words, plain English, specific to this line. Explain why, like a teacher would. No praise padding. Don't mention the exercise rules unless the line breaks one.
 - "options": only for "precise": 2-3 single words or phrases of at most 3 words. For every other goal, an empty array.
-- Return at most ${MAX_ITEMS} notes in total, the most useful first. Skip a goal if nothing in the text needs it. Do not invent problems.
+- Be sparing. Flag something only if a good writing teacher would clearly stop there. A short daily line usually needs 0 to 2 notes. If the line works, return no notes: that is a good result, not a failure. Do not invent problems.
+- "working": always say, in at most 20 words, the one specific thing that works best in the writing (name the word or detail), like a teacher who read it with pleasure. Be honest and concrete, never generic ("great job", "nice writing").
 - Ignore spelling and grammar unless they change the meaning.
 
 Respond with ONLY a JSON object, no markdown fences:
-{"items":[{"goal":"precise|show|noai|voice","quote":"...","note":"...","options":["..."]}]}`;
+{"working":"...","items":[{"goal":"precise|show|noai|voice","quote":"...","note":"...","options":["..."]}]}`;
 }
 
 type Item = { goal: GoalId; quote: string; note: string; options: string[] };
@@ -92,6 +93,7 @@ export async function POST(request: NextRequest) {
     const firstLanguage = typeof body?.firstLanguage === "string" ? body.firstLanguage.replace(/[^\p{L}\s-]/gu, "").trim().slice(0, 40) : "";
 
     const task = typeof body?.task === "string" ? body.task.slice(0, 600) : "";
+    const starter = typeof body?.starter === "string" ? body.starter.replace(/["`$\\]/g, "").slice(0, 80) : "";
     if (!goals.length) return NextResponse.json({ error: "Switch on at least one thing to work on." }, { status: 400 });
     if (text.trim().length < 20) return NextResponse.json({ error: "Write a little more first." }, { status: 400 });
     if (text.length > MAX_CHARS) return NextResponse.json({ error: `The coach reads up to ${MAX_CHARS} characters at a time.` }, { status: 400 });
@@ -99,7 +101,7 @@ export async function POST(request: NextRequest) {
     const message = await anthropic.messages.create({
       model: MODEL,
       max_tokens: 1500,
-      system: buildSystem(goals, firstLanguage, task),
+      system: buildSystem(goals, firstLanguage, task, starter),
       messages: [{ role: "user", content: `<text>\n${text}\n</text>` }],
     });
     void logAiUsage({ feature: FEATURE, model: MODEL, usage: message.usage });
@@ -111,10 +113,13 @@ export async function POST(request: NextRequest) {
     if (!match) throw new Error("no json");
     const parsed = JSON.parse(match[0]);
 
+    const st = starter.trim();
     const items: Item[] = (Array.isArray(parsed?.items) ? parsed.items : [])
       .filter(
         (i: Record<string, unknown>) =>
-          i && typeof i.quote === "string" && typeof i.note === "string" && goals.includes(i.goal as GoalId) && text.includes(i.quote as string)
+          i && typeof i.quote === "string" && typeof i.note === "string" && goals.includes(i.goal as GoalId) && text.includes(i.quote as string) &&
+          // Never a note that only quotes the starter we wrote for them.
+          !(st && st.includes((i.quote as string).trim()))
       )
       .slice(0, MAX_ITEMS)
       .map((i: Record<string, unknown>) => ({
@@ -124,7 +129,8 @@ export async function POST(request: NextRequest) {
         options: i.goal === "precise" && Array.isArray(i.options) ? (i.options as unknown[]).filter((o) => typeof o === "string").slice(0, 3) : [],
       }));
 
-    return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
+    const working = typeof parsed?.working === "string" ? parsed.working.slice(0, 200) : "";
+    return NextResponse.json({ items, working }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Stage coach error:", error);
     // A short, non-secret reason helps diagnose a failing deployment (e.g. authentication_error, not_found_error).
