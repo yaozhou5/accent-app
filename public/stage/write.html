@@ -188,6 +188,16 @@
   .dmodel { margin: 10px 0 0; }
   .dmodel blockquote { margin: 0; padding: 8px 12px; border-left: 2px solid var(--faint); font-family: var(--serif); font-style: italic; font-size: 15px; line-height: 1.5; color: var(--dim); }
   .dmodel figcaption { font-size: 12px; color: var(--dim); margin: 4px 0 0 14px; }
+  .dcards { margin: 10px 0 0 14px; padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: #FFFDF9; font-family: var(--sans); font-size: 13px; color: var(--ink); cursor: pointer; box-shadow: 0 2px 0 rgba(30,27,24,.06); }
+  .dcards:hover { border-color: var(--ink); }
+  .lmodal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(30,27,24,.38); backdrop-filter: blur(3px); }
+  .lmodal[hidden] { display: none; }
+  .lmbox { width: min(560px, 100%); }
+  .lmhd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .lmhd .kick { margin: 0; color: #FFFDF9; }
+  .lmx { width: 40px; height: 40px; border: 0; border-radius: 50%; background: #FFFDF9; font-size: 22px; line-height: 1; cursor: pointer; color: var(--ink); }
+  .lmodal .lnav { padding: 12px 16px; border-radius: 999px; background: #FFFDF9; }
+  body.lm-open { overflow: hidden; }
   .rpass blockquote { margin: 0; padding: 18px 22px; border-left: 3px solid var(--ink); background: #FBF8F3; font-family: var(--serif); font-size: clamp(20px, 2vw, 24px); line-height: 1.55; }
   .rpass figcaption { margin-top: 10px; font-size: 13.5px; color: var(--dim); }
   .rpass figcaption i { font-style: italic; }
@@ -367,16 +377,15 @@
   .lcard .lcite { margin: 0; font-family: var(--sans); font-size: 13.5px; color: var(--dim); }
   .lcard .lfrom { margin: auto 0 0; font-family: var(--sans); font-size: 14px; line-height: 1.5; color: var(--dim); }
   .lcard .lmove { margin: 0; font-family: var(--serif); font-size: clamp(22px, 2.6vw, 27px); line-height: 1.4; color: var(--ink); }
-  .lcard .lwhy { margin-top: auto; font-family: var(--sans); font-size: 14px; color: var(--dim); }
-  .lcard .lwhy summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-  .lcard .lwhy p { margin: 8px 0 0; line-height: 1.55; }
+  .lcard .lwhy { display: flex; flex-direction: column; gap: 10px; }
+  .lcard .lwhy p { margin: 0; padding-left: 14px; border-left: 2px solid var(--line); font-family: var(--sans); font-size: 16px; line-height: 1.5; color: var(--ink); }
   .lnav { display: flex; align-items: center; gap: 16px; max-width: 560px; }
   .lnav .pill { margin-left: auto; }
   .ldots { display: inline-flex; gap: 7px; }
   .ldots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
   .ldots i.on { background: var(--ink); }
   #spLesson[hidden] { display: none; }
-  @media (max-width: 600px) { .lcard { min-height: 340px; padding: 24px 22px; } .lcard .lai { font-size: 17px; } }
+  @media (max-width: 600px) { .lcard { min-height: 340px; padding: 24px 22px; } .lcard .lai { font-size: 17px; } .lcard .lwhy p { font-size: 15.5px; } .lmodal { padding: 12px; align-items: end; } .lmodal .lstack { margin-bottom: 12px; } }
   @media (prefers-reduced-motion: reduce) { .lcard.in { animation: none; } }
   /* AI vs the real writer */
   .aiv { margin: 0 0 14px; padding: 10px 14px; border: 1px dashed var(--line); border-radius: 10px; background: rgba(255,255,255,.35); max-width: 60ch; }
@@ -582,7 +591,7 @@
         <div class="msgb" id="dMsg" hidden><span class="mfrom"></span><p></p></div>
         <p class="dprompt" id="dPrompt"></p>
         <div class="words" id="dWords" hidden><span class="wlabel">Bonus: use one of your words</span><span class="wlist"></span></div>
-        <figure class="dmodel" id="dModel" hidden><blockquote id="dModelText"></blockquote><figcaption id="dModelCite"></figcaption><details class="mmore"><summary>About this line</summary><div class="aiv"><span class="aik">What AI would write</span><p></p></div><div class="mnotes" id="dModelNotes"></div></details></figure>
+        <figure class="dmodel" id="dModel" hidden><blockquote id="dModelText"></blockquote><figcaption id="dModelCite"></figcaption><button type="button" class="dcards" id="dLesson">Lesson cards <span aria-hidden="true">→</span></button></figure>
         <div class="dweek" id="dWeek"></div>
         <div class="dtwist" id="dTwist" hidden><span class="dtag">Level up</span><p id="dTwistText"></p></div>
         <div class="dacts"><button type="button" class="pill" id="dUnlock">My line's ready: unlock the twist</button><button type="button" class="pill fix" id="dDone" hidden>Finish today</button><span class="dhint" id="dHint" role="status"></span></div>
@@ -594,6 +603,14 @@
       <div class="gutter" id="gutter"></div>
     </div>
   </main>
+
+  <div class="lmodal" id="lsModal" hidden role="dialog" aria-modal="true" aria-label="Today's lesson">
+    <div class="lmbox">
+      <div class="lmhd"><p class="kick" id="lmKick"></p><button type="button" class="lmx" id="lmClose" aria-label="Close the lesson">×</button></div>
+      <div class="lstack"><div class="lcard" id="lmCard" aria-live="polite"></div></div>
+      <div class="lnav"><button type="button" class="link" id="lmBack">Back</button><span class="ldots" id="lmDots" aria-hidden="true"></span><button type="button" class="pill go" id="lmNext">Next</button></div>
+    </div>
+  </div>
 
   <aside id="cards" aria-label="From the audience">
     <h2 class="mono">From the audience <button type="button" id="cardsClose" aria-label="Close suggestions">×</button></h2>
@@ -1328,8 +1345,6 @@ function renderDay() {
   });
   requestAnimationFrame(() => { document.body.style.setProperty("--dh", (dayc.offsetTop + dayc.offsetHeight + 56) + "px"); grow(); draw(); });
 }
-// Opening or closing "About this line" changes the card height, so push the writing down to match.
-document.querySelector("#dModel .mmore")?.addEventListener("toggle", () => requestAnimationFrame(() => { document.body.style.setProperty("--dh", (dayc.offsetTop + dayc.offsetHeight + 56) + "px"); grow(); draw(); }));
 function loadText(t) {
   sheet.value = t; sheet.dispatchEvent(new Event("input"));
 }
@@ -1565,10 +1580,12 @@ function openPrompt() {
   if (dd.model && !ch.lesson[ch.day]) return openLesson(0);
   showStep("stPrompt");
 }
-// ---- Lesson flashcards: what AI would write, what the writer wrote, the move. One idea per card.
-let lsAt = 0;
-function lessonCard(i) {
-  const m = dayData().model, last = m.author.split(" ").pop(), c = $("lsCard");
+// ---- Lesson flashcards: one idea per card, so nothing reads as a wall of text.
+// 0 how AI would write it, 1 what the writer wrote, 2 why it works, 3 the move.
+const LN = 4;
+let lsAt = 0, lmAt = 0;
+function lessonCard(i, ui) {
+  const m = dayData().model, last = m.author.split(" ").pop(), c = $(ui.card);
   c.textContent = ""; c.className = "lcard in c" + i;
   const add = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; c.append(e); return e; };
   if (i === 0) {
@@ -1580,27 +1597,63 @@ function lessonCard(i) {
     add("blockquote", "lreal", m.text);
     const cite = add("p", "lcite"); cite.append(`${m.author}, `, Object.assign(document.createElement("i"), { textContent: m.work }), ` (${m.year})`);
     add("p", "lfrom", m.from);
+  } else if (i === 2) {
+    add("span", "lk", "Why it works");
+    const w = add("div", "lwhy");
+    for (const t of m.why.split(/(?<=[.!?][”"’)]?)(?<!\b(?:Mr|Mrs|Ms|Dr|St)\.)\s+(?=[A-Z“"‘(])/)) w.append(Object.assign(document.createElement("p"), { textContent: t }));
   } else {
     add("span", "lk", "The move");
     add("p", "lmove", m.try);
-    const d = add("details", "lwhy"); d.append(Object.assign(document.createElement("summary"), { textContent: "Why it works" }), Object.assign(document.createElement("p"), { textContent: m.why }));
   }
-  $("lsNext").textContent = i === 0 ? `See what ${last} wrote →` : i === 1 ? "What’s the move? →" : "Your turn →";
-  $("lsBack").style.visibility = i === 0 ? "hidden" : "visible";
-  $("lsDots").innerHTML = [0, 1, 2].map((k) => `<i class="${k === i ? "on" : ""}"></i>`).join("");
+  $(ui.next).textContent = i === 0 ? `See what ${last} wrote →` : i === 1 ? "Why it works →" : i === 2 ? "What’s the move? →" : ui.end;
+  $(ui.back).style.visibility = i === 0 ? "hidden" : "visible";
+  $(ui.dots).innerHTML = Array.from({ length: LN }, (_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("");
 }
+const SETUP = { card: "lsCard", next: "lsNext", back: "lsBack", dots: "lsDots", end: "Your turn →" };
+const MODAL = { card: "lmCard", next: "lmNext", back: "lmBack", dots: "lmDots", end: "Back to writing" };
 function openLesson(i) {
   lsAt = i; $("lsKick").textContent = `Day ${ch.day + 1} of 30 · ${WEEKS[dayData().week].name}`;
-  lessonCard(i); showStep("stLesson");
+  lessonCard(i, SETUP); showStep("stLesson");
 }
 $("lsNext").addEventListener("click", () => {
-  if (lsAt < 2) { lsAt++; lessonCard(lsAt); return; }
+  if (lsAt < LN - 1) { lsAt++; lessonCard(lsAt, SETUP); return; }
   ch.lesson[ch.day] = true; saveCh(); track("lesson_done", { day: ch.day + 1 });
   showStep("stPrompt");
 });
-$("lsBack").addEventListener("click", () => { if (lsAt > 0) { lsAt--; lessonCard(lsAt); } });
-$("lsCard").addEventListener("click", (e) => { if (!e.target.closest("details")) $("lsNext").click(); });
+$("lsBack").addEventListener("click", () => { if (lsAt > 0) { lsAt--; lessonCard(lsAt, SETUP); } });
+$("lsCard").addEventListener("click", () => $("lsNext").click());
 $("spLesson").addEventListener("click", () => openLesson(0));
+// The same cards over the writing page, so the lesson is one tap away while you write.
+let lmFrom = null;
+function openModal() {
+  if (!dayData().model) return;
+  lmFrom = document.activeElement; lmAt = 1;
+  $("lmKick").textContent = `Day ${ch.day + 1} of 30 · the lesson`;
+  lessonCard(lmAt, MODAL); $("lsModal").hidden = false; document.body.classList.add("lm-open");
+  $("lmNext").focus(); track("lesson_reopened", { day: ch.day + 1 });
+}
+function closeModal() { $("lsModal").hidden = true; document.body.classList.remove("lm-open"); (lmFrom || sheet).focus?.(); }
+$("dLesson").addEventListener("click", openModal);
+$("lmNext").addEventListener("click", () => { if (lmAt < LN - 1) { lmAt++; lessonCard(lmAt, MODAL); } else closeModal(); });
+$("lmBack").addEventListener("click", () => { if (lmAt > 0) { lmAt--; lessonCard(lmAt, MODAL); } });
+$("lmCard").addEventListener("click", () => $("lmNext").click());
+$("lmClose").addEventListener("click", closeModal);
+$("lsModal").addEventListener("click", (e) => { if (e.target.id === "lsModal") closeModal(); });
+document.addEventListener("keydown", (e) => {
+  if ($("lsModal").hidden) return;
+  if (e.key === "Escape") closeModal();
+  else if (e.key === "ArrowRight") $("lmNext").click();
+  else if (e.key === "ArrowLeft") $("lmBack").click();
+});
+// Swipe left or right on a card to move through the deck (phones).
+for (const [id, nx, bk] of [["lsCard", "lsNext", "lsBack"], ["lmCard", "lmNext", "lmBack"]]) {
+  let x0 = null;
+  $(id).addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  $(id).addEventListener("touchend", (e) => {
+    if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) { e.preventDefault(); $(dx < 0 ? nx : bk).click(); }
+  });
+}
 // Starters: open the page with the first few words already written, so starting is one tap.
 function isStarterOnly(v) { const t = v.trim(); return !t || (dayData().starts || []).some((x) => x.trim() === t); }
 function showStuck() { $("cbStuck").hidden = !(ch.on && (dayData().starts || []).length > 1 && isStarterOnly(sheet.value)); }
