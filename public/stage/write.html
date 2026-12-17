@@ -352,6 +352,13 @@
   }
   .ctools .stuck { font-size: 13px; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; cursor: pointer; padding: 4px 2px; }
   .ctools .stuck[hidden] { display: none; }
+  /* AI vs the real writer */
+  .aiv { margin: 0 0 14px; padding: 10px 14px; border: 1px dashed var(--line); border-radius: 10px; background: rgba(255,255,255,.35); max-width: 60ch; }
+  .aiv[hidden] { display: none; }
+  .aiv .aik, .realk { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin-bottom: 4px; }
+  .aiv p { margin: 0; font-family: var(--sans); font-size: 14px; line-height: 1.5; color: var(--dim); }
+  .mmore .aiv { margin-top: 10px; }
+  #cbCheck[hidden], #spTrain[hidden], #ctop .tsel[hidden] { display: none !important; }
   /* Word bank */
   .ccard .opts .optw { font-family: var(--serif); font-size: 15px; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; margin-left: 5px; background: #fff; cursor: pointer; }
   .ccard .opts .optw.on { border-color: var(--ink); }
@@ -451,9 +458,9 @@
     <h1 id="rcTitle">How do you want to write <span class="ink">today?</span></h1>
     <div class="rooms">
       <button type="button" class="room" data-room="coach">
-        <span class="rk">Private</span><b>Write with your coach</b>
-        <p>Just you and today's prompt. The coach shows you why each edit works.</p>
-        <ul><li>The 30-day challenge</li><li>Pick what to work on</li><li>Nobody else sees it</li></ul>
+        <span class="rk">Private</span><b>The 30-day challenge</b>
+        <p>Read a classic writer, see what AI would have written instead, then write your own.</p>
+        <ul><li>Easy to hard, one card a day</li><li>Learn the moves AI can’t make</li><li>Nobody else sees it</li></ul>
       </button>
       <button type="button" class="room" data-room="live">
         <span class="rk">With readers</span><b>Go live</b>
@@ -495,7 +502,7 @@
     </div>
     <div class="step" id="stPrompt" hidden>
       <p class="kick" id="spKick"></p>
-      <figure class="rpass" id="spModel" hidden><blockquote id="spModelText"></blockquote><figcaption id="spModelCite"></figcaption><div class="mnotes" id="spModelNotes"></div></figure>
+      <figure class="rpass" id="spModel" hidden><div class="aiv"><span class="aik">What AI would write</span><p></p></div><span class="realk"></span><blockquote id="spModelText"></blockquote><figcaption id="spModelCite"></figcaption><div class="mnotes" id="spModelNotes"></div></figure>
       <div class="msgb" id="spMsg" hidden><span class="mfrom"></span><p></p></div>
       <h1 id="spPrompt"></h1>
       <p class="lede" id="spLede"></p>
@@ -510,7 +517,7 @@
     </div>
     <div class="step" id="stDone" hidden>
       <p class="kick" id="sdKick"></p>
-      <h1>One good line, done.</h1>
+      <h1>Would you put your name under this?</h1>
       <blockquote id="sdLines"></blockquote>
       <p class="wdone" id="sdWords" hidden></p>
       <div class="dots" id="sdDots"></div>
@@ -544,7 +551,7 @@
         <div class="msgb" id="dMsg" hidden><span class="mfrom"></span><p></p></div>
         <p class="dprompt" id="dPrompt"></p>
         <div class="words" id="dWords" hidden><span class="wlabel">Bonus: use one of your words</span><span class="wlist"></span></div>
-        <figure class="dmodel" id="dModel" hidden><blockquote id="dModelText"></blockquote><figcaption id="dModelCite"></figcaption><details class="mmore"><summary>About this line</summary><div class="mnotes" id="dModelNotes"></div></details></figure>
+        <figure class="dmodel" id="dModel" hidden><blockquote id="dModelText"></blockquote><figcaption id="dModelCite"></figcaption><details class="mmore"><summary>About this line</summary><div class="aiv"><span class="aik">What AI would write</span><p></p></div><div class="mnotes" id="dModelNotes"></div></details></figure>
         <div class="dweek" id="dWeek"></div>
         <div class="dtwist" id="dTwist" hidden><span class="dtag">Level up</span><p id="dTwistText"></p></div>
         <div class="dacts"><button type="button" class="pill" id="dUnlock">My line's ready: unlock the twist</button><button type="button" class="pill fix" id="dDone" hidden>Finish today</button><span class="dhint" id="dHint" role="status"></span></div>
@@ -1407,6 +1414,10 @@ function fillModel(fig, txt, cite, model) {
   txt.textContent = model.text;
   cite.textContent = "";
   cite.append(`${model.author}, `, Object.assign(document.createElement("i"), { textContent: model.work }), ` (${model.year})`);
+  const aiv = fig.querySelector(".aiv");
+  if (aiv) { aiv.hidden = !model.ai; aiv.querySelector("p").textContent = model.ai || ""; }
+  const realk = fig.querySelector(".realk");
+  if (realk) realk.textContent = `What ${model.author.split(" ").pop()} wrote`;
   const notes = fig.querySelector(".mnotes"); if (!notes) return;
   notes.textContent = "";
   for (const [label, text] of [["Where it's from", model.from], ["Why it works", model.why], ["Try it", model.try]]) {
@@ -1517,7 +1528,7 @@ function openPrompt() {
   $("spPrompt").textContent = dd.prompt;
   const gs = chosenGoals();
   fillModel($("spModel"), $("spModelText"), $("spModelCite"), dd.model);
-  $("spLede").textContent = (dd.model ? "Borrow the move, tell your own story. " : (dd.starts && dd.starts.length ? "We’ve written the first few words for you. Keep them, change them, or delete them. " : "Take your time, and no wrong answers. ")) + `Your coach is watching for: ${goalNames(gs)}.`;
+  $("spLede").textContent = dd.model ? "Read both versions and notice the move. Then write your own: about 15 minutes, and no wrong answers." : "Take your time: about 15 minutes, and no wrong answers.";
   showStep("stPrompt");
 }
 // Starters: open the page with the first few words already written, so starting is one tap.
@@ -1556,8 +1567,8 @@ tItems.forEach((x) => x.addEventListener("change", () => {
 $("cbCheck").addEventListener("click", () => coachGo.click());
 $("cbNext").addEventListener("click", () => {
   if (!ch.unlocked[ch.day]) {
-    if (sheet.value.trim().length < 15 || isStarterOnly(sheet.value)) { coachStatus.textContent = "Write your line first."; sheet.focus(); return; }
-    const open = visible().filter((c) => c.goal !== "voice").length;
+    if (sheet.value.trim().length < 15 || isStarterOnly(sheet.value)) { coachStatus.textContent = "Write your piece first."; sheet.focus(); return; }
+    const open = COACH_ON ? visible().filter((c) => c.goal !== "voice").length : 0;
     if (open) { coachStatus.textContent = `Your coach has ${open} note${open > 1 ? "s" : ""} left. Fix or keep ${open > 1 ? "them" : "it"} first.`; return; }
     ch.unlocked[ch.day] = true; saveCh(); track("level_up_unlocked", { day: ch.day + 1 });
     coach = []; closeCard(); coachStatus.textContent = "";
@@ -1588,6 +1599,7 @@ function startFlow() {
   updateBar();
   let asked = false, trained = false;
   try { asked = localStorage.getItem("stage-coach-lang-asked") === "1"; trained = localStorage.getItem("stage-coach-trained") === "1"; } catch {}
+  if (!COACH_ON) { openPrompt(); return; }
   if (!asked) openLang(); else if (trained) openPrompt(); else openTrain();
 }
 
@@ -1621,6 +1633,9 @@ $("tLangChange").addEventListener("click", (e) => { e.stopPropagation(); openMen
 updateLangName();
 
 // ---- Two rooms: choose before writing. Coach room = private, challenge + coach. Live room = readers, no AI.
+// The coach is switched off in the daily challenge: the card, the passage and the level-up do the teaching.
+const COACH_ON = false;
+if (!COACH_ON) { $("cbCheck").hidden = true; $("spTrain").hidden = true; document.querySelector("#ctop .tsel").hidden = true; }
 const roomChoice = $("roomChoice"), switchRoom = $("switchRoom");
 let curRoom = "", liveText = "";
 // The live room opens last, once there are enough writers and readers. Until then it only runs on
