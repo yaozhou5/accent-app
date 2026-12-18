@@ -1305,12 +1305,19 @@ function catchWords() {
   fillWords($("dWords"));
 }
 const saveCh = () => { try { localStorage.setItem("stage-challenge", JSON.stringify(ch)); } catch {} };
+// Set when the page moves to a new day on load: the box still holds yesterday's draft, so setDay must not save it under the new day.
+let freshDay = false;
 // Returning writer: fire once per visit on a new calendar day, after at least one finished day.
 (() => {
   const today = new Date().toLocaleDateString("en-CA");
   if (ch.lastSeen && ch.lastSeen !== today && ch.done.length) {
     const gap = Math.round((Date.parse(today) - Date.parse(ch.lastSeen)) / 864e5);
     track("challenge_returned", { days_done: ch.done.length, days_since_last: gap });
+  }
+  // A new calendar day after finishing a day: open on the next unfinished day, not yesterday's.
+  if (ch.lastSeen && ch.lastSeen !== today && ch.done.includes(ch.day)) {
+    const nx = DAYS.findIndex((_, i) => i > ch.day && !ch.done.includes(i));
+    if (nx > -1) { ch.day = nx; freshDay = true; }
   }
   ch.lastSeen = today; saveCh();
 })();
@@ -1349,7 +1356,7 @@ function loadText(t) {
   sheet.value = t; sheet.dispatchEvent(new Event("input"));
 }
 function setDay(n) {
-  ch.texts[ch.day] = sheet.value;
+  if (freshDay) freshDay = false; else ch.texts[ch.day] = sheet.value;
   ch.day = Math.max(0, Math.min(DAYS.length - 1, n));
   loadText(ch.texts[ch.day] || "");
   coach = []; closeCard(); coachStatus.textContent = "";
@@ -1911,7 +1918,8 @@ addEventListener("resize", () => { grow(); draw(); });
 await bus.ready;
 try {
   const saved = localStorage.getItem(draftKey);
-  if (saved && !sheet.value) {
+  // The 30-day challenge keeps its own text per day (ch.texts), so the general draft never fills it.
+  if (saved && !sheet.value && !ch.on) {
     sheet.value = saved; prev = saved; ids = saved.split("\n").map(() => newLineId());
     const ses = JSON.parse(localStorage.getItem(sessionKey) || "null");
     if (ses && Array.isArray(ses.ids) && ses.ids.length === ids.length) {
