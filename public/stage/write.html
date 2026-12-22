@@ -564,6 +564,14 @@
       <p class="lede" id="sdNext" style="margin-top:18px"></p>
       <div class="acts"><button type="button" class="pill go" id="sdGo">Preview tomorrow</button><button type="button" class="link" id="sdBack">Back to today's page</button><a class="link" href="/stage/piece">Write this week's full piece →</a></div>
     </div>
+    <div class="step" id="stLock" hidden>
+      <p class="kick">Day 4 of 30</p>
+      <h1>That's your three free days.</h1>
+      <p class="lede">Unlock the other 27 days, with the coach on every line, for €29. Payments aren't open yet: leave your email and we'll send you the link to unlock. Your lines so far stay saved here.</p>
+      <form id="lkForm" novalidate><div class="acts" style="margin-top:0"><input id="lkEmail" type="email" placeholder="your@email.com" autocomplete="email" required style="font:inherit;font-size:15px;padding:10px 14px;border:1px solid var(--ink);border-radius:999px;background:var(--paper);color:var(--ink);min-width:240px"><button type="submit" class="pill go">Unlock for €29</button></div></form>
+      <p class="err" id="lkMsg" role="status"></p>
+      <div class="acts"><button type="button" class="link" id="lkBack">Back to day 3</button></div>
+    </div>
   </section>
   <div class="ctop" id="ctop" aria-label="Today's settings">
     <div class="tsel">
@@ -1355,7 +1363,13 @@ function renderDay() {
 function loadText(t) {
   sheet.value = t; sheet.dispatchEvent(new Event("input"));
 }
+// Days 1-3 are free. From day 4 the challenge asks to unlock (€29). No payments yet, so this is a pay-intent check.
+const FREE_DAYS = 3;
+const isPaid = () => { try { return localStorage.getItem("stage-paid") === "1"; } catch { return false; } };
+let lockPending = false;
+function showLock() { $("lkMsg").textContent = ""; showStep("stLock"); track("unlock_shown", { days_done: ch.done.length }); }
 function setDay(n) {
+  if (n >= FREE_DAYS && !isPaid()) { if (ch.day >= FREE_DAYS) { ch.day = FREE_DAYS - 1; saveCh(); renderDay(); } lockPending = true; showLock(); return; }
   if (freshDay) freshDay = false; else ch.texts[ch.day] = sheet.value;
   ch.day = Math.max(0, Math.min(DAYS.length - 1, n));
   loadText(ch.texts[ch.day] || "");
@@ -1573,6 +1587,7 @@ $("drGo").addEventListener("click", () => {
 $("drAgain").addEventListener("click", () => { ch.redraw[ch.day] = true; saveCh(); dealCards(true); });
 
 function openPrompt() {
+  if (!isPaid() && (lockPending || ch.day >= FREE_DAYS)) { if (ch.day >= FREE_DAYS) { ch.day = FREE_DAYS - 1; saveCh(); renderDay(); } return showLock(); }
   if (needsDraw()) return openDraw();
   const dd = dayData();
   $("spKick").textContent = `Day ${ch.day + 1} of 30 · ${WEEKS[dd.week].name}`;
@@ -1717,13 +1732,26 @@ $("cbNext").addEventListener("click", () => {
   const dots = $("sdDots"); dots.textContent = "";
   DAYS.forEach((_, i) => { const d = document.createElement("span"); if (ch.done.includes(i)) d.className = "done"; d.title = `Day ${i + 1}`; dots.append(d); });
   const last = ch.day >= DAYS.length - 1;
-  $("sdNext").textContent = last ? "That's 30 days. Your book is ready to make." : `${ch.done.length} of 30 done. Day ${ch.day + 2} opens tomorrow.`;
+  $("sdNext").textContent = last ? "That's 30 days. Your book is ready to make." : (ch.day + 1 >= FREE_DAYS && !isPaid() ? `${ch.done.length} of 30 done. That's your three free days. Unlock the other 27 for €29.` : `${ch.done.length} of 30 done. Day ${ch.day + 2} opens tomorrow.`);
   $("sdGo").hidden = last;
   setStep(3);
   showStep("stDone");
 });
 $("stwGo").addEventListener("click", () => { showStep(null); renderDay(); updateBar(); sheet.focus(); sheet.setSelectionRange(sheet.value.length, sheet.value.length); });
-$("sdGo").addEventListener("click", () => { setDay(ch.day + 1); updateBar(); openPrompt(); });
+$("sdGo").addEventListener("click", () => { if (ch.day + 1 >= FREE_DAYS && !isPaid()) { showLock(); return; } setDay(ch.day + 1); updateBar(); openPrompt(); });
+$("lkBack").addEventListener("click", () => { lockPending = false; showStep(null); renderDay(); updateBar(); });
+$("lkForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = $("lkEmail").value.trim(), msg = $("lkMsg");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = "That email doesn't look right."; return; }
+  msg.style.color = ""; msg.textContent = "Saving…";
+  try {
+    const r = await fetch("/api/challenge-unlock", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
+    if (!r.ok) throw new Error(r.status);
+    track("unlock_requested", { days_done: ch.done.length });
+    msg.style.color = "var(--ink)"; msg.textContent = "Thank you. We'll email you the link to unlock days 4 to 30.";
+  } catch { msg.textContent = "That didn't save. Please try again."; }
+});
 $("sdBack").addEventListener("click", () => { showStep(null); renderDay(); });
 function startFlow() {
   updateBar();
