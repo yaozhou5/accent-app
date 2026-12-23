@@ -12,7 +12,7 @@ export function roomDay(d = new Date()): string {
 
 // The browser keeps a random key; we only ever store its hash.
 export function authorHash(key: unknown): string | null {
-  if (typeof key !== "string" || key.length < 16 || key.length > 100) return null;
+  if (typeof key !== "string" || key.length < 8 || key.length > 100) return null;
   return createHash("sha256").update("room:" + key).digest("hex");
 }
 
@@ -54,4 +54,12 @@ export function roomLimit(key: string, max: number): boolean {
   if (e.n >= max) return false;
   e.n++;
   return true;
+}
+
+// Monday of the current week (Amsterdam), for the weekly leaderboard.
+export function weekStart(d = new Date()): string {
+  const day = new Date(roomDay(d) + "T12:00:00Z");
+  const dow = (day.getUTCDay() + 6) % 7; // Monday = 0
+  day.setUTCDate(day.getUTCDate() - dow);
+  return day.toISOString().slice(0, 10);
 }

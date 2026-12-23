@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
     const sugg = ids.length
       ? await db
           .from("room_suggestions")
-          .select("id, post_id, name, word_index, word, suggestion, used, author_hash, created_at")
+          .select("id, post_id, name, kind, word_index, word, suggestion, used, author_hash, created_at")
           .in("post_id", ids)
           .eq("hidden", false)
           .order("created_at", { ascending: true })
@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
       mine: !!me && p.author_hash === me,
       suggestions: (sugg.data ?? [])
         .filter((s) => s.post_id === p.id)
-        .map((s) => ({ id: s.id, name: s.name, i: s.word_index, word: s.word, suggestion: s.suggestion, used: s.used, mine: !!me && s.author_hash === me })),
+        .map((s) => ({ id: s.id, name: s.name, kind: s.kind ?? "word", i: s.word_index, word: s.word, suggestion: s.suggestion, used: s.used, mine: !!me && s.author_hash === me })),
     }));
     return NextResponse.json({ day, posts: out }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
