@@ -63,3 +63,11 @@ export function weekStart(d = new Date()): string {
   day.setUTCDate(day.getUTCDate() - dow);
   return day.toISOString().slice(0, 10);
 }
+
+// Free posts per writer (new pieces, all time; edits and feedback are always free).
+// Off during the WeChat beta (Yao, 23 Dec). To switch it on, set ROOM_FREE_POSTS in Vercel,
+// e.g. 3; people past it see a "keep me posted" email form (tag "Writing room unlimited").
+export function freePosts(): number {
+  const n = Number(process.env.ROOM_FREE_POSTS ?? 0);
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+}

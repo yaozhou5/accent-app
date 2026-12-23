@@ -1,6 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getClientIp } from "@/lib/rate-limit";
-import { authorHash, cleanName, roomClient, roomDay, roomEnvironment, roomLimit } from "@/lib/room";
+import { authorHash, cleanName, freePosts, roomClient, roomDay, roomEnvironment, roomLimit } from "@/lib/room";
+
+// How many new pieces this writer may still post for free (null = no limit).
+async function freeLeft(db: ReturnType<typeof roomClient>, hash: string): Promise<number | null> {
+  const limit = freePosts();
+  if (!limit) return null;
+  const { count, error } = await db.from("room_posts").select("id", { count: "exact", head: true }).eq("environment", roomEnvironment()).eq("author_hash", hash);
+  if (error) throw error;
+  return Math.max(0, limit - (count ?? 0));
+}
 
 const DAYS_SHOWN = 7;
 const MAX_LEN = 10000;
@@ -41,7 +50,8 @@ export async function GET(request: NextRequest) {
         .filter((s) => s.post_id === p.id)
         .map((s) => ({ id: s.id, name: s.name, kind: s.kind ?? "word", i: s.word_index, word: s.word, suggestion: s.suggestion, used: s.used, mine: !!me && s.author_hash === me })),
     }));
-    return NextResponse.json({ day, posts: out }, { headers: { "Cache-Control": "no-store" } });
+    const free_left = me ? await freeLeft(db, me) : freePosts() || null;
+    return NextResponse.json({ day, posts: out, free_left, free_total: freePosts() || null }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Room GET:", error);
     return NextResponse.json({ error: "load_failed" }, { status: 500 });
@@ -78,6 +88,8 @@ export async function POST(request: NextRequest) {
       if (!res.data) return NextResponse.json({ error: "not_yours" }, { status: 403 });
       return NextResponse.json({ ok: true, id: res.data.id });
     }
+    const left = await freeLeft(db, hash);
+    if (left === 0) return NextResponse.json({ error: "limit", free_total: freePosts() }, { status: 402 });
     const res = await db
       .from("room_posts")
       .insert({ environment: roomEnvironment(), day: roomDay(), author_hash: hash, name: cleanName(body.name), body: text })

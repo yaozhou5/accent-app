@@ -125,6 +125,14 @@
     </div>
   </form>
   <p class="msg" id="msg" role="status"></p>
+  <p class="note" id="freeNote" hidden></p>
+  <section class="panel" id="limitPanel" hidden style="margin-top:14px">
+    <p class="kick" style="margin:0 0 8px">Free posts used</p>
+    <h1 style="font-size:22px;margin-bottom:8px" id="limitTitle">You've shared your free pieces.</h1>
+    <p class="note" style="margin:0 0 12px">Sharing more pieces will be part of a paid plan. Payments aren't open yet: leave your email and we'll let you know when they are. You can still edit your pieces, read everyone's, and give feedback.</p>
+    <form class="row" id="limitForm" novalidate><input id="limitEmail" type="email" placeholder="your@email.com" autocomplete="email"><button class="btn" type="submit">Keep me posted</button></form>
+    <p class="msg" id="limitMsg" role="status"></p>
+  </section>
   <p class="note" id="editNote" hidden>Editing your piece. <button class="ghost" type="button" id="cancelEdit">Cancel</button></p>
   <p class="note">Only the name you pick shows. All feedback here comes from people, not AI. Tap any word in someone's lines to suggest a better one or say what you think.</p>
 
@@ -192,7 +200,7 @@ streak();
 
 // Words: the non-space tokens of a post. Must match tokens() in lib/room.ts.
 const CORE = /^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u;
-let posts = [], peek = false, open = null; // open = { id, i }
+let posts = [], peek = false, open = null, freeLeft = null, freeTotal = null; // open = { id, i }
 
 async function load() {
   try {
@@ -201,6 +209,7 @@ async function load() {
     const d = await r.json();
     if (d.day && d.day !== day) { day = d.day; streak(); }
     posts = d.posts || [];
+    freeLeft = d.free_left ?? null; freeTotal = d.free_total ?? null; showFree();
     render();
   } catch { if (!posts.length) $("posts").innerHTML = '<p class="empty">The room didn\'t load. Try again in a moment.</p>'; }
 }
@@ -333,13 +342,34 @@ function feedbackForm(p) {
   return f;
 }
 
+// Free posts: shown under the box; at zero, posting a new piece shows the "keep me posted" panel.
+function showFree() {
+  const n = $("freeNote");
+  if (freeLeft == null || editing) { n.hidden = true; return; }
+  n.hidden = false;
+  n.textContent = freeLeft > 0 ? `${freeLeft} of ${freeTotal} free post${freeTotal === 1 ? "" : "s"} left. Editing, reading and feedback are always free.` : `You've used your ${freeTotal} free posts. You can still edit, read and give feedback.`;
+}
+function showLimit() { $("limitTitle").textContent = `You've shared your ${freeTotal || 3} free pieces.`; $("limitPanel").hidden = false; $("limitPanel").scrollIntoView({ behavior: "smooth", block: "center" }); }
+$("limitForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = $("limitEmail").value.trim(), msg = $("limitMsg");
+  msg.style.color = "";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = "That email doesn't look right."; return; }
+  msg.textContent = "Saving…";
+  try {
+    const r = await fetch("/api/room/unlock", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
+    if (!r.ok) throw new Error(r.status);
+    msg.style.color = "var(--ink)"; msg.textContent = "Thank you. We'll email you when you can share more.";
+  } catch { msg.textContent = "That didn't save. Please try again."; }
+});
+
 // Editing your own piece.
 let editing = null;
 function startEdit(p) {
-  editing = p.id; $("text").value = p.body; $("postBtn").textContent = "Save changes"; $("editNote").hidden = false;
+  editing = p.id; $("text").value = p.body; $("postBtn").textContent = "Save changes"; $("editNote").hidden = false; $("limitPanel").hidden = true; showFree();
   show("today"); $("text").focus(); window.scrollTo({ top: $("compose").offsetTop - 20, behavior: "smooth" });
 }
-function stopEdit() { editing = null; $("text").value = ""; $("postBtn").textContent = "Post"; $("editNote").hidden = true; }
+function stopEdit() { editing = null; $("text").value = ""; $("postBtn").textContent = "Post"; $("editNote").hidden = true; showFree(); }
 $("cancelEdit").onclick = stopEdit;
 
 // ---- Drop or pick a document: Word (.docx) or text. The text goes into the box to check before posting.
@@ -462,6 +492,7 @@ $("compose").addEventListener("submit", async (e) => {
   const text = $("text").value.trim(), msg = $("msg");
   msg.style.color = "";
   if (text.length < 3) { msg.textContent = "Write a line first."; $("text").focus(); return; }
+  if (!editing && freeLeft === 0) { msg.textContent = ""; showLimit(); return; }
   store.set("room-name", $("name").value.trim());
   $("postBtn").disabled = true; msg.textContent = "Posting…";
   try {
@@ -471,7 +502,7 @@ $("compose").addEventListener("submit", async (e) => {
     if (!store.get("room-code-shown")) { store.set("room-code-shown", "1"); showCode(); }
     stopEdit();
     await load();
-  } catch (x) { msg.textContent = String(x.message) === "one_per_day" ? "One piece a day for now. Tap Edit on today's piece to change it." : "That didn't post. Try again."; }
+  } catch (x) { if (String(x.message) === "limit") { msg.textContent = ""; freeLeft = 0; showFree(); showLimit(); } else msg.textContent = String(x.message) === "one_per_day" ? "One piece a day for now. Tap Edit on today's piece to change it." : "That didn't post. Try again."; }
   $("postBtn").disabled = false;
 });
 $("peek").addEventListener("click", () => { peek = true; render(); });
