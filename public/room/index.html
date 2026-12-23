@@ -166,7 +166,19 @@
 <script src="/room/qrcode.js"></script>
 <script type="module">
 const $ = (id) => document.getElementById(id);
-const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+// /room?demo fills the room with sample writers, in this browser only (public/room/demo.js).
+const DEMO = new URLSearchParams(location.search).has("demo");
+if (DEMO) await import("/room/demo.js");
+const PFX = DEMO ? "demo-" : "";
+const store = { get: (k) => { try { return localStorage.getItem(PFX + k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(PFX + k, v); } catch {} } };
+if (DEMO) {
+  const b = document.createElement("p"); b.className = "note";
+  b.style.cssText = "margin:-14px 0 22px;padding:8px 12px;border:1px dashed var(--line);border-radius:10px";
+  b.textContent = "Demo: these writers and their feedback are samples, and nothing you do here is saved. Open /room without ?demo for the real room.";
+  document.querySelector(".tabs").after(b);
+  if (!store.get("room-name")) store.set("room-name", "Shay");
+  store.set("room-code-shown", "1");
+}
 
 // Anonymous writer: a random key in this browser. The server only keeps its hash.
 // Your personal code, like "quiet-heron-4821": it is your login. Typed or scanned (/room#code=...)
@@ -175,7 +187,7 @@ const ANIMAL = ["heron","alpaca","otter","fox","panda","owl","lynx","robin","wha
 const rnd = (n) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 const newCode = () => `${ADJ[rnd(ADJ.length)]}-${ANIMAL[rnd(ANIMAL.length)]}-${String(rnd(10000)).padStart(4, "0")}`;
 const normCode = (c) => c.trim().toLowerCase().replace(/\s+/g, "-");
-{ const m = location.hash.match(/code=([^&]+)/); if (m) { const c = normCode(decodeURIComponent(m[1])); if (c.length >= 8) { store.set("room-key", c); store.set("room-code-shown", "1"); } history.replaceState(null, "", location.pathname); } }
+{ const m = location.hash.match(/code=([^&]+)/); if (m) { const c = normCode(decodeURIComponent(m[1])); if (c.length >= 8) { store.set("room-key", c); store.set("room-code-shown", "1"); } history.replaceState(null, "", location.pathname + location.search); } }
 let key = store.get("room-key");
 if (!key) { key = newCode(); store.set("room-key", key); }
 $("name").value = store.get("room-name") || "";

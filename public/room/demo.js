@@ -1,0 +1,103 @@
+// Demo mode for the writing room: open /room?demo to see it full of sample writers.
+// Nothing here touches the database. It answers the room's /api/room calls in the browser,
+// from the sample data below, and forgets everything on reload. For Yao to preview the room
+// before her WeChat group joins; the real room (/room without ?demo) never loads this file.
+
+const today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Amsterdam" });
+const ago = (n) => { const d = new Date(today + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
+let seq = 0;
+const id = () => "demo-" + ++seq;
+const YOU = "you";
+
+// Sample writers and pieces. Words in feedback must match the piece's words at that index.
+const posts = [
+  { id: id(), a: "lin", name: "Lin", day: today, body: "This morning the canal was so quiet that I could hear the bikes before I saw them. I stood there with my coffee and felt, for the first time, that this city is also mine." },
+  { id: id(), a: "marco", name: "Marco", day: today, body: "I have been postponing this email for three days. Not because it is difficult, but because once I send it, the decision is real." },
+  { id: id(), a: "aiko", name: "Aiko", day: today, body: "My manager said my presentation was very good. I think she meant it. But in my head I only heard the one slide where I forgot the word \"forecast\"." },
+  { id: id(), a: "sofia", name: "Sofia", day: ago(1), body: "Dear landlord,\n\nThe heater in my bedroom is broken since Monday. I would be grateful if someone can come this week, because the nights are getting very cold.\n\nKind regards,\nSofia" },
+  { id: id(), a: "wei", name: "Wei", day: ago(1), body: "Learning English as an adult is like moving into a house where all the light switches are in the wrong place. You know where the light is. You just keep hitting the wall." },
+  { id: id(), a: "pedro", name: "Pedro", day: ago(2), body: "Today I explained my job to my daughter. She listened, then asked why grown-ups need so many meetings to decide one thing. I did not have a good answer." },
+  { id: id(), a: "lin", name: "Lin", day: ago(2), body: "Small win: I ordered at the bakery without switching to English when the lady switched to English first." },
+  { id: id(), a: "aiko", name: "Aiko", day: ago(3), body: "I wrote my LinkedIn summary four times today. Every version sounded like someone more confident than me pretending to be me." },
+  { id: id(), a: YOU, name: "Shay", day: ago(2), body: "The alpacas did not make a sound. They just chewed, and looked at us like we were the strange ones." },
+];
+
+const sugs = [];
+const add = (postIdx, a, name, kind, i, word, text, used = false) => sugs.push({ id: id(), post_id: posts[postIdx].id, a, name, kind, i, word, suggestion: text, used });
+add(0, "wei", "Wei", "word", 3, "canal", "gracht");
+add(0, "aiko", "Aiko", "note", -1, "", "The last line made me smile. \"Also mine\" is so simple and strong.");
+add(0, "marco", "Marco", "note", 15, "saw", "Love this detail, I could hear it too.");
+add(1, "sofia", "Sofia", "word", 2, "been", "kept");
+add(1, "lin", "Lin", "note", -1, "", "The second sentence is the whole story. Maybe end on \"real\" with no more words? You already did. Perfect.");
+add(2, "pedro", "Pedro", "word", 6, "very", "really");
+add(2, "lin", "Lin", "note", 25, "forgot", "I know this feeling exactly.");
+add(3, "marco", "Marco", "word", 7, "is", "has been");
+add(3, "wei", "Wei", "word", 17, "can", "could");
+add(3, "aiko", "Aiko", "note", -1, "", "Clear and polite. The \"because the nights are getting very cold\" makes it human.");
+add(4, "pedro", "Pedro", "note", -1, "", "This metaphor is perfect. I am stealing it for my WhatsApp status.");
+add(4, "sofia", "Sofia", "word", 30, "hitting", "walking into");
+add(5, "aiko", "Aiko", "note", -1, "", "Your daughter is a better consultant than all of us.");
+add(7, "lin", "Lin", "note", 14, "confident", "Maybe that person IS you, on a good day?");
+add(8, "lin", "Lin", "word", 6, "sound", "noise");
+add(8, "marco", "Marco", "note", -1, "", "\"Like we were the strange ones\" is a great last line.");
+// Feedback "you" gave others, for the leaderboard.
+add(4, YOU, "Shay", "note", -1, "", "Yes! And sometimes the switch turns on the wrong room.");
+add(6, YOU, "Shay", "note", -1, "", "This counts as a big win.");
+
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+const tokens = (t) => t.split(/\s+/).filter(Boolean);
+const CORE = /^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u;
+const recent = () => posts.filter((p) => p.day >= ago(6)).sort((x, y) => (x.day < y.day ? 1 : x.day > y.day ? -1 : 0));
+function weekStart() { const d = new Date(today + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); }
+function rank(rows, since) {
+  const by = new Map();
+  for (const r of rows) { if (since && r.at < since) continue; const e = by.get(r.a) || { name: r.name, n: 0 }; e.n++; by.set(r.a, e); }
+  return [...by.entries()].map(([a, e]) => ({ name: e.name, n: e.n, you: a === YOU })).sort((x, y) => y.n - x.n).slice(0, 10);
+}
+
+const realFetch = window.fetch.bind(window);
+window.fetch = async (input, init = {}) => {
+  const url = new URL(typeof input === "string" ? input : input.url, location.href);
+  if (!url.pathname.startsWith("/api/room")) return realFetch(input, init);
+  const body = init.body && typeof init.body === "string" ? JSON.parse(init.body) : {};
+  const p = url.pathname;
+  if (p === "/api/room" && (init.method || "GET") === "GET") {
+    return json({ day: today, free_left: null, free_total: null, posts: recent().map((x) => ({ id: x.id, day: x.day, name: x.name, body: x.body, mine: x.a === YOU,
+      suggestions: sugs.filter((s) => s.post_id === x.id).map((s) => ({ id: s.id, name: s.name, kind: s.kind, i: s.i, word: s.word, suggestion: s.suggestion, used: s.used, mine: s.a === YOU })) })) });
+  }
+  if (p === "/api/room") {
+    if (body.id) { const x = posts.find((q) => q.id === body.id && q.a === YOU); if (!x) return json({ error: "not_yours" }, 403); x.body = body.text; return json({ ok: true, id: x.id }); }
+    const x = { id: id(), a: YOU, name: (body.name || "").trim() || "Shay", day: today, body: body.text };
+    posts.push(x); return json({ ok: true, id: x.id });
+  }
+  if (p === "/api/room/suggest") {
+    const x = posts.find((q) => q.id === body.post_id); if (!x) return json({ error: "not_found" }, 404);
+    const word = body.i >= 0 ? ((tokens(x.body)[body.i] || "").match(CORE) || [])[2] || "" : "";
+    if (body.kind !== "note") { const old = sugs.findIndex((s) => s.post_id === x.id && s.a === YOU && s.i === body.i && s.kind === "word"); if (old >= 0) sugs.splice(old, 1); }
+    sugs.push({ id: id(), post_id: x.id, a: YOU, name: (body.name || "").trim() || "Shay", kind: body.kind === "note" ? "note" : "word", i: body.i, word, suggestion: body.suggestion, used: false });
+    return json({ ok: true });
+  }
+  if (p === "/api/room/use") {
+    const s = sugs.find((q) => q.id === body.suggestion_id); const x = s && posts.find((q) => q.id === s.post_id);
+    if (!x) return json({ error: "not_found" }, 404);
+    let i = -1, done = false;
+    x.body = x.body.replace(/\S+/g, (tok) => { i++; if (i !== s.i) return tok; const m = tok.match(CORE); if (!m || m[2] !== s.word) return tok; done = true; return m[1] + s.suggestion + m[3]; });
+    if (!done) return json({ error: "changed" }, 409);
+    s.used = true; return json({ ok: true, body: x.body });
+  }
+  if (p === "/api/room/me") {
+    const mine = posts.filter((x) => x.a === YOU).sort((x, y) => (x.day < y.day ? 1 : -1));
+    return json({ found: true, name: "Shay", days: new Set(mine.map((x) => x.day)).size, edits_given: sugs.filter((s) => s.a === YOU).length,
+      posts: mine.map((x) => ({ day: x.day, body: x.body, feedback: sugs.filter((s) => s.post_id === x.id).map((s) => ({ name: s.name, kind: s.kind, i: s.i, word: s.word, text: s.suggestion, used: s.used })) })) });
+  }
+  if (p === "/api/room/board") {
+    const seen = new Set();
+    const w = posts.filter((x) => { const k = x.a + x.day; if (seen.has(k)) return false; seen.add(k); return true; }).map((x) => ({ a: x.a, name: x.name, at: x.day }));
+    const e = sugs.map((s) => ({ a: s.a, name: s.name, at: today }));
+    const since = weekStart();
+    return json({ week_start: since, week: { writers: rank(w, since), editors: rank(e, since) }, all: { writers: rank(w), editors: rank(e) } });
+  }
+  if (p === "/api/room/unlock") return json({ ok: true });
+  // Screenshots, PDFs and links still go to the real reader.
+  return realFetch(input, init);
+};
