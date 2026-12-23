@@ -32,7 +32,11 @@ export async function GET(request: NextRequest) {
       .eq("hidden", false)
       .limit(50000);
     if (edits.error) throw edits.error;
-    const p: Row[] = (posts.data ?? []).map((r) => ({ author_hash: r.author_hash, name: r.name, at: String(r.day) }));
+    // Days written, not pieces: several pieces on one day count once.
+    const seen = new Set<string>();
+    const p: Row[] = (posts.data ?? [])
+      .filter((r) => { const k = r.author_hash + "|" + r.day; if (seen.has(k)) return false; seen.add(k); return true; })
+      .map((r) => ({ author_hash: r.author_hash, name: r.name, at: String(r.day) }));
     const e: Row[] = (edits.data ?? []).map((r) => ({ author_hash: r.author_hash, name: r.name, at: String(r.created_at) }));
     const since = weekStart();
     return NextResponse.json(

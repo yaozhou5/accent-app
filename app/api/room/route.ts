@@ -2,8 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { getClientIp } from "@/lib/rate-limit";
 import { authorHash, cleanName, roomClient, roomDay, roomEnvironment, roomLimit } from "@/lib/room";
 
-// GET: today's posts (with suggestions). The caller's key, if sent, marks their own post.
-// POST: write or rewrite today's post.
+const DAYS_SHOWN = 7;
+const MAX_LEN = 10000;
+
+// GET: the last 7 days of posts, newest first (with feedback). The caller's key, if sent, marks their own.
+// POST: add a piece, or edit your own (send its id). Free writing: no prompt.
 export async function GET(request: NextRequest) {
   const me = authorHash(request.nextUrl.searchParams.get("key"));
   const day = roomDay();
@@ -11,11 +14,11 @@ export async function GET(request: NextRequest) {
     const db = roomClient();
     const posts = await db
       .from("room_posts")
-      .select("id, name, body, author_hash, created_at")
+      .select("id, day, name, body, author_hash, created_at")
       .eq("environment", roomEnvironment())
-      .eq("day", day)
+      .gte("day", since(day))
       .eq("hidden", false)
-      .order("created_at", { ascending: true })
+      .order("created_at", { ascending: false })
       .limit(300);
     if (posts.error) throw posts.error;
     const ids = (posts.data ?? []).map((p) => p.id);
@@ -30,6 +33,7 @@ export async function GET(request: NextRequest) {
     if (sugg.error) throw sugg.error;
     const out = (posts.data ?? []).map((p) => ({
       id: p.id,
+      day: p.day,
       name: p.name,
       body: p.body,
       mine: !!me && p.author_hash === me,
@@ -44,6 +48,12 @@ export async function GET(request: NextRequest) {
   }
 }
 
+function since(day: string): string {
+  const d = new Date(day + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() - (DAYS_SHOWN - 1));
+  return d.toISOString().slice(0, 10);
+}
+
 export async function POST(request: NextRequest) {
   if (!roomLimit("post:" + getClientIp(request), 20)) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   let body: Record<string, unknown>;
@@ -51,17 +61,30 @@ export async function POST(request: NextRequest) {
   const hash = authorHash(body.key);
   const text = typeof body.text === "string" ? body.text.replace(/\r/g, "").trim() : "";
   if (!hash) return NextResponse.json({ error: "bad_key" }, { status: 400 });
-  if (text.length < 3 || text.length > 1200) return NextResponse.json({ error: "length" }, { status: 400 });
+  if (text.length < 3 || text.length > MAX_LEN) return NextResponse.json({ error: "length" }, { status: 400 });
+  const id = typeof body.id === "string" ? body.id : "";
   try {
     const db = roomClient();
+    if (id) {
+      // Edit your own piece.
+      const res = await db
+        .from("room_posts")
+        .update({ body: text, name: cleanName(body.name), updated_at: new Date().toISOString() })
+        .eq("id", id)
+        .eq("author_hash", hash)
+        .select("id")
+        .maybeSingle();
+      if (res.error) throw res.error;
+      if (!res.data) return NextResponse.json({ error: "not_yours" }, { status: 403 });
+      return NextResponse.json({ ok: true, id: res.data.id });
+    }
     const res = await db
       .from("room_posts")
-      .upsert(
-        { environment: roomEnvironment(), day: roomDay(), author_hash: hash, name: cleanName(body.name), body: text, updated_at: new Date().toISOString() },
-        { onConflict: "environment,day,author_hash" }
-      )
+      .insert({ environment: roomEnvironment(), day: roomDay(), author_hash: hash, name: cleanName(body.name), body: text })
       .select("id")
       .single();
+    // Until migration 20261223000002 runs, the database allows one piece per person per day.
+    if (res.error?.code === "23505") return NextResponse.json({ error: "one_per_day" }, { status: 409 });
     if (res.error) throw res.error;
     return NextResponse.json({ ok: true, id: res.data.id });
   } catch (error) {

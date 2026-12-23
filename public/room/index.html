@@ -79,6 +79,10 @@
   .board li span { color: var(--dim); font-size: 13px; }
   .board li.you { font-weight: 500; }
   .hist { border-top: 1px solid var(--line); padding: 16px 0; }
+  .compose { position: relative; }
+  .compose.over { border-color: var(--ink); background: #fbfaf6; }
+  .drop { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; border-radius: 12px; background: rgba(251,250,246,.92); font-family: var(--serif); font-size: 20px; pointer-events: none; }
+  .post .edit { margin-left: 8px; }
   .hist .hp { font-size: 13px; color: var(--dim); margin: 2px 0 8px; }
   .foot { margin-top: 50px; font-size: 12.5px; color: var(--dim); line-height: 1.6; }
 </style>
@@ -108,21 +112,23 @@
   </section>
 
   <section id="vToday">
-  <p class="kick" id="kick">Today's prompt</p>
-  <h1 id="prompt">Loading today's prompt…</h1>
-  <figure class="model" id="model" hidden><q id="modelText"></q><cite id="modelCite"></cite></figure>
+  <p class="kick">Share your writing</p>
+  <h1>What are you working on?</h1>
 
   <form class="compose" id="compose" novalidate>
-    <textarea id="text" placeholder="Write your lines here. Two sentences is plenty." aria-label="Your writing" maxlength="1200"></textarea>
+    <textarea id="text" placeholder="Write here, paste your text or a Substack or X link, or drop in a screenshot, PDF or Word file. A line or a whole piece." aria-label="Your writing" maxlength="10000"></textarea>
+    <p class="drop" id="dropHint" hidden>Drop your document here</p>
     <div class="crow">
       <label for="name">Post as</label><input id="name" maxlength="30" placeholder="Pick a name" autocomplete="off">
+      <label class="ghost" for="file" style="cursor:pointer">Add a document</label><input type="file" id="file" accept=".docx,.txt,.md,.pdf,text/plain,application/pdf,image/*" hidden>
       <button class="btn" id="postBtn" type="submit">Post</button>
     </div>
   </form>
   <p class="msg" id="msg" role="status"></p>
-  <p class="note">Only the name you pick shows. No AI in this room: people only. Tap any word in someone's lines to suggest a better one or say what you think.</p>
+  <p class="note" id="editNote" hidden>Editing your piece. <button class="ghost" type="button" id="cancelEdit">Cancel</button></p>
+  <p class="note">Only the name you pick shows. All feedback here comes from people, not AI. Tap any word in someone's lines to suggest a better one or say what you think.</p>
 
-  <div class="feedh"><p class="kick" style="margin:0">Today's lines</p><span class="note" style="margin:0" id="streak"></span></div>
+  <div class="feedh"><p class="kick" style="margin:0">This week's writing</p><span class="note" style="margin:0" id="streak"></span></div>
   <div class="feed locked" id="feed">
     <div class="gate" id="gate"><p>Post your own lines to read everyone's.<br><button class="ghost" id="peek" type="button">Just read today</button></p></div>
     <div id="posts"></div>
@@ -146,12 +152,11 @@
     <p class="note">Everyone who shows up counts. The names are the ones people picked.</p>
   </section>
 
-  <p class="foot">Feedback here is about the writing: a word that's stronger, a line that's unclear, a phrase you loved. Not about whether someone is right.</p>
+  <p class="foot">You can bring in Word, PDF and text files, screenshots and photos, and links to Substack and X posts. Text in screenshots, photos and PDFs is read automatically; the feedback is always from people. Feedback here is about the writing: a word that's stronger, a line that's unclear, a phrase you loved. Not about whether someone is right.</p>
 </div>
 
 <script src="/room/qrcode.js"></script>
 <script type="module">
-import { DAYS } from "/stage/challenge.js";
 const $ = (id) => document.getElementById(id);
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 
@@ -167,19 +172,7 @@ let key = store.get("room-key");
 if (!key) { key = newCode(); store.set("room-key", key); }
 $("name").value = store.get("room-name") || "";
 
-// Everyone gets the same prompt on the same day (Amsterdam time).
-const POOL = DAYS.filter((d) => d.model && !d.msg);
 let day = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Amsterdam" });
-function showPrompt() {
-  const n = Math.round((Date.parse(day) - Date.parse("2026-12-21")) / 864e5);
-  const d = POOL[((n % POOL.length) + POOL.length) % POOL.length];
-  const nice = new Date(day + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long" });
-  $("kick").textContent = `Today's prompt · ${nice}`;
-  $("prompt").textContent = d.prompt;
-  $("model").hidden = !d.model;
-  if (d.model) { $("modelText").textContent = d.model.text; $("modelCite").textContent = `${d.model.author}, ${d.model.work} (${d.model.year})`; }
-}
-showPrompt();
 
 // Gentle streak: days you posted, counted in this browser.
 function streak() {
@@ -206,7 +199,7 @@ async function load() {
     const r = await fetch("/api/room?key=" + encodeURIComponent(key), { cache: "no-store" });
     if (!r.ok) throw new Error(r.status);
     const d = await r.json();
-    if (d.day && d.day !== day) { day = d.day; showPrompt(); streak(); }
+    if (d.day && d.day !== day) { day = d.day; streak(); }
     posts = d.posts || [];
     render();
   } catch { if (!posts.length) $("posts").innerHTML = '<p class="empty">The room didn\'t load. Try again in a moment.</p>'; }
@@ -215,25 +208,27 @@ async function load() {
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
 function render() {
-  const mine = posts.find((p) => p.mine);
-  const others = posts.length - (mine ? 1 : 0);
+  const mineAny = posts.some((p) => p.mine);
+  const others = posts.filter((p) => !p.mine).length;
+  const todayPeople = new Set(posts.filter((p) => p.day === day).map((p) => p.name + (p.mine ? "*" : ""))).size;
   $("pulse").innerHTML = "";
-  const b = el("b", null, String(posts.length));
-  $("pulse").append(b, document.createTextNode(posts.length === 1 ? " person wrote today" : " people wrote today"));
-  if (mine) { markPosted(); if (!$("text").value || $("text").dataset.fromServer) { $("text").value = mine.body; $("text").dataset.fromServer = "1"; } $("postBtn").textContent = "Update"; }
-  const locked = !mine && !peek && others > 0;
+  const b = el("b", null, String(todayPeople));
+  $("pulse").append(b, document.createTextNode(todayPeople === 1 ? " person wrote today" : " people wrote today"));
+  if (posts.some((p) => p.mine && p.day === day)) markPosted();
+  const locked = !mineAny && !peek && others > 0;
   $("feed").classList.toggle("locked", locked);
   $("gate").hidden = !locked;
   const box = $("posts"); box.textContent = "";
-  if (!posts.length) { box.append(el("p", "empty", "Nobody has written yet today. Be the first.")); return; }
-  const ordered = mine ? [mine, ...posts.filter((p) => p !== mine).reverse()] : [...posts].reverse();
-  for (const p of ordered) box.append(postEl(p));
+  if (!posts.length) { box.append(el("p", "empty", "Nobody has shared anything this week yet. Be the first.")); return; }
+  for (const p of posts) box.append(postEl(p));
 }
 
 function postEl(p) {
   const wrap = el("article", "post" + (p.mine ? " mine" : ""));
   const who = el("div", "who");
-  who.append(el("b", null, p.name), document.createTextNode(p.mine ? " · you" : ""));
+  const when = p.day === day ? "today" : niceDay(p.day);
+  who.append(el("b", null, p.name), document.createTextNode((p.mine ? " · you" : "") + " · " + when));
+  if (p.mine) { const ed = el("button", "ghost edit", "Edit"); ed.type = "button"; ed.onclick = () => startEdit(p); who.append(ed); }
   const body = el("div", "body");
   const marked = new Set(p.suggestions.filter((s) => !s.used).map((s) => s.i));
   let i = -1;
@@ -276,7 +271,7 @@ function postEl(p) {
           try {
             const r = await fetch("/api/room/use", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key, suggestion_id: s.id }) });
             if (!r.ok) throw new Error(r.status);
-            $("text").value = ""; delete $("text").dataset.fromServer; await load();
+            await load();
           } catch { use.disabled = false; $("msg").textContent = "That didn't work. Try again."; }
         };
         chip.append(use);
@@ -338,7 +333,130 @@ function feedbackForm(p) {
   return f;
 }
 
-$("text").addEventListener("input", () => { delete $("text").dataset.fromServer; });
+// Editing your own piece.
+let editing = null;
+function startEdit(p) {
+  editing = p.id; $("text").value = p.body; $("postBtn").textContent = "Save changes"; $("editNote").hidden = false;
+  show("today"); $("text").focus(); window.scrollTo({ top: $("compose").offsetTop - 20, behavior: "smooth" });
+}
+function stopEdit() { editing = null; $("text").value = ""; $("postBtn").textContent = "Post"; $("editNote").hidden = true; }
+$("cancelEdit").onclick = stopEdit;
+
+// ---- Drop or pick a document: Word (.docx) or text. The text goes into the box to check before posting.
+async function unzipEntry(buf, name) {
+  const v = new DataView(buf), u8 = new Uint8Array(buf);
+  let e = buf.byteLength - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error("not a zip");
+  let off = v.getUint32(e + 16, true); const n = v.getUint16(e + 10, true);
+  for (let i = 0; i < n; i++) {
+    const method = v.getUint16(off + 10, true), size = v.getUint32(off + 20, true), nl = v.getUint16(off + 28, true), xl = v.getUint16(off + 30, true), cl = v.getUint16(off + 32, true), lh = v.getUint32(off + 42, true);
+    const fname = new TextDecoder().decode(u8.subarray(off + 46, off + 46 + nl));
+    if (fname === name) {
+      const start = lh + 30 + v.getUint16(lh + 26, true) + v.getUint16(lh + 28, true);
+      const data = u8.subarray(start, start + size);
+      if (method === 0) return new TextDecoder().decode(data);
+      const ds = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return await new Response(ds).text();
+    }
+    off += 46 + nl + xl + cl;
+  }
+  throw new Error("no document");
+}
+function docxText(xml) {
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  const paras = [];
+  for (const p of doc.getElementsByTagNameNS(W, "p")) {
+    let t = "";
+    for (const n of p.getElementsByTagNameNS("*", "*")) {
+      if (n.namespaceURI !== W) continue;
+      if (n.localName === "t") t += n.textContent; else if (n.localName === "tab") t += " "; else if (n.localName === "br") t += "\n";
+    }
+    paras.push(t.trim());
+  }
+  return paras.join("\n\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+async function readDoc(file) {
+  const msg = $("msg"); msg.style.color = "";
+  const name = file.name.toLowerCase();
+  try {
+    let text;
+    if (name.endsWith(".docx")) text = docxText(await unzipEntry(await file.arrayBuffer(), "word/document.xml"));
+    else if (name.endsWith(".txt") || name.endsWith(".md") || file.type.startsWith("text/")) text = (await file.text()).replace(/\r/g, "").trim();
+    else if (name.endsWith(".pdf") || file.type === "application/pdf" || file.type.startsWith("image/") || /\.(png|jpe?g|webp|gif|heic|heif)$/.test(name)) {
+      msg.textContent = file.type.startsWith("image/") || !name.endsWith(".pdf") ? "Reading the text in your picture…" : "Reading your PDF…";
+      const r = await readRemote(file);
+      if (!r) return;
+      text = r;
+    }
+    else if (name.endsWith(".doc") || name.endsWith(".pages")) { msg.textContent = "Save it as a Word (.docx) file first, or copy and paste the text."; return; }
+    else { msg.textContent = "That kind of file doesn't work. Try a screenshot, PDF, Word or text file, or paste the text."; return; }
+    if (!text) { msg.textContent = "That document looks empty."; return; }
+    if (text.length > 10000) { text = text.slice(0, 10000); msg.textContent = "That's long, so only the first 10,000 characters came in. Check the end before posting."; }
+    else { msg.style.color = "var(--ink)"; msg.textContent = `Brought in “${file.name}”. Check it, then post.`; }
+    $("text").value = $("text").value.trim() ? $("text").value.trim() + "\n\n" + text : text;
+    $("text").focus();
+  } catch { msg.textContent = "That document didn't open. Try saving it as .docx again, or paste the text."; }
+}
+// Screenshots, photos and PDFs: the server reads the text out (word for word, no edits).
+async function shrinkImage(file) {
+  // Big phone photos go over the upload limit: send a JPEG, at most 2000 px wide or tall.
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.88));
+    return new File([blob], "image.jpg", { type: "image/jpeg" });
+  } finally { URL.revokeObjectURL(url); }
+}
+async function readRemote(file) {
+  const msg = $("msg");
+  let f = file;
+  if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+    try { f = await shrinkImage(file); } catch { msg.textContent = "That picture didn't open. Try a PNG or JPG screenshot."; return null; }
+  } else if (file.type !== "application/pdf") f = new File([file], file.name, { type: "application/pdf" });
+  if (f.size > 4 * 1024 * 1024) { msg.textContent = "That file is too big to read here (over 4 MB). Copy the text and paste it instead."; return null; }
+  const fd = new FormData(); fd.append("file", f);
+  const r = await fetch("/api/room/extract", { method: "POST", body: fd });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    msg.textContent = d.error === "no_text" ? "There's no writing I can read in that one." : d.error === "rate_limited" ? "That's a lot of files for one hour. Try again a bit later." : d.error === "too_big" ? "That file is too big (over 4 MB). Copy the text and paste it instead." : "That didn't work. Try again, or paste the text.";
+    return null;
+  }
+  return d.text;
+}
+// Paste a screenshot straight into the writing box, or a link to a Substack or X post.
+$("text").addEventListener("paste", (e) => {
+  const f = [...(e.clipboardData?.files || [])].find((x) => x.type.startsWith("image/"));
+  if (f) { e.preventDefault(); readDoc(f); return; }
+  const t = (e.clipboardData?.getData("text") || "").trim();
+  if (/^https?:\/\/\S+$/.test(t)) { e.preventDefault(); readLink(t); }
+});
+async function readLink(url) {
+  const msg = $("msg"); msg.style.color = "";
+  let host = ""; try { host = new URL(url).hostname.replace(/^www\./, ""); } catch {}
+  msg.textContent = host ? `Bringing in the post from ${host}…` : "Bringing in the post…";
+  try {
+    const r = await fetch("/api/room/link", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      msg.textContent = d.error === "linkedin" ? "LinkedIn doesn't let us read posts. Paste the text, or drop in a screenshot of it." : d.error === "unsupported" ? "Links work for Substack and X posts for now. For anything else, paste the text or drop in a screenshot." : "That post didn't come in. Paste the text, or drop in a screenshot.";
+      return;
+    }
+    $("text").value = $("text").value.trim() ? $("text").value.trim() + "\n\n" + d.text : d.text;
+    msg.style.color = "var(--ink)"; msg.textContent = d.cut ? "That's long, so only the first 10,000 characters came in. Check the end before posting." : "Brought in the post. Check it, then post.";
+    $("text").focus();
+  } catch { msg.textContent = "That post didn't come in. Paste the text, or drop in a screenshot."; }
+}
+$("file").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) readDoc(f); e.target.value = ""; });
+let dragDepth = 0;
+const dragOn = (on) => { $("compose").classList.toggle("over", on); $("dropHint").hidden = !on; };
+document.addEventListener("dragenter", (e) => { if (e.dataTransfer?.types?.includes("Files")) { e.preventDefault(); dragDepth++; if (view !== "today") show("today"); dragOn(true); } });
+document.addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; dragOn(false); } });
+document.addEventListener("dragover", (e) => { if (e.dataTransfer?.types?.includes("Files")) e.preventDefault(); });
+document.addEventListener("drop", (e) => { if (!e.dataTransfer?.files?.length) return; e.preventDefault(); dragDepth = 0; dragOn(false); readDoc(e.dataTransfer.files[0]); });
 $("compose").addEventListener("submit", async (e) => {
   e.preventDefault();
   const text = $("text").value.trim(), msg = $("msg");
@@ -347,13 +465,13 @@ $("compose").addEventListener("submit", async (e) => {
   store.set("room-name", $("name").value.trim());
   $("postBtn").disabled = true; msg.textContent = "Posting…";
   try {
-    const r = await fetch("/api/room", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key, name: $("name").value, text }) });
-    if (!r.ok) throw new Error(r.status);
+    const r = await fetch("/api/room", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key, name: $("name").value, text, id: editing || undefined }) });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
     msg.style.color = "var(--ink)"; msg.textContent = "Posted. Now read the others, and tap a word you'd change.";
     if (!store.get("room-code-shown")) { store.set("room-code-shown", "1"); showCode(); }
-    $("text").dataset.fromServer = "1";
+    stopEdit();
     await load();
-  } catch { msg.textContent = "That didn't post. Try again."; }
+  } catch (x) { msg.textContent = String(x.message) === "one_per_day" ? "One piece a day for now. Tap Edit on today's piece to change it." : "That didn't post. Try again."; }
   $("postBtn").disabled = false;
 });
 $("peek").addEventListener("click", () => { peek = true; render(); });
@@ -369,10 +487,6 @@ function show(v) {
 }
 for (const t of document.querySelectorAll(".tab[data-v]")) t.onclick = () => show(t.dataset.v);
 
-function promptFor(d) {
-  const n = Math.round((Date.parse(d) - Date.parse("2026-12-21")) / 864e5);
-  return POOL[((n % POOL.length) + POOL.length) % POOL.length].prompt;
-}
 const niceDay = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long" });
 
 async function loadMine() {
@@ -384,7 +498,7 @@ async function loadMine() {
     $("mineSum").textContent = d.days ? `You've written on ${d.days} day${d.days > 1 ? "s" : ""}, and given feedback ${d.edits_given} time${d.edits_given === 1 ? "" : "s"}.` : "Nothing here yet. Your lines will collect here, day by day.";
     for (const p of d.posts) {
       const a = el("article", "hist");
-      a.append(el("p", "kick", niceDay(p.day)), el("p", "hp", promptFor(p.day)), el("div", "body", p.body));
+      a.append(el("p", "kick", niceDay(p.day)), el("div", "body", p.body));
       const words = p.feedback.filter((f) => f.kind !== "note"), notes = p.feedback.filter((f) => f.kind === "note");
       if (words.length) { const b = el("div", "sugs"); for (const w of words) { const c = el("span", "sug" + (w.used ? " used" : "")); c.append(el("s", null, w.word), document.createTextNode(" → " + w.text), el("i", null, "· " + w.name + (w.used ? " · used" : ""))); b.append(c); } a.append(b); }
       if (notes.length) a.append(notesEl(notes.map((n) => ({ word: n.i >= 0 ? n.word : "", text: n.text, name: n.name }))));
