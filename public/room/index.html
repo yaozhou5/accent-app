@@ -116,7 +116,7 @@
   <h1>What are you working on?</h1>
 
   <form class="compose" id="compose" novalidate>
-    <textarea id="text" placeholder="Write here, paste your text or a Substack or X link, or drop in a screenshot, PDF or Word file. A line or a whole piece." aria-label="Your writing" maxlength="10000"></textarea>
+    <textarea id="text" placeholder="Write here, paste your writing or a link to a post, or drop in a file." aria-label="Your writing" maxlength="10000"></textarea>
     <p class="drop" id="dropHint" hidden>Drop your document here</p>
     <div class="crow">
       <label for="name">Post as</label><input id="name" maxlength="30" placeholder="Pick a name" autocomplete="off">
@@ -160,7 +160,7 @@
     <p class="note">Everyone who shows up counts. The names are the ones people picked.</p>
   </section>
 
-  <p class="foot">You can bring in Word, PDF and text files, screenshots and photos, and links to Substack and X posts. Text in screenshots, photos and PDFs is read automatically; the feedback is always from people. Feedback here is about the writing: a word that's stronger, a line that's unclear, a phrase you loved. Not about whether someone is right.</p>
+  <p class="foot">You can bring in Word, PDF and text files, screenshots and photos, and links to posts. Text in screenshots, photos and PDFs is read automatically; the feedback is always from people. Feedback here is about the writing: a word that's stronger, a line that's unclear, a phrase you loved. Not about whether someone is right.</p>
 </div>
 
 <script src="/room/qrcode.js"></script>
@@ -469,7 +469,7 @@ async function readRemote(file) {
   }
   return d.text;
 }
-// Paste a screenshot straight into the writing box, or a link to a Substack or X post.
+// Paste a screenshot straight into the writing box, or a link to a post (Substack and X work; see /api/room/link).
 $("text").addEventListener("paste", (e) => {
   const f = [...(e.clipboardData?.files || [])].find((x) => x.type.startsWith("image/"));
   if (f) { e.preventDefault(); readDoc(f); return; }
@@ -484,7 +484,7 @@ async function readLink(url) {
     const r = await fetch("/api/room/link", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) {
-      msg.textContent = d.error === "linkedin" ? "LinkedIn doesn't let us read posts. Paste the text, or drop in a screenshot of it." : d.error === "unsupported" ? "Links work for Substack and X posts for now. For anything else, paste the text or drop in a screenshot." : "That post didn't come in. Paste the text, or drop in a screenshot.";
+      msg.textContent = d.error === "linkedin" ? "LinkedIn doesn't let us read posts. Paste the text, or drop in a screenshot of it." : d.error === "unsupported" ? "That link doesn't work yet. Paste the text, or drop in a screenshot." : "That post didn't come in. Paste the text, or drop in a screenshot.";
       return;
     }
     $("text").value = $("text").value.trim() ? $("text").value.trim() + "\n\n" + d.text : d.text;
