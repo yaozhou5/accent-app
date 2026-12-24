@@ -59,6 +59,9 @@
   .panel .btn { margin-left: 0; }
   .bigcode { font-weight: 800; font-size: clamp(22px, 6.5vw, 30px); letter-spacing: -.01em; margin: 4px 0 10px; word-break: break-all; }
   .qr { width: 168px; height: 168px; image-rendering: pixelated; display: block; margin: 10px 0 12px; border-radius: 10px; }
+  .scrim { position: fixed; inset: 0; z-index: 50; background: rgba(34,36,59,.45); display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
+  .sheetup { width: min(100%, 520px); max-height: calc(100vh - 24px); overflow-y: auto; margin: 0; border-radius: 22px; }
+  @media (min-width: 640px) { .scrim { align-items: center; } }
   .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 
   .feedh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 46px 0 14px; }
@@ -129,7 +132,7 @@
 <div class="wrap">
   <div class="top">
     <a class="brand" href="/">Accent</a>
-    <button class="ghost" type="button" id="codeBtn" style="margin-left:auto;margin-right:4px">My code</button>
+    <button class="ghost" type="button" id="codeBtn" style="margin-left:auto;margin-right:4px">Login code</button>
     <div class="pulse" id="pulse" aria-live="polite"></div>
   </div>
 
@@ -139,15 +142,17 @@
     <button class="tab" role="tab" data-v="mine" aria-selected="false">My pieces</button>
   </div>
 
-  <section class="panel" id="codePanel" hidden>
-    <h2>Your code</h2>
+  <div class="scrim" id="codePanel" hidden>
+  <section class="panel sheetup" role="dialog" aria-modal="true" aria-labelledby="codeTitle">
+    <div class="row" style="justify-content:space-between"><h2 id="codeTitle" style="margin:0">Your login code</h2><button class="ghost" type="button" id="codeClose">Close</button></div>
+    <p class="note">There's no password here. This code is how the room knows it's you, so your pieces, feedback and days stay yours.</p>
     <p class="bigcode" id="codeText"></p>
-    <p class="note" style="margin:0">This code is you in the room. Screenshot it. To use the room on another phone, type it there, or scan this QR code with the new phone.</p>
+    <p class="note" style="margin:0">On a new phone, scan this or type the code below. Take a screenshot so you don't lose it, and keep it to yourself: anyone with it can post as you.</p>
     <canvas class="qr" id="qr" width="168" height="168" aria-label="QR code that logs you in on another phone"></canvas>
-    <p class="note" style="margin:0 0 8px">Keep it to yourself: anyone with your code can post as you.</p>
-    <form class="row" id="useCode"><input id="codeIn" placeholder="Have a code? Type it" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" type="submit">Use code</button><button class="ghost" type="button" id="codeClose">Close</button></form>
+    <form class="row" id="useCode"><input id="codeIn" placeholder="Have a code? Type it" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" type="submit">Log in</button></form>
     <p class="msg" id="codeMsg"></p>
   </section>
+  </div>
 
   <section id="vToday">
   <h1 class="title">The writing room</h1>
@@ -570,6 +575,7 @@ $("peek").addEventListener("click", () => { peek = true; render(); });
 // ---- Views: Today, My lines, Leaderboard
 let view = "today";
 function show(v) {
+  hideCode();
   view = v;
   for (const t of document.querySelectorAll(".tab[data-v]")) t.setAttribute("aria-selected", String(t.dataset.v === v));
   $("vToday").hidden = v !== "today"; $("vMine").hidden = v !== "mine"; $("vBoard").hidden = v !== "board";
@@ -652,10 +658,13 @@ function showCode() {
     ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, 168, 168); ctx.fillStyle = "#1A1A18";
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) ctx.fillRect(off + x * cell, off + y * cell, cell, cell);
   } catch { $("qr").hidden = true; }
-  $("codePanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  document.body.style.overflow = "hidden"; $("codeClose").focus();
 }
-$("codeBtn").onclick = () => { if ($("codePanel").hidden) showCode(); else $("codePanel").hidden = true; };
-$("codeClose").onclick = () => { $("codePanel").hidden = true; };
+function hideCode() { $("codePanel").hidden = true; document.body.style.overflow = ""; }
+$("codeBtn").onclick = showCode;
+$("codeClose").onclick = hideCode;
+$("codePanel").addEventListener("click", (e) => { if (e.target === $("codePanel")) hideCode(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("codePanel").hidden) hideCode(); });
 $("useCode").addEventListener("submit", async (e) => {
   e.preventDefault();
   const c = normCode($("codeIn").value);
