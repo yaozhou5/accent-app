@@ -14,7 +14,7 @@ const posts = [
   { id: id(), a: "lin", name: "Lin", day: today, body: "This morning the canal was so quiet that I could hear the bikes before I saw them. I stood there with my coffee and felt, for the first time, that this city is also mine." },
   { id: id(), a: "marco", name: "Marco", day: today, body: "I have been postponing this email for three days. Not because it is difficult, but because once I send it, the decision is real." },
   { id: id(), a: "aiko", name: "Aiko", day: today, body: "My manager said my presentation was very good. I think she meant it. But in my head I only heard the one slide where I forgot the word \"forecast\"." },
-  { id: id(), a: "sofia", name: "Sofia", day: ago(1), body: "Dear landlord,\n\nThe heater in my bedroom is broken since Monday. I would be grateful if someone can come this week, because the nights are getting very cold.\n\nKind regards,\nSofia" },
+  { id: id(), a: "sofia", name: "Sofia", day: ago(1), body: "Dear landlord,\n\nThe heater in my bedroom is broken since Monday. I would be grateful if someone could come this week, because the nights are getting very cold.\n\nKind regards,\nSofia" },
   { id: id(), a: "wei", name: "Wei", day: ago(1), body: "Learning English as an adult is like moving into a house where all the light switches are in the wrong place. You know where the light is. You just keep hitting the wall." },
   { id: id(), a: "pedro", name: "Pedro", day: ago(2), body: "Today I explained my job to my daughter. She listened, then asked why grown-ups need so many meetings to decide one thing. I did not have a good answer." },
   { id: id(), a: "lin", name: "Lin", day: ago(2), body: "Small win: I ordered at the bakery without switching to English when the lady switched to English first." },
@@ -32,7 +32,7 @@ add(1, "lin", "Lin", "note", -1, "", "The second sentence is the whole story. Ma
 add(2, "pedro", "Pedro", "word", 6, "very", "really");
 add(2, "lin", "Lin", "note", 25, "forgot", "I know this feeling exactly.");
 add(3, "marco", "Marco", "word", 7, "is", "has been");
-add(3, "wei", "Wei", "word", 17, "can", "could");
+add(3, "wei", "Wei", "word", 17, "can", "could", true);
 add(3, "aiko", "Aiko", "note", -1, "", "Clear and polite. The \"because the nights are getting very cold\" makes it human.");
 add(4, "pedro", "Pedro", "note", -1, "", "This metaphor is perfect. I am stealing it for my WhatsApp status.");
 add(4, "sofia", "Sofia", "word", 30, "hitting", "walking into");
@@ -95,7 +95,12 @@ window.fetch = async (input, init = {}) => {
     const w = posts.filter((x) => { const k = x.a + x.day; if (seen.has(k)) return false; seen.add(k); return true; }).map((x) => ({ a: x.a, name: x.name, at: x.day }));
     const e = sugs.map((s) => ({ a: s.a, name: s.name, at: today }));
     const since = weekStart();
-    return json({ week_start: since, week: { writers: rank(w, since), editors: rank(e, since) }, all: { writers: rank(w), editors: rank(e) } });
+    const flock = new Map();
+    const bird = (a, name) => { if (!flock.has(a)) flock.set(a, { name, you: a === YOU, days: new Set(), notes: 0, words: 0, taken: 0 }); return flock.get(a); };
+    for (const x of posts) if (x.day >= since) bird(x.a, x.name).days.add(x.day);
+    for (const s of sugs) { const b = bird(s.a, s.name); if (s.kind === "note") b.notes++; else { b.words++; if (s.used) b.taken++; } }
+    const birds = [...flock.values()].map((b) => ({ ...b, days: [...b.days].sort() })).sort((x, y) => y.days.length - x.days.length || y.notes + y.words - (x.notes + x.words));
+    return json({ week_start: since, flock: birds, week: { writers: rank(w, since), editors: rank(e, since) }, all: { writers: rank(w), editors: rank(e) } });
   }
   if (p === "/api/room/unlock") return json({ ok: true });
   // Screenshots, PDFs and links still go to the real reader.

@@ -3,106 +3,144 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Writing room · Accent</title>
-<meta name="description" content="One prompt a day. Post your lines anonymously, and tap any word in someone's writing to suggest a better one.">
+<title>The writing room · Accent</title>
+<meta name="description" content="Share what you're writing, and tap any word in someone else's piece to suggest a better one. Feedback from people, not AI.">
 <link rel="icon" href="/favicon.svg">
-<link rel="stylesheet" href="/stage/stage.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&display=swap" rel="stylesheet">
 <style>
-  body { overflow-y: auto; }
-  .wrap { max-width: 680px; margin: 0 auto; padding: 28px 20px 80px; }
-  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 34px; }
-  .brand { font-family: var(--serif); font-size: 20px; color: var(--ink); text-decoration: none; }
-  .brand span { color: var(--dim); }
-  .pulse { font-size: 13px; color: var(--dim); text-align: right; }
-  .pulse b { color: var(--ink); font-weight: 500; }
-  .kick { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin: 0 0 12px; }
-  h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(24px, 5vw, 32px); line-height: 1.3; margin: 0 0 16px; }
-  .model { margin: 0 0 22px; padding-left: 14px; border-left: 2px solid var(--line); }
-  .model q { font-family: var(--serif); font-style: italic; font-size: 16px; line-height: 1.5; quotes: none; }
-  .model cite { display: block; font-style: normal; font-size: 12.5px; color: var(--dim); margin-top: 4px; }
-  .compose { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
-  .compose textarea { width: 100%; box-sizing: border-box; min-height: 110px; border: 0; outline: 0; resize: vertical; font-family: var(--serif); font-size: 18px; line-height: 1.5; background: transparent; color: var(--ink); }
-  .crow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 6px; }
-  .crow label { font-size: 13px; color: var(--dim); }
-  .crow input { font: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; width: 150px; background: var(--paper); }
-  .btn { border: 1px solid var(--ink); background: var(--ink); color: var(--paper); border-radius: 999px; padding: 8px 18px; font: inherit; font-size: 14.5px; cursor: pointer; margin-left: auto; }
-  .btn:disabled { opacity: .5; }
-  .ghost { border: 0; background: none; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; font: inherit; font-size: 13.5px; cursor: pointer; padding: 0; }
-  .note { font-size: 13px; color: var(--dim); margin: 10px 2px 0; line-height: 1.5; }
-  .msg { font-size: 13.5px; color: var(--live); min-height: 1em; margin: 8px 2px 0; }
-  .feedh { display: flex; justify-content: space-between; align-items: baseline; margin: 44px 0 14px; }
-  .feed { position: relative; }
-  .feed.locked .post { filter: blur(5px); pointer-events: none; user-select: none; }
-  .gate { position: absolute; inset: 0 0 auto; top: 30px; text-align: center; z-index: 2; }
-  .gate p { display: inline-block; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; font-size: 14.5px; line-height: 1.5; box-shadow: 0 10px 30px rgba(26,26,24,.08); }
-  .post { border-top: 1px solid var(--line); padding: 18px 0 16px; }
-  .post.mine { background: rgba(255,255,255,.55); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 10px; }
-  .who { font-size: 12.5px; color: var(--dim); margin-bottom: 6px; }
-  .who b { color: var(--ink); font-weight: 500; }
-  .body { font-family: var(--serif); font-size: 18px; line-height: 1.6; white-space: pre-wrap; word-wrap: break-word; }
-  .w { cursor: pointer; border-radius: 3px; padding: 0 1px; margin: 0 -1px; }
-  .w:hover, .w:focus { background: rgba(155,44,31,.1); outline: 0; }
-  .w.has { text-decoration: underline; text-decoration-color: var(--live); text-decoration-style: dotted; text-underline-offset: 4px; }
-  .w.sel { background: rgba(155,44,31,.16); }
-  .sugs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .sug { font-size: 13px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; background: #fff; display: inline-flex; gap: 6px; align-items: center; }
-  .sug s { color: var(--dim); }
-  .sug i { font-style: normal; color: var(--dim); font-size: 12px; }
-  .sug.used { opacity: .55; }
-  .sug button { border: 0; background: var(--ink); color: var(--paper); border-radius: 999px; font: inherit; font-size: 12px; padding: 2px 9px; cursor: pointer; }
-  .pop { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; font-size: 13.5px; }
-  .pop input { font: inherit; font-size: 14px; border: 1px solid var(--ink); border-radius: 999px; padding: 6px 12px; width: 150px; background: #fff; }
-  .pop .btn { margin-left: 0; padding: 6px 14px; font-size: 13.5px; }
-  .empty { color: var(--dim); font-size: 14.5px; padding: 18px 0; border-top: 1px solid var(--line); }
-  .tabs { display: flex; gap: 6px; margin: -18px 0 30px; flex-wrap: wrap; }
-  .tab { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13.5px; color: var(--dim); cursor: pointer; }
-  .tab[aria-selected="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .tab.code { margin-left: auto; }
+  /* The writing room. Paper is cool blotting-paper grey; every writer has their own ink,
+     and feedback arrives as sticky notes in the giver's ink. */
+  :root {
+    --paper: #EEEDF3; --sheet: #FFFFFF; --ink: #22243B; --soft: #5E6078; --rule: #D9D8E3;
+    --pink: #FF6F91; --sun: #FFC145; --teal: #2EC4B6; --blue: #6C8CFF; --lilac: #B07CF2; --pea: #8BD17C; --apricot: #FF9F59; --sky: #4DB6E8; --mint: #5FD3A8; --rose: #F7A1C4;
+    --ui: "Bricolage Grotesque", system-ui, sans-serif; --read: "Literata", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--ui); font-size: 16px; -webkit-font-smoothing: antialiased; }
+  button, input, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
   [hidden] { display: none !important; }
-  .panel { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 28px; }
-  .bigcode { font-family: var(--mono); font-size: clamp(20px, 6vw, 28px); letter-spacing: .02em; margin: 6px 0 12px; word-break: break-all; }
-  .qr { width: 168px; height: 168px; image-rendering: pixelated; display: block; margin: 8px 0 12px; }
-  .panel input { font: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; width: 200px; background: var(--paper); }
-  .panel .btn { margin-left: 0; padding: 7px 16px; font-size: 13.5px; }
-  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .notes { margin-top: 10px; display: grid; gap: 6px; }
-  .noteb { font-size: 14px; line-height: 1.45; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 7px 11px; }
-  .noteb q { font-family: var(--serif); font-style: italic; quotes: "“" "”"; }
-  .noteb i { font-style: normal; color: var(--dim); font-size: 12px; }
-  .pop { flex-direction: column; align-items: stretch; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
-  .pop .row input { flex: 1; min-width: 120px; }
-  .pop textarea { font: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-height: 54px; resize: vertical; background: var(--paper); }
-  .say { margin-top: 8px; }
-  .board { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-  @media (max-width: 520px) { .board { grid-template-columns: 1fr; } }
-  .board ol { margin: 0; padding-left: 22px; font-size: 15px; line-height: 1.9; }
-  .board li span { color: var(--dim); font-size: 13px; }
-  .board li.you { font-weight: 500; }
-  .hist { border-top: 1px solid var(--line); padding: 16px 0; }
-  .compose { position: relative; }
-  .compose.over { border-color: var(--ink); background: #fbfaf6; }
-  .drop { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; border-radius: 12px; background: rgba(251,250,246,.92); font-family: var(--serif); font-size: 20px; pointer-events: none; }
-  .post .edit { margin-left: 8px; }
-  .hist .hp { font-size: 13px; color: var(--dim); margin: 2px 0 8px; }
-  .foot { margin-top: 50px; font-size: 12.5px; color: var(--dim); line-height: 1.6; }
+  .wrap { max-width: 700px; margin: 0 auto; padding: 22px 18px 90px; }
+
+  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .brand { font-weight: 800; font-size: 15px; letter-spacing: -.01em; color: var(--ink); text-decoration: none; }
+  .pulse { flex-basis: 100%; order: 3; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--soft); }
+  .pulse .faces { display: flex; }
+  .pulse .faces .av { margin-left: -7px; box-shadow: 0 0 0 2px var(--paper); }
+  .pulse .faces .av:first-child { margin-left: 0; }
+
+  h1.title { font-weight: 800; font-stretch: 80%; font-size: clamp(44px, 12vw, 76px); line-height: .9; letter-spacing: -.03em; margin: 8px 0 22px; }
+  h2 { font-weight: 750; font-size: 24px; letter-spacing: -.015em; margin: 0 0 10px; }
+
+  .tabs { display: flex; gap: 4px; margin: 0 0 26px; padding: 4px; background: var(--sheet); border-radius: 14px; width: fit-content; max-width: 100%; overflow-x: auto; }
+  .tab { border: 0; background: transparent; border-radius: 10px; padding: 8px 14px; font-weight: 600; font-size: 14.5px; color: var(--soft); cursor: pointer; white-space: nowrap; }
+  .tab[aria-selected="true"] { background: var(--ink); color: #fff; }
+
+  .av { --c: var(--blue); flex: none; width: 30px; height: 30px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--c); color: var(--ink); font-weight: 800; font-size: 14px; }
+  .av.s { width: 24px; height: 24px; font-size: 12px; }
+
+  .compose { position: relative; background: var(--sheet); border-radius: 18px; padding: 16px 16px 12px; box-shadow: 0 1px 0 var(--rule); }
+  .compose textarea { width: 100%; min-height: 120px; border: 0; outline: 0; resize: vertical; font-family: var(--read); font-size: 18px; line-height: 1.6; background: transparent; }
+  .compose textarea::placeholder { color: #9A9BB0; }
+  .compose.over { box-shadow: 0 0 0 3px var(--blue); }
+  .drop { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; border-radius: 18px; background: rgba(255,255,255,.94); font-weight: 750; font-size: 22px; pointer-events: none; }
+  .crow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 10px; border-top: 1px dashed var(--rule); }
+  .crow label[for="name"] { font-size: 14px; color: var(--soft); }
+  .crow input { font-size: 15px; border: 0; border-radius: 10px; padding: 7px 11px; width: 140px; background: var(--paper); }
+  .btn { border: 0; background: var(--ink); color: #fff; border-radius: 12px; padding: 9px 18px; font-weight: 700; font-size: 15px; cursor: pointer; margin-left: auto; }
+  .btn:disabled { opacity: .5; }
+  .ghost { border: 0; background: none; padding: 0; color: var(--soft); font-size: 14px; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: pointer; }
+  .note { font-size: 14px; color: var(--soft); line-height: 1.5; margin: 10px 2px 0; }
+  .msg { font-size: 14.5px; color: #C2185B; min-height: 1em; margin: 10px 2px 0; font-weight: 600; }
+
+  .panel { background: var(--sheet); border-radius: 18px; padding: 18px; margin-bottom: 24px; }
+  .panel input { font-size: 15px; border: 0; border-radius: 10px; padding: 9px 12px; width: 210px; background: var(--paper); }
+  .panel .btn { margin-left: 0; }
+  .bigcode { font-weight: 800; font-size: clamp(22px, 6.5vw, 30px); letter-spacing: -.01em; margin: 4px 0 10px; word-break: break-all; }
+  .qr { width: 168px; height: 168px; image-rendering: pixelated; display: block; margin: 10px 0 12px; border-radius: 10px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+  .feedh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 46px 0 14px; }
+  .feed { position: relative; display: grid; gap: 18px; }
+  .feed.locked #posts { filter: blur(6px); pointer-events: none; user-select: none; }
+  #posts { display: grid; gap: 18px; }
+  .gate { position: absolute; left: 0; right: 0; top: 40px; z-index: 2; text-align: center; }
+  .gate p { display: inline-block; margin: 0; background: var(--ink); color: #fff; border-radius: 16px; padding: 16px 20px; font-weight: 600; line-height: 1.5; }
+  .gate .ghost { color: #fff; }
+
+  /* A piece: white sheet with the writer's ink down the left edge. */
+  .post { --c: var(--blue); position: relative; background: var(--sheet); border-radius: 18px; padding: 16px 18px 16px 22px; overflow: hidden; }
+  .post::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--c); }
+  .who { display: flex; align-items: center; gap: 9px; font-size: 14px; color: var(--soft); margin-bottom: 10px; }
+  .who b { color: var(--ink); font-weight: 750; font-size: 15px; }
+  .who .edit { margin-left: auto; }
+  .body { font-family: var(--read); font-size: 18px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .w { cursor: pointer; border-radius: 4px; padding: 0 1px; margin: 0 -1px; }
+  .w:hover { background: #F0EFF6; }
+  .w.has { background: linear-gradient(transparent 58%, color-mix(in srgb, var(--hc, var(--sun)) 55%, transparent) 58%); }
+  .w.sel { background: color-mix(in srgb, var(--blue) 25%, transparent); }
+
+  /* Feedback: word swaps as tags, notes as sticky notes in the giver's ink. */
+  .sugs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .sug { --c: var(--sun); display: inline-flex; align-items: center; gap: 6px; font-size: 14px; border-radius: 10px; padding: 5px 10px; background: color-mix(in srgb, var(--c) 30%, #fff); }
+  .sug s { color: var(--soft); }
+  .sug b { font-weight: 750; }
+  .sug i { font-style: normal; color: var(--soft); font-size: 12.5px; }
+  .sug.used { opacity: .55; }
+  .sug button { border: 0; background: var(--ink); color: #fff; border-radius: 8px; font-size: 12.5px; font-weight: 700; padding: 3px 9px; cursor: pointer; }
+  .notes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+  .sticky { --c: var(--sun); width: min(100%, 236px); background: color-mix(in srgb, var(--c) 42%, #fff); padding: 12px 14px 10px; border-radius: 3px 3px 14px 3px; font-size: 14.5px; line-height: 1.45; box-shadow: 0 6px 14px -8px rgba(34,36,59,.35); transform: rotate(var(--r, -1deg)); }
+  .sticky q { font-family: var(--read); font-style: italic; quotes: "“" "”"; display: block; margin-bottom: 4px; }
+  .sticky .from { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; font-weight: 700; }
+  .sticky .from .av { width: 18px; height: 18px; font-size: 10px; }
+  @media (prefers-reduced-motion: reduce) { .sticky { transform: none; } }
+
+  .say { margin-top: 14px; display: inline-block; }
+  .pop { display: grid; gap: 10px; margin-top: 14px; background: var(--paper); border-radius: 14px; padding: 12px; font-size: 14.5px; }
+  .pop .row input { flex: 1; min-width: 120px; font-size: 15px; border: 0; border-radius: 10px; padding: 8px 11px; background: #fff; }
+  .pop textarea { border: 0; border-radius: 10px; padding: 9px 11px; min-height: 60px; resize: vertical; background: #fff; font-size: 15px; }
+  .pop .btn { margin-left: 0; padding: 7px 14px; font-size: 14px; }
+  .empty { margin: 0; padding: 26px 18px; background: var(--sheet); border-radius: 18px; color: var(--soft); text-align: center; }
+
+  .hist { --c: var(--blue); }
+  .when { font-size: 13.5px; font-weight: 700; color: var(--soft); margin: 0 0 6px; }
+
+  /* This week: the flock. Each writer's row of seven days, filled in their ink. */
+  .flock { display: grid; gap: 8px; margin: 6px 0 28px; }
+  .bird { --c: var(--blue); display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; background: var(--sheet); border-radius: 14px; padding: 10px 12px; }
+  .bird .nm { font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bird .nm span { font-weight: 500; color: var(--soft); font-size: 13px; display: block; }
+  .week { display: grid; grid-template-columns: repeat(7, 18px); gap: 4px; }
+  .week i { width: 18px; height: 18px; border-radius: 50%; background: var(--paper); }
+  .week i.on { background: var(--c); }
+  .week i.today { box-shadow: inset 0 0 0 2px var(--ink); }
+  .daysh { display: grid; grid-template-columns: repeat(7, 18px); gap: 4px; justify-content: end; padding-right: 12px; font-size: 11px; font-weight: 700; color: var(--soft); text-align: center; }
+  .shouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .shout { --c: var(--sun); background: color-mix(in srgb, var(--c) 38%, #fff); border-radius: 16px; padding: 14px; }
+  .shout p { margin: 0; font-size: 13.5px; font-weight: 650; color: color-mix(in srgb, var(--ink) 75%, transparent); }
+  .shout .nm { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-weight: 800; font-size: 18px; }
+
+  .foot { margin-top: 56px; font-size: 13px; color: var(--soft); line-height: 1.6; }
+  .demo { margin: 0 0 20px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--lilac) 25%, #fff); font-size: 14px; line-height: 1.45; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <a class="brand" href="/">Accent <span>· writing room</span></a>
+    <a class="brand" href="/">Accent</a>
+    <button class="ghost" type="button" id="codeBtn" style="margin-left:auto;margin-right:4px">My code</button>
     <div class="pulse" id="pulse" aria-live="polite"></div>
   </div>
 
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" data-v="today" aria-selected="true">Today</button>
-    <button class="tab" role="tab" data-v="mine" aria-selected="false">My lines</button>
-    <button class="tab" role="tab" data-v="board" aria-selected="false">Leaderboard</button>
-    <button class="tab code" type="button" id="codeBtn">My code</button>
+    <button class="tab" role="tab" data-v="today" aria-selected="true">Room</button>
+    <button class="tab" role="tab" data-v="board" aria-selected="false">This week</button>
+    <button class="tab" role="tab" data-v="mine" aria-selected="false">My pieces</button>
   </div>
 
   <section class="panel" id="codePanel" hidden>
-    <p class="kick" style="margin:0">Your personal code</p>
+    <h2>Your code</h2>
     <p class="bigcode" id="codeText"></p>
     <p class="note" style="margin:0">This code is you in the room. Screenshot it. To use the room on another phone, type it there, or scan this QR code with the new phone.</p>
     <canvas class="qr" id="qr" width="168" height="168" aria-label="QR code that logs you in on another phone"></canvas>
@@ -112,8 +150,7 @@
   </section>
 
   <section id="vToday">
-  <p class="kick">Share your writing</p>
-  <h1>What are you working on?</h1>
+  <h1 class="title">The writing room</h1>
 
   <form class="compose" id="compose" novalidate>
     <textarea id="text" placeholder="Write here, paste your writing or a link to a post, or drop in a file." aria-label="Your writing" maxlength="10000"></textarea>
@@ -127,37 +164,35 @@
   <p class="msg" id="msg" role="status"></p>
   <p class="note" id="freeNote" hidden></p>
   <section class="panel" id="limitPanel" hidden style="margin-top:14px">
-    <p class="kick" style="margin:0 0 8px">Free posts used</p>
-    <h1 style="font-size:22px;margin-bottom:8px" id="limitTitle">You've shared your free pieces.</h1>
+    <h2 id="limitTitle">You've shared your free pieces.</h2>
     <p class="note" style="margin:0 0 12px">Sharing more pieces will be part of a paid plan. Payments aren't open yet: leave your email and we'll let you know when they are. You can still edit your pieces, read everyone's, and give feedback.</p>
     <form class="row" id="limitForm" novalidate><input id="limitEmail" type="email" placeholder="your@email.com" autocomplete="email"><button class="btn" type="submit">Keep me posted</button></form>
     <p class="msg" id="limitMsg" role="status"></p>
   </section>
   <p class="note" id="editNote" hidden>Editing your piece. <button class="ghost" type="button" id="cancelEdit">Cancel</button></p>
-  <p class="note">Only the name you pick shows. All feedback here comes from people, not AI. Tap any word in someone's lines to suggest a better one or say what you think.</p>
+  <p class="note">Only the name you pick shows. Tap any word in someone's piece to suggest a better one, or leave them a note. All feedback here comes from people, not AI.</p>
 
-  <div class="feedh"><p class="kick" style="margin:0">This week's writing</p><span class="note" style="margin:0" id="streak"></span></div>
+  <div class="feedh"><h2 style="margin:0">This week's pieces</h2><span class="note" style="margin:0" id="streak"></span></div>
   <div class="feed locked" id="feed">
-    <div class="gate" id="gate"><p>Post your own lines to read everyone's.<br><button class="ghost" id="peek" type="button">Just read today</button></p></div>
+    <div class="gate" id="gate"><p>Share a piece to read everyone's.<br><button class="ghost" id="peek" type="button">Just let me read</button></p></div>
     <div id="posts"></div>
   </div>
 
   </section>
 
   <section id="vMine" hidden>
-    <p class="kick">My lines</p>
-    <h1 id="mineSum">Loading…</h1>
+    <h1 class="title" style="font-size:clamp(36px,9vw,56px)">My pieces</h1>
+    <p class="note" id="mineSum" style="font-size:16px;margin:0 0 20px">Loading…</p>
     <div id="mineList"></div>
   </section>
 
   <section id="vBoard" hidden>
-    <div class="row" style="justify-content:space-between;margin-bottom:18px"><p class="kick" style="margin:0">Leaderboard</p>
-      <div class="row"><button class="tab" data-b="week" aria-selected="true">This week</button><button class="tab" data-b="all" aria-selected="false">All time</button></div></div>
-    <div class="board">
-      <div><h1 style="font-size:22px">Wrote on the most days</h1><ol id="bWriters"></ol></div>
-      <div><h1 style="font-size:22px">Gave the most feedback</h1><ol id="bEditors"></ol></div>
-    </div>
-    <p class="note">Everyone who shows up counts. The names are the ones people picked.</p>
+    <h1 class="title" style="font-size:clamp(36px,9vw,56px)">This week</h1>
+    <p class="note" style="font-size:16px;margin:0 0 20px" id="flockSum">Loading…</p>
+    <div class="daysh" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+    <div class="flock" id="flock"></div>
+    <h2>Thank-yous</h2>
+    <div class="shouts" id="shouts"></div>
   </section>
 
   <p class="foot">You can bring in Word, PDF and text files, screenshots and photos, and links to posts. Text in screenshots, photos and PDFs is read automatically; the feedback is always from people. Feedback here is about the writing: a word that's stronger, a line that's unclear, a phrase you loved. Not about whether someone is right.</p>
@@ -172,8 +207,7 @@ if (DEMO) await import("/room/demo.js");
 const PFX = DEMO ? "demo-" : "";
 const store = { get: (k) => { try { return localStorage.getItem(PFX + k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(PFX + k, v); } catch {} } };
 if (DEMO) {
-  const b = document.createElement("p"); b.className = "note";
-  b.style.cssText = "margin:-14px 0 22px;padding:8px 12px;border:1px dashed var(--line);border-radius:10px";
+  const b = document.createElement("p"); b.className = "demo";
   b.textContent = "Demo: these writers and their feedback are samples, and nothing you do here is saved. Open /room without ?demo for the real room.";
   document.querySelector(".tabs").after(b);
   if (!store.get("room-name")) store.set("room-name", "Shay");
@@ -226,15 +260,22 @@ async function load() {
   } catch { if (!posts.length) $("posts").innerHTML = '<p class="empty">The room didn\'t load. Try again in a moment.</p>'; }
 }
 
+// Every writer gets their own ink, picked from their name, so the same person is the same colour everywhere.
+const INKS = ["--pink", "--sun", "--teal", "--blue", "--lilac", "--pea", "--apricot", "--sky", "--mint", "--rose"];
+function ink(name) { let h = 0; for (const ch of String(name || "?").toLowerCase()) h = (h * 37 + ch.codePointAt(0)) >>> 0; return `var(${INKS[h % INKS.length]})`; }
+function avatar(name, small) { const a = el("span", "av" + (small ? " s" : ""), [...String(name || "?").trim()][0]?.toUpperCase() || "?"); a.style.setProperty("--c", ink(name)); a.setAttribute("aria-hidden", "true"); return a; }
+const tilt = (k) => { let h = 0; for (const ch of String(k)) h = (h * 33 + ch.charCodeAt(0)) >>> 0; return ((h % 5) - 2) * 0.6 + "deg"; };
+
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
 function render() {
   const mineAny = posts.some((p) => p.mine);
   const others = posts.filter((p) => !p.mine).length;
   const todayPeople = new Set(posts.filter((p) => p.day === day).map((p) => p.name + (p.mine ? "*" : ""))).size;
-  $("pulse").innerHTML = "";
-  const b = el("b", null, String(todayPeople));
-  $("pulse").append(b, document.createTextNode(todayPeople === 1 ? " person wrote today" : " people wrote today"));
+  $("pulse").textContent = "";
+  const names = [...new Set(posts.filter((p) => p.day === day).map((p) => p.name))].slice(0, 4);
+  if (names.length) { const f = el("span", "faces"); for (const n of names) f.append(avatar(n, true)); $("pulse").append(f); }
+  $("pulse").append(document.createTextNode(todayPeople === 0 ? "Nobody yet today" : todayPeople === 1 ? "1 person wrote today" : `${todayPeople} people wrote today`));
   if (posts.some((p) => p.mine && p.day === day)) markPosted();
   const locked = !mineAny && !peek && others > 0;
   $("feed").classList.toggle("locked", locked);
@@ -246,12 +287,15 @@ function render() {
 
 function postEl(p) {
   const wrap = el("article", "post" + (p.mine ? " mine" : ""));
+  wrap.style.setProperty("--c", ink(p.name));
   const who = el("div", "who");
   const when = p.day === day ? "today" : niceDay(p.day);
-  who.append(el("b", null, p.name), document.createTextNode((p.mine ? " · you" : "") + " · " + when));
+  who.append(avatar(p.name), el("b", null, p.name + (p.mine ? " (you)" : "")), document.createTextNode(when));
   if (p.mine) { const ed = el("button", "ghost edit", "Edit"); ed.type = "button"; ed.onclick = () => startEdit(p); who.append(ed); }
   const body = el("div", "body");
-  const marked = new Set(p.suggestions.filter((s) => !s.used).map((s) => s.i));
+  // Highlight words that got a suggestion, in the ink of the first person who suggested one.
+  const marked = new Map();
+  for (const s of p.suggestions) if (!s.used && s.kind !== "note" && !marked.has(s.i)) marked.set(s.i, s.name);
   let i = -1;
   for (const part of p.body.split(/(\s+)/)) {
     if (!part) continue;
@@ -261,6 +305,7 @@ function postEl(p) {
     if (m[1]) body.append(m[1]);
     if (m[2]) {
       const w = el("span", "w" + (marked.has(i) ? " has" : "") + (open && open.id === p.id && open.i === i ? " sel" : ""), m[2]);
+      if (marked.has(i)) w.style.setProperty("--hc", ink(marked.get(i)));
       if (!p.mine) {
         w.tabIndex = 0; w.setAttribute("role", "button"); w.setAttribute("aria-label", `Suggest a word instead of ${m[2]}`);
         const idx = i;
@@ -283,7 +328,8 @@ function postEl(p) {
     const toks = p.body.split(/\s+/).filter(Boolean);
     for (const s of words) {
       const chip = el("span", "sug" + (s.used ? " used" : ""));
-      chip.append(el("s", null, s.word), document.createTextNode(" → " + s.suggestion), el("i", null, "· " + (s.mine ? "you" : s.name)));
+      chip.style.setProperty("--c", ink(s.name));
+      chip.append(el("s", null, s.word), document.createTextNode(" to "), el("b", null, s.suggestion), el("i", null, s.mine ? "you" : s.name));
       const still = toks[s.i] && (toks[s.i].match(CORE) || [])[2] === s.word;
       if (p.mine && !s.used && still) {
         const use = el("button", null, "Use it"); use.type = "button";
@@ -301,18 +347,20 @@ function postEl(p) {
     }
     wrap.append(box);
   }
-  if (notes.length) wrap.append(notesEl(notes.map((s) => ({ word: s.i >= 0 ? s.word : "", text: s.suggestion, name: s.mine ? "you" : s.name }))));
+  if (notes.length) wrap.append(notesEl(notes.map((s) => ({ id: s.id, word: s.i >= 0 ? s.word : "", text: s.suggestion, name: s.name, you: s.mine }))));
   return wrap;
 }
 
 function notesEl(list) {
   const box = el("div", "notes");
-  for (const n of list) {
-    const b = el("div", "noteb");
-    if (n.word) { b.append(el("q", null, n.word), document.createTextNode(": ")); }
-    b.append(document.createTextNode(n.text + " "), el("i", null, "· " + n.name));
-    box.append(b);
-  }
+  list.forEach((n, k) => {
+    const b = el("div", "sticky");
+    b.style.setProperty("--c", ink(n.name)); b.style.setProperty("--r", tilt((n.id || "") + k + n.text));
+    if (n.word) b.append(el("q", null, n.word));
+    b.append(document.createTextNode(n.text));
+    const from = el("div", "from"); from.append(avatar(n.name), document.createTextNode(n.you ? "you" : n.name));
+    b.append(from); box.append(b);
+  });
   return box;
 }
 
@@ -538,37 +586,62 @@ async function loadMine() {
     const r = await fetch("/api/room/me?key=" + encodeURIComponent(key), { cache: "no-store" });
     if (!r.ok) throw new Error(r.status);
     const d = await r.json();
-    $("mineSum").textContent = d.days ? `You've written on ${d.days} day${d.days > 1 ? "s" : ""}, and given feedback ${d.edits_given} time${d.edits_given === 1 ? "" : "s"}.` : "Nothing here yet. Your lines will collect here, day by day.";
+    $("mineSum").textContent = d.days ? `You've written on ${d.days} day${d.days > 1 ? "s" : ""} and given feedback ${d.edits_given} time${d.edits_given === 1 ? "" : "s"}.` : "Nothing here yet. Everything you share collects here, with the feedback you got.";
     for (const p of d.posts) {
-      const a = el("article", "hist");
-      a.append(el("p", "kick", niceDay(p.day)), el("div", "body", p.body));
+      const a = el("article", "post hist");
+      a.style.setProperty("--c", ink(d.name));
+      a.append(el("p", "when", niceDay(p.day)), el("div", "body", p.body));
       const words = p.feedback.filter((f) => f.kind !== "note"), notes = p.feedback.filter((f) => f.kind === "note");
-      if (words.length) { const b = el("div", "sugs"); for (const w of words) { const c = el("span", "sug" + (w.used ? " used" : "")); c.append(el("s", null, w.word), document.createTextNode(" → " + w.text), el("i", null, "· " + w.name + (w.used ? " · used" : ""))); b.append(c); } a.append(b); }
-      if (notes.length) a.append(notesEl(notes.map((n) => ({ word: n.i >= 0 ? n.word : "", text: n.text, name: n.name }))));
-      $("mineList").append(a);
+      if (words.length) { const b = el("div", "sugs"); for (const w of words) { const c = el("span", "sug" + (w.used ? " used" : "")); c.style.setProperty("--c", ink(w.name)); c.append(el("s", null, w.word), document.createTextNode(" to "), el("b", null, w.text), el("i", null, w.name + (w.used ? ", used" : ""))); b.append(c); } a.append(b); }
+      if (notes.length) a.append(notesEl(notes.map((n, k) => ({ id: p.day + k, word: n.i >= 0 ? n.word : "", text: n.text, name: n.name }))));
+      $("mineList").append(a); $("mineList").style.cssText = "display:grid;gap:18px";
     }
   } catch { $("mineSum").textContent = "Your lines didn't load. Try again in a moment."; }
 }
 
-let boardData = null, boardSpan = "week";
+// ---- This week: who showed up on which days, and thank-yous for the people who gave feedback.
 async function loadBoard() {
+  $("flockSum").textContent = "Loading…";
   try {
     const r = await fetch("/api/room/board?key=" + encodeURIComponent(key), { cache: "no-store" });
     if (!r.ok) throw new Error(r.status);
-    boardData = await r.json(); drawBoard();
-  } catch { $("bWriters").textContent = "Didn't load. Try again in a moment."; $("bEditors").textContent = ""; }
+    drawBoard(await r.json());
+  } catch { $("flockSum").textContent = "This week didn't load. Try again in a moment."; }
 }
-function drawBoard() {
-  if (!boardData) return;
-  const b = boardData[boardSpan];
-  const fill = (ol, list, unit) => {
-    ol.textContent = "";
-    if (!list.length) { ol.append(el("p", "note", boardSpan === "week" ? "Nobody yet this week." : "Nobody yet.")); return; }
-    for (const x of list) { const li = el("li", x.you ? "you" : ""); li.append(document.createTextNode(x.name + (x.you ? " (you) " : " ")), el("span", null, `${x.n} ${unit}${x.n === 1 ? "" : "s"}`)); ol.append(li); }
-  };
-  fill($("bWriters"), b.writers, "day"); fill($("bEditors"), b.editors, "edit");
+function drawBoard(d) {
+  const flock = d.flock || [], start = new Date(d.week_start + "T12:00:00Z");
+  const week = [...Array(7)].map((_, k) => { const x = new Date(start); x.setUTCDate(x.getUTCDate() + k); return x.toISOString().slice(0, 10); });
+  const wrote = flock.filter((b) => b.days.length).length, gave = flock.reduce((n, b) => n + b.notes + b.words, 0);
+  $("flockSum").textContent = flock.length ? `${wrote} ${wrote === 1 ? "person" : "people"} shared writing this week, and the room gave ${gave} piece${gave === 1 ? "" : "s"} of feedback.` : "The week is still empty. Share a piece and you're the first dot on it.";
+  const box = $("flock"); box.textContent = "";
+  for (const b of flock) {
+    const row = el("div", "bird"); row.style.setProperty("--c", ink(b.name));
+    const nm = el("div", "nm", b.name + (b.you ? " (you)" : ""));
+    const bits = [];
+    if (b.notes) bits.push(`${b.notes} note${b.notes === 1 ? "" : "s"}`);
+    if (b.words) bits.push(`${b.words} word${b.words === 1 ? "" : "s"}`);
+    nm.append(el("span", null, bits.length ? "Gave " + bits.join(", ") : b.days.length ? "Shared writing" : ""));
+    const dots = el("div", "week"); dots.setAttribute("aria-label", `Wrote on ${b.days.length} day${b.days.length === 1 ? "" : "s"} this week`);
+    for (const w of week) dots.append(el("i", (b.days.includes(w) ? "on" : "") + (w === day ? " today" : "")));
+    row.append(avatar(b.name), nm, dots); box.append(row);
+  }
+  // Thank-yous: one person per kind of help, never a ranking.
+  const pick = (f) => flock.filter((b) => f(b) > 0).sort((x, y) => f(y) - f(x))[0];
+  const shouts = [
+    ["Showed up most often", pick((b) => b.days.length)],
+    ["Left the most notes", pick((b) => b.notes)],
+    ["Suggested the most words", pick((b) => b.words)],
+    ["Suggested words people kept", pick((b) => b.taken)],
+  ];
+  const sb = $("shouts"); sb.textContent = "";
+  for (const [label, b] of shouts) {
+    if (!b) continue;
+    const c = el("div", "shout"); c.style.setProperty("--c", ink(b.name));
+    const nm = el("div", "nm"); nm.append(avatar(b.name), document.createTextNode(b.name + (b.you ? " (you)" : "")));
+    c.append(el("p", null, label), nm); sb.append(c);
+  }
+  if (!sb.children.length) sb.append(el("p", "note", "Thank-yous appear here once people start giving feedback."));
 }
-for (const t of document.querySelectorAll(".tab[data-b]")) t.onclick = () => { boardSpan = t.dataset.b; for (const x of document.querySelectorAll(".tab[data-b]")) x.setAttribute("aria-selected", String(x === t)); drawBoard(); };
 
 // ---- Personal code panel + QR
 function showCode() {
