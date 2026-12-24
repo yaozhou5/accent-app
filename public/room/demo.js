@@ -76,7 +76,8 @@ window.fetch = async (input, init = {}) => {
   }
   if (p === "/api/room/suggest") {
     const x = posts.find((q) => q.id === body.post_id); if (!x) return json({ error: "not_found" }, 404);
-    const word = body.i >= 0 ? ((tokens(x.body)[body.i] || "").match(CORE) || [])[2] || "" : "";
+    const j = Math.max(body.j ?? body.i, body.i);
+    const word = body.i >= 0 ? ((tokens(x.body).slice(body.i, (body.kind === "note" ? j : body.i) + 1).join(" ").match(CORE) || [])[2] || "") : "";
     if (body.kind !== "note") { const old = sugs.findIndex((s) => s.post_id === x.id && s.a === YOU && s.i === body.i && s.kind === "word"); if (old >= 0) sugs.splice(old, 1); }
     sugs.push({ id: id(), post_id: x.id, a: YOU, name: (body.name || "").trim() || "Shay", kind: body.kind === "note" ? "note" : "word", i: body.i, word, suggestion: body.suggestion, used: false });
     return json({ ok: true });

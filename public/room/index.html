@@ -105,6 +105,7 @@
   .notes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
   .sticky { --c: var(--sun); width: min(100%, 240px); background: color-mix(in srgb, var(--c) 62%, #fff); padding: 12px 14px 10px; border-radius: 3px 3px 14px 3px; font-size: 14.5px; line-height: 1.45; box-shadow: 0 6px 14px -8px rgba(74,51,38,.4); transform: rotate(var(--r, -1deg)); }
   .sticky q { font-family: var(--read); font-style: italic; quotes: "“" "”"; display: block; margin-bottom: 4px; }
+  .picked { font-family: var(--read); font-style: italic; font-size: 17px; color: var(--ink); quotes: "“" "”"; }
   .sticky .from { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; font-weight: 500; color: var(--brown); }
   .sticky .from .av { width: 18px; height: 18px; font-size: 10px; }
   @media (prefers-reduced-motion: reduce) { .sticky { transform: none; } }
@@ -185,7 +186,7 @@
     <p class="msg" id="limitMsg" role="status"></p>
   </section>
   <p class="note" id="editNote" hidden>Editing your piece. <button class="ghost" type="button" id="cancelEdit">Cancel</button></p>
-  <p class="note">Only the name you pick shows. Tap any word in someone's piece to suggest a better one, or leave them a note. All feedback here comes from people, not AI.</p>
+  <p class="note">Only the name you pick shows. Tap any words in someone's piece to tell them what you think. All feedback here comes from people, not AI.</p>
 
   <div class="feedh"><h2 style="margin:0">This week's pieces</h2><span class="note" style="margin:0" id="streak"></span></div>
   <div class="feed locked" id="feed">
@@ -318,7 +319,12 @@ function postEl(p, firstReader) {
   const body = el("div", "body");
   // Highlight words that got a suggestion, in the ink of the first person who suggested one.
   const marked = new Map();
-  for (const s of p.suggestions) if (!s.used && s.kind !== "note" && !marked.has(s.i)) marked.set(s.i, s.name);
+  for (const s of p.suggestions) {
+    if (s.used || s.i < 0) continue;
+    const n = s.kind === "note" ? Math.max(1, String(s.word).split(/\s+/).filter(Boolean).length) : 1;
+    for (let k = s.i; k < s.i + n; k++) if (!marked.has(k)) marked.set(k, s.name);
+  }
+  const isSel = (k) => open && open.id === p.id && open.i >= 0 && k >= open.i && k <= (open.j ?? open.i);
   let i = -1;
   for (const part of p.body.split(/(\s+)/)) {
     if (!part) continue;
@@ -327,12 +333,20 @@ function postEl(p, firstReader) {
     const m = part.match(CORE) || ["", "", part, ""];
     if (m[1]) body.append(m[1]);
     if (m[2]) {
-      const w = el("span", "w" + (marked.has(i) ? " has" : "") + (open && open.id === p.id && open.i === i ? " sel" : ""), m[2]);
+      const w = el("span", "w" + (marked.has(i) ? " has" : "") + (isSel(i) ? " sel" : ""), m[2]);
       if (marked.has(i)) w.style.setProperty("--hc", ink(marked.get(i)));
       if (!p.mine) {
-        w.tabIndex = 0; w.setAttribute("role", "button"); w.setAttribute("aria-label", `Suggest a word instead of ${m[2]}`);
+        w.tabIndex = 0; w.setAttribute("role", "button"); w.setAttribute("aria-label", `Give feedback on ${m[2]}`);
         const idx = i;
-        const go = () => { open = (open && open.id === p.id && open.i === idx) ? null : { id: p.id, i: idx, word: m[2] }; render(); setTimeout(() => $("sugIn")?.focus(), 0); };
+        // Tap a word to highlight it; tap another word in the same piece to stretch the highlight to it.
+        const go = () => {
+          const typed = $("noteIn")?.value || "";
+          if (open && open.id === p.id && open.i >= 0) {
+            if (open.i === idx && (open.j ?? open.i) === idx) open = null;
+            else { const a = Math.min(open.i, idx), b = Math.max(open.j ?? open.i, idx); open = { id: p.id, i: Math.min(a, idx), j: Math.min(b, a + 24), word: phrase(p.body, a, Math.min(b, a + 24)) }; }
+          } else open = { id: p.id, i: idx, j: idx, word: m[2] };
+          render(); setTimeout(() => { const t = $("noteIn"); if (t) { t.value = typed; t.focus(); } }, 0);
+        };
         w.onclick = go; w.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
       }
       body.append(w);
@@ -387,27 +401,25 @@ function notesEl(list) {
   return box;
 }
 
-// Feedback on someone's post: a better word for the word you tapped, and/or a short note.
+function phrase(body, a, b) {
+  const t = body.split(/\s+/).filter(Boolean).slice(a, b + 1).join(" ");
+  return (t.match(CORE) || ["", "", t])[2] || t;
+}
+
+// Feedback on someone's post: one note on the highlighted words, or on the whole piece.
 function feedbackForm(p) {
+  // One box: say what you think about the words you highlighted (or the whole piece).
   const f = el("form", "pop");
-  const send = async (kind, text, err, btn) => {
-    btn.disabled = true; err.textContent = "";
-    try {
-      const r = await fetch("/api/room/suggest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key, name: $("name").value, post_id: p.id, i: open.i, kind, suggestion: text }) });
-      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
-      return true;
-    } catch (x) { btn.disabled = false; err.textContent = String(x.message) === "changed" ? "They just edited this. Try again." : String(x.message) === "too_long" ? "That's a bit long." : "That didn't save. Try again."; return false; }
-  };
   const err = el("p", "msg"); err.style.margin = "0";
-  let wordIn = null;
   if (open.i >= 0) {
-    const row = el("div", "row");
-    row.append(document.createTextNode(`Instead of “${open.word}”:`));
-    wordIn = el("input"); wordIn.id = "sugIn"; wordIn.maxLength = 40; wordIn.placeholder = "a better word"; wordIn.autocomplete = "off";
-    row.append(wordIn); f.append(row);
+    const lab = el("p", "note", "");
+    lab.style.margin = "0";
+    lab.append(el("q", "picked", open.word));
+    lab.append(document.createTextNode("  Tap another word to highlight more."));
+    f.append(lab);
   }
   const note = el("textarea"); note.id = "noteIn"; note.maxLength = 240;
-  note.placeholder = open.i >= 0 ? `Or say what you think about “${open.word}”` : "What works, what's unclear, what you'd change in the writing";
+  note.placeholder = open.i >= 0 ? "What do you think? For example: this sounds a bit formal, maybe…" : "What works, what's unclear, what you'd change";
   f.append(note);
   const acts = el("div", "row");
   const btn = el("button", "btn", "Send"); btn.type = "submit";
@@ -415,12 +427,14 @@ function feedbackForm(p) {
   acts.append(btn, cancel); f.append(acts, err);
   f.onsubmit = async (e) => {
     e.preventDefault();
-    const w = wordIn ? wordIn.value.trim() : "", n = note.value.trim();
-    if (!w && !n) { err.textContent = open.i >= 0 ? "Type a better word, a note, or both." : "Write a note first."; return; }
-    if (w && w.split(/\s+/).length > 4) { err.textContent = "Just a word or a short phrase."; return; }
-    if (w && !(await send("word", w, err, btn))) return;
-    if (n && !(await send("note", n, err, btn))) return;
-    open = null; await load();
+    const n = note.value.trim();
+    if (!n) { err.textContent = "Write your feedback first."; return; }
+    btn.disabled = true; err.textContent = "";
+    try {
+      const r = await fetch("/api/room/suggest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key, name: $("name").value, post_id: p.id, i: open.i, j: open.j ?? open.i, kind: "note", suggestion: n }) });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+      open = null; await load();
+    } catch (x) { btn.disabled = false; err.textContent = String(x.message) === "changed" ? "They just edited this. Try again." : String(x.message) === "too_long" ? "That's a bit long. Keep it under 240 characters." : "That didn't save. Try again."; }
   };
   return f;
 }
