@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The writing room · Accent</title>
-<meta name="description" content="Share what you're writing, and tap any word in someone else's piece to suggest a better one. Feedback from people, not AI.">
+<title>写作室 · Accent</title>
+<meta name="description" content="分享你正在写的英文，点任何一处文字给别人留下反馈。反馈都来自真人，不是 AI。">
 <link rel="icon" href="/favicon.svg">
 <style>
   /* The writing room, in Accent's own look (public/home2): warm paper, brown, Newsreader + Inter Tight.
@@ -20,7 +20,7 @@
     --paper: #FBF8F2; --sheet: #FFFFFF; --cream: #F4EEE2; --cream2: #EAE2D3; --brown: #4A3326;
     --ink: #1E1B18; --soft: #7D7568; --rule: rgba(30,27,24,.12); --deep: #2C49B8;
     --pink: #E7B0A8; --sun: #EBCB85; --teal: #A3CBC2; --blue: #9DB3FF; --lilac: #C5B5E3; --pea: #BCCDA0; --apricot: #E2B08C; --sky: #B3CCE8; --mint: #A9D3B9; --rose: #E3B5CB;
-    --ui: "Inter Tight", system-ui, sans-serif; --read: "Newsreader", Georgia, serif;
+    --ui: "Inter Tight", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; --read: "Newsreader", Georgia, "Songti SC", "Noto Serif SC", serif;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--ui); font-size: 16px; -webkit-font-smoothing: antialiased; }
@@ -41,7 +41,7 @@
   h2 { font-family: var(--read); font-weight: 500; font-size: 27px; line-height: 1.1; letter-spacing: -.01em; color: var(--brown); margin: 0 0 10px; }
 
   .tabs { display: flex; gap: 4px; margin: 0 0 26px; padding: 4px; background: var(--cream); border-radius: 999px; width: fit-content; max-width: 100%; overflow-x: auto; }
-  .tab { border: 0; background: transparent; border-radius: 999px; padding: 9px 16px; font-weight: 500; font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--brown); cursor: pointer; white-space: nowrap; }
+  .tab { border: 0; background: transparent; border-radius: 999px; padding: 9px 16px; font-weight: 500; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--brown); cursor: pointer; white-space: nowrap; }
   .tab[aria-selected="true"] { background: var(--brown); color: var(--cream); }
 
   .av { --c: var(--blue); flex: none; width: 30px; height: 30px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--c); color: var(--brown); font-family: var(--read); font-weight: 500; font-size: 16px; }
@@ -55,7 +55,7 @@
   .crow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 10px; border-top: 1px dashed var(--rule); }
   .crow label[for="name"] { font-size: 14px; color: var(--soft); }
   .crow input { font-size: 15px; border: 0; border-radius: 999px; padding: 8px 14px; width: 150px; background: var(--cream); }
-  .btn { display: inline-flex; align-items: center; gap: 14px; border: 0; background: var(--brown); color: var(--cream); border-radius: 999px; padding: 11px 16px 11px 20px; font-weight: 500; font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; margin-left: auto; }
+  .btn { display: inline-flex; align-items: center; gap: 14px; border: 0; background: var(--brown); color: var(--cream); border-radius: 999px; padding: 11px 16px 11px 20px; font-weight: 500; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; margin-left: auto; }
   .btn::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
   .btn:disabled { opacity: .5; }
   .ghost { border: 0; background: none; padding: 0; color: var(--brown); font-size: 14px; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: pointer; }
@@ -143,76 +143,76 @@
 <div class="wrap">
   <div class="top">
     <a class="brand" href="/">Accent</a>
-    <button class="ghost" type="button" id="codeBtn" style="margin-left:auto;margin-right:4px">Login code</button>
+    <button class="ghost" type="button" id="codeBtn" style="margin-left:auto;margin-right:4px">登录码</button>
     <div class="pulse" id="pulse" aria-live="polite"></div>
   </div>
 
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" data-v="today" aria-selected="true">Room</button>
-    <button class="tab" role="tab" data-v="board" aria-selected="false">This week</button>
-    <button class="tab" role="tab" data-v="mine" aria-selected="false">My pieces</button>
+    <button class="tab" role="tab" data-v="today" aria-selected="true">写作室</button>
+    <button class="tab" role="tab" data-v="board" aria-selected="false">本周</button>
+    <button class="tab" role="tab" data-v="mine" aria-selected="false">我的作品</button>
   </div>
 
   <div class="scrim" id="codePanel" hidden>
   <section class="panel sheetup" role="dialog" aria-modal="true" aria-labelledby="codeTitle">
-    <div class="row" style="justify-content:space-between"><h2 id="codeTitle" style="margin:0">Your login code</h2><button class="ghost" type="button" id="codeClose">Close</button></div>
-    <p class="note">There's no password here. This code is how the room knows it's you, so your pieces, feedback and days stay yours.</p>
+    <div class="row" style="justify-content:space-between"><h2 id="codeTitle" style="margin:0">你的登录码</h2><button class="ghost" type="button" id="codeClose">关闭</button></div>
+    <p class="note">这里没有密码。写作室靠这个登录码认出你，你的作品、收到的反馈和写作记录都跟着它。</p>
     <p class="bigcode" id="codeText"></p>
-    <p class="note" style="margin:0">On a new phone, scan this or type the code below. Take a screenshot so you don't lose it, and keep it to yourself: anyone with it can post as you.</p>
-    <canvas class="qr" id="qr" width="168" height="168" aria-label="QR code that logs you in on another phone"></canvas>
-    <form class="row" id="useCode"><input id="codeIn" placeholder="Have a code? Type it" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" type="submit">Log in</button></form>
+    <p class="note" style="margin:0">换手机时，扫这个二维码，或在下面输入登录码。截个图存好，也别发给别人：拿到它的人可以用你的名字发帖。</p>
+    <canvas class="qr" id="qr" width="168" height="168" aria-label="在另一台手机上登录的二维码"></canvas>
+    <form class="row" id="useCode"><input id="codeIn" placeholder="有登录码？在这里输入" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" type="submit">登录</button></form>
     <p class="msg" id="codeMsg"></p>
   </section>
   </div>
 
   <section id="vToday">
-  <h1 class="title">The writing room</h1>
+  <h1 class="title">写作室</h1>
 
   <form class="compose" id="compose" novalidate>
-    <textarea id="text" placeholder="Write here, paste your writing or a link to a post, or drop in a file." aria-label="Your writing" maxlength="10000"></textarea>
-    <p class="drop" id="dropHint" hidden>Drop your document here</p>
+    <textarea id="text" lang="en" placeholder="在这里写，粘贴你的文字或帖子链接，或者拖进一个文件。" aria-label="你的文字" maxlength="10000"></textarea>
+    <p class="drop" id="dropHint" hidden>把文件放在这里</p>
     <div class="crow">
-      <label for="name">Post as</label><input id="name" maxlength="30" placeholder="Pick a name" autocomplete="off">
-      <label class="ghost" for="file" style="cursor:pointer">Add a document</label><input type="file" id="file" accept=".docx,.txt,.md,.pdf,text/plain,application/pdf,image/*" hidden>
-      <button class="btn" id="postBtn" type="submit">Post</button>
+      <label for="name">署名</label><input id="name" maxlength="30" placeholder="起个名字" autocomplete="off">
+      <label class="ghost" for="file" style="cursor:pointer">添加文件</label><input type="file" id="file" accept=".docx,.txt,.md,.pdf,text/plain,application/pdf,image/*" hidden>
+      <button class="btn" id="postBtn" type="submit">发布</button>
     </div>
   </form>
   <p class="msg" id="msg" role="status"></p>
   <p class="note" id="freeNote" hidden></p>
   <section class="panel" id="limitPanel" hidden style="margin-top:14px">
-    <h2 id="limitTitle">You've shared your free pieces.</h2>
-    <p class="note" style="margin:0 0 12px">Sharing more pieces will be part of a paid plan. Payments aren't open yet: leave your email and we'll let you know when they are. You can still edit your pieces, read everyone's, and give feedback.</p>
-    <form class="row" id="limitForm" novalidate><input id="limitEmail" type="email" placeholder="your@email.com" autocomplete="email"><button class="btn" type="submit">Keep me posted</button></form>
+    <h2 id="limitTitle">免费的发布次数用完了</h2>
+    <p class="note" style="margin:0 0 12px">发布更多作品之后会是付费功能，目前还没开放付款。留下邮箱，开放时我们会通知你。你仍然可以修改自己的作品、阅读大家的文字、给别人反馈。</p>
+    <form class="row" id="limitForm" novalidate><input id="limitEmail" type="email" placeholder="your@email.com" autocomplete="email"><button class="btn" type="submit">通知我</button></form>
     <p class="msg" id="limitMsg" role="status"></p>
   </section>
-  <p class="note" id="editNote" hidden>Editing your piece. <button class="ghost" type="button" id="cancelEdit">Cancel</button></p>
-  <p class="note">Only the name you pick shows. Tap any words in someone's piece to tell them what you think. All feedback here comes from people, not AI.</p>
+  <p class="note" id="editNote" hidden>正在修改你的作品。<button class="ghost" type="button" id="cancelEdit">取消</button></p>
+  <p class="note">这里只显示你起的名字。点别人作品里的任意文字，就能告诉对方你的想法。这里所有反馈都来自真人，不是 AI。</p>
 
-  <div class="feedh"><h2 style="margin:0">This week's pieces</h2><span class="note" style="margin:0" id="streak"></span></div>
+  <div class="feedh"><h2 style="margin:0">本周的作品</h2><span class="note" style="margin:0" id="streak"></span></div>
   <div class="feed locked" id="feed">
-    <div class="gate" id="gate"><p>Share a piece to read everyone's.<br><button class="ghost" id="peek" type="button">Just let me read</button></p></div>
+    <div class="gate" id="gate"><p>先分享一篇，就能看到大家的作品。<br><button class="ghost" id="peek" type="button">我先看看</button></p></div>
     <div id="posts"></div>
   </div>
 
   </section>
 
   <section id="vMine" hidden>
-    <h1 class="title" style="font-size:clamp(36px,9vw,56px)">My pieces</h1>
-    <p class="note" id="mineSum" style="font-size:16px;margin:0 0 20px">Loading…</p>
+    <h1 class="title" style="font-size:clamp(36px,9vw,56px)">我的作品</h1>
+    <p class="note" id="mineSum" style="font-size:16px;margin:0 0 20px">加载中…</p>
     <div id="mineList"></div>
   </section>
 
   <section id="vBoard" hidden>
-    <h1 class="title" style="font-size:clamp(36px,9vw,56px)">This week</h1>
-    <p class="note" style="font-size:16px;margin:0 0 20px" id="flockSum">Loading…</p>
-    <div class="daysh" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+    <h1 class="title" style="font-size:clamp(36px,9vw,56px)">本周</h1>
+    <p class="note" style="font-size:16px;margin:0 0 20px" id="flockSum">加载中…</p>
+    <div class="daysh" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
     <div class="flock" id="flock"></div>
-    <h2>Thank you for reading</h2>
-    <p class="note" style="margin:-4px 0 14px">Everyone who gave feedback this week. Every word and every note counts the same.</p>
+    <h2>谢谢你的阅读</h2>
+    <p class="note" style="margin:-4px 0 14px">本周给过反馈的每一个人。每一条反馈都同样珍贵。</p>
     <div class="shouts" id="shouts"></div>
   </section>
 
-  <p class="foot">You can bring in Word, PDF and text files, screenshots and photos, and links to posts. Text in screenshots, photos and PDFs is read automatically; the feedback is always from people. Feedback here is about the writing: a word that's stronger, a line that's unclear, a phrase you loved. Not about whether someone is right.</p>
+  <p class="foot">可以导入 Word、PDF、文本文件、截图、照片和帖子链接。截图、照片和 PDF 里的文字会自动识别，但反馈永远来自真人。这里的反馈只关于写作本身：哪个词可以更有力，哪句话不太清楚，哪个表达你很喜欢。不讨论观点对错。</p>
 </div>
 
 <script src="/room/qrcode.js"></script>
@@ -225,7 +225,7 @@ const PFX = DEMO ? "demo-" : "";
 const store = { get: (k) => { try { return localStorage.getItem(PFX + k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(PFX + k, v); } catch {} } };
 if (DEMO) {
   const b = document.createElement("p"); b.className = "demo";
-  b.textContent = "Demo: these writers and their feedback are samples, and nothing you do here is saved. Open /room without ?demo for the real room.";
+  b.textContent = "演示模式：这些作者和反馈都是示例，你在这里的操作不会保存。去掉链接里的 ?demo 就是真正的写作室。";
   document.querySelector(".tabs").after(b);
   if (!store.get("room-name")) store.set("room-name", "Shay");
   store.set("room-code-shown", "1");
@@ -252,7 +252,7 @@ function streak() {
   const has = new Set(days);
   if (!has.has(day)) d.setDate(d.getDate() - 1);
   while (has.has(d.toLocaleDateString("en-CA"))) { s++; d.setDate(d.getDate() - 1); }
-  $("streak").textContent = s ? `Your streak: ${s} day${s > 1 ? "s" : ""}` : "";
+  $("streak").textContent = s ? `已连续写作 ${s} 天` : "";
 }
 function markPosted() {
   let days = []; try { days = JSON.parse(store.get("room-days") || "[]"); } catch {}
@@ -292,19 +292,19 @@ function render() {
   $("pulse").textContent = "";
   const names = [...new Set(posts.filter((p) => p.day === day).map((p) => p.name))].slice(0, 4);
   if (names.length) { const f = el("span", "faces"); for (const n of names) f.append(avatar(n, true)); $("pulse").append(f); }
-  $("pulse").append(document.createTextNode(todayPeople === 0 ? "Nobody yet today" : todayPeople === 1 ? "1 person wrote today" : `${todayPeople} people wrote today`));
+  $("pulse").append(document.createTextNode(todayPeople === 0 ? "今天还没有人写" : `今天有 ${todayPeople} 人写了`));
   if (posts.some((p) => p.mine && p.day === day)) markPosted();
   const locked = !mineAny && !peek && others > 0;
   $("feed").classList.toggle("locked", locked);
   $("gate").hidden = !locked;
   const box = $("posts"); box.textContent = "";
-  if (!posts.length) { box.append(el("p", "empty", "Nobody has shared anything this week yet. Be the first.")); return; }
+  if (!posts.length) { box.append(el("p", "empty", "本周还没有人分享。来做第一个吧。")); return; }
   // Pieces nobody has given feedback on yet come first (newest first), so no one's writing gets missed.
   const fresh = posts.filter((p) => !p.mine && p.suggestions.length === 0);
   const rest = posts.filter((p) => !fresh.includes(p));
-  if (fresh.length && rest.length) box.append(el("p", "note waitingh", fresh.length === 1 ? "This piece is waiting for its first reader." : "These pieces are waiting for their first reader."));
+  if (fresh.length && rest.length) box.append(el("p", "note waitingh", "这些作品还在等第一位读者。"));
   for (const p of fresh) box.append(postEl(p, true));
-  if (fresh.length && rest.length) box.append(el("p", "note waitingh", "Everything else this week"));
+  if (fresh.length && rest.length) box.append(el("p", "note waitingh", "本周的其他作品"));
   for (const p of rest) box.append(postEl(p));
 }
 
@@ -312,11 +312,11 @@ function postEl(p, firstReader) {
   const wrap = el("article", "post" + (p.mine ? " mine" : ""));
   wrap.style.setProperty("--c", ink(p.name));
   const who = el("div", "who");
-  const when = p.day === day ? "today" : niceDay(p.day);
-  who.append(avatar(p.name), el("b", null, p.name + (p.mine ? " (you)" : "")), document.createTextNode(when));
-  if (firstReader) who.append(el("span", "first", "Be the first to read"));
-  if (p.mine) { const ed = el("button", "ghost edit", "Edit"); ed.type = "button"; ed.onclick = () => startEdit(p); who.append(ed); }
-  const body = el("div", "body");
+  const when = p.day === day ? "今天" : niceDay(p.day);
+  who.append(avatar(p.name), el("b", null, p.name + (p.mine ? "（你）" : "")), document.createTextNode(when));
+  if (firstReader) who.append(el("span", "first", "做第一位读者"));
+  if (p.mine) { const ed = el("button", "ghost edit", "修改"); ed.type = "button"; ed.onclick = () => startEdit(p); who.append(ed); }
+  const body = el("div", "body"); body.lang = "en";
   // Highlight words that got a suggestion, in the ink of the first person who suggested one.
   const marked = new Map();
   for (const s of p.suggestions) {
@@ -336,7 +336,7 @@ function postEl(p, firstReader) {
       const w = el("span", "w" + (marked.has(i) ? " has" : "") + (isSel(i) ? " sel" : ""), m[2]);
       if (marked.has(i)) w.style.setProperty("--hc", ink(marked.get(i)));
       if (!p.mine) {
-        w.tabIndex = 0; w.setAttribute("role", "button"); w.setAttribute("aria-label", `Give feedback on ${m[2]}`);
+        w.tabIndex = 0; w.setAttribute("role", "button"); w.setAttribute("aria-label", `对 ${m[2]} 给反馈`);
         const idx = i;
         // Tap a word to highlight it; tap another word in the same piece to stretch the highlight to it.
         const go = () => {
@@ -357,7 +357,7 @@ function postEl(p, firstReader) {
 
   if (!p.mine) {
     if (open && open.id === p.id) wrap.append(feedbackForm(p));
-    else { const say = el("button", "ghost say", "Say what you think"); say.type = "button"; say.onclick = () => { open = { id: p.id, i: -1, word: "" }; render(); setTimeout(() => $("noteIn")?.focus(), 0); }; wrap.append(say); }
+    else { const say = el("button", "ghost say", "说说你的想法"); say.type = "button"; say.onclick = () => { open = { id: p.id, i: -1, word: "" }; render(); setTimeout(() => $("noteIn")?.focus(), 0); }; wrap.append(say); }
   }
   const words = p.suggestions.filter((s) => s.kind !== "note"), notes = p.suggestions.filter((s) => s.kind === "note");
   if (words.length) {
@@ -366,17 +366,17 @@ function postEl(p, firstReader) {
     for (const s of words) {
       const chip = el("span", "sug" + (s.used ? " used" : ""));
       chip.style.setProperty("--c", ink(s.name));
-      chip.append(el("s", null, s.word), document.createTextNode(" to "), el("b", null, s.suggestion), el("i", null, s.mine ? "you" : s.name));
+      chip.append(el("s", null, s.word), document.createTextNode(" 改成 "), el("b", null, s.suggestion), el("i", null, s.mine ? "你" : s.name));
       const still = toks[s.i] && (toks[s.i].match(CORE) || [])[2] === s.word;
       if (p.mine && !s.used && still) {
-        const use = el("button", null, "Use it"); use.type = "button";
+        const use = el("button", null, "采用"); use.type = "button";
         use.onclick = async () => {
           use.disabled = true;
           try {
             const r = await fetch("/api/room/use", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key, suggestion_id: s.id }) });
             if (!r.ok) throw new Error(r.status);
             await load();
-          } catch { use.disabled = false; $("msg").textContent = "That didn't work. Try again."; }
+          } catch { use.disabled = false; $("msg").textContent = "没成功，请再试一次。"; }
         };
         chip.append(use);
       }
@@ -395,7 +395,7 @@ function notesEl(list) {
     b.style.setProperty("--c", ink(n.name)); b.style.setProperty("--r", tilt((n.id || "") + k + n.text));
     if (n.word) b.append(el("q", null, n.word));
     b.append(document.createTextNode(n.text));
-    const from = el("div", "from"); from.append(avatar(n.name), document.createTextNode(n.you ? "you" : n.name));
+    const from = el("div", "from"); from.append(avatar(n.name), document.createTextNode(n.you ? "你" : n.name));
     b.append(from); box.append(b);
   });
   return box;
@@ -415,26 +415,26 @@ function feedbackForm(p) {
     const lab = el("p", "note", "");
     lab.style.margin = "0";
     lab.append(el("q", "picked", open.word));
-    lab.append(document.createTextNode("  Tap another word to highlight more."));
+    lab.append(document.createTextNode("  再点一个词，可以多选几个词。"));
     f.append(lab);
   }
   const note = el("textarea"); note.id = "noteIn"; note.maxLength = 240;
-  note.placeholder = open.i >= 0 ? "What do you think? For example: this sounds a bit formal, maybe…" : "What works, what's unclear, what you'd change";
+  note.placeholder = open.i >= 0 ? "你觉得怎么样？比如：这里有点太正式，也许可以……" : "哪里写得好，哪里不太清楚，你会怎么改";
   f.append(note);
   const acts = el("div", "row");
-  const btn = el("button", "btn", "Send"); btn.type = "submit";
-  const cancel = el("button", "ghost", "Cancel"); cancel.type = "button"; cancel.onclick = () => { open = null; render(); };
+  const btn = el("button", "btn", "发送"); btn.type = "submit";
+  const cancel = el("button", "ghost", "取消"); cancel.type = "button"; cancel.onclick = () => { open = null; render(); };
   acts.append(btn, cancel); f.append(acts, err);
   f.onsubmit = async (e) => {
     e.preventDefault();
     const n = note.value.trim();
-    if (!n) { err.textContent = "Write your feedback first."; return; }
+    if (!n) { err.textContent = "先写下你的反馈。"; return; }
     btn.disabled = true; err.textContent = "";
     try {
       const r = await fetch("/api/room/suggest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key, name: $("name").value, post_id: p.id, i: open.i, j: open.j ?? open.i, kind: "note", suggestion: n }) });
       if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
       open = null; await load();
-    } catch (x) { btn.disabled = false; err.textContent = String(x.message) === "changed" ? "They just edited this. Try again." : String(x.message) === "too_long" ? "That's a bit long. Keep it under 240 characters." : "That didn't save. Try again."; }
+    } catch (x) { btn.disabled = false; err.textContent = String(x.message) === "changed" ? "对方刚改了这篇，请再试一次。" : String(x.message) === "too_long" ? "有点长了，请控制在 240 个字符以内。" : "没保存成功，请再试一次。"; }
   };
   return f;
 }
@@ -444,29 +444,29 @@ function showFree() {
   const n = $("freeNote");
   if (freeLeft == null || editing) { n.hidden = true; return; }
   n.hidden = false;
-  n.textContent = freeLeft > 0 ? `${freeLeft} of ${freeTotal} free post${freeTotal === 1 ? "" : "s"} left. Editing, reading and feedback are always free.` : `You've used your ${freeTotal} free posts. You can still edit, read and give feedback.`;
+  n.textContent = freeLeft > 0 ? `还可以免费发布 ${freeLeft} 篇（共 ${freeTotal} 篇）。修改、阅读和反馈一直免费。` : `${freeTotal} 次免费发布已用完。你仍然可以修改、阅读和给反馈。`;
 }
-function showLimit() { $("limitTitle").textContent = `You've shared your ${freeTotal || 3} free pieces.`; $("limitPanel").hidden = false; $("limitPanel").scrollIntoView({ behavior: "smooth", block: "center" }); }
+function showLimit() { $("limitTitle").textContent = `${freeTotal || 3} 次免费发布已用完`; $("limitPanel").hidden = false; $("limitPanel").scrollIntoView({ behavior: "smooth", block: "center" }); }
 $("limitForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const email = $("limitEmail").value.trim(), msg = $("limitMsg");
   msg.style.color = "";
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = "That email doesn't look right."; return; }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = "这个邮箱格式好像不对。"; return; }
   msg.textContent = "Saving…";
   try {
     const r = await fetch("/api/room/unlock", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
     if (!r.ok) throw new Error(r.status);
-    msg.style.color = "var(--ink)"; msg.textContent = "Thank you. We'll email you when you can share more.";
-  } catch { msg.textContent = "That didn't save. Please try again."; }
+    msg.style.color = "var(--ink)"; msg.textContent = "谢谢！可以发布更多时，我们会发邮件通知你。";
+  } catch { msg.textContent = "没保存成功，请再试一次。"; }
 });
 
 // Editing your own piece.
 let editing = null;
 function startEdit(p) {
-  editing = p.id; $("text").value = p.body; $("postBtn").textContent = "Save changes"; $("editNote").hidden = false; $("limitPanel").hidden = true; showFree();
+  editing = p.id; $("text").value = p.body; $("postBtn").textContent = "保存修改"; $("editNote").hidden = false; $("limitPanel").hidden = true; showFree();
   show("today"); $("text").focus(); window.scrollTo({ top: $("compose").offsetTop - 20, behavior: "smooth" });
 }
-function stopEdit() { editing = null; $("text").value = ""; $("postBtn").textContent = "Post"; $("editNote").hidden = true; showFree(); }
+function stopEdit() { editing = null; $("text").value = ""; $("postBtn").textContent = "发布"; $("editNote").hidden = true; showFree(); }
 $("cancelEdit").onclick = stopEdit;
 
 // ---- Drop or pick a document: Word (.docx) or text. The text goes into the box to check before posting.
@@ -511,19 +511,19 @@ async function readDoc(file) {
     if (name.endsWith(".docx")) text = docxText(await unzipEntry(await file.arrayBuffer(), "word/document.xml"));
     else if (name.endsWith(".txt") || name.endsWith(".md") || file.type.startsWith("text/")) text = (await file.text()).replace(/\r/g, "").trim();
     else if (name.endsWith(".pdf") || file.type === "application/pdf" || file.type.startsWith("image/") || /\.(png|jpe?g|webp|gif|heic|heif)$/.test(name)) {
-      msg.textContent = file.type.startsWith("image/") || !name.endsWith(".pdf") ? "Reading the text in your picture…" : "Reading your PDF…";
+      msg.textContent = file.type.startsWith("image/") || !name.endsWith(".pdf") ? "正在识别图片里的文字……" : "正在读取 PDF……";
       const r = await readRemote(file);
       if (!r) return;
       text = r;
     }
-    else if (name.endsWith(".doc") || name.endsWith(".pages")) { msg.textContent = "Save it as a Word (.docx) file first, or copy and paste the text."; return; }
-    else { msg.textContent = "That kind of file doesn't work. Try a screenshot, PDF, Word or text file, or paste the text."; return; }
-    if (!text) { msg.textContent = "That document looks empty."; return; }
-    if (text.length > 10000) { text = text.slice(0, 10000); msg.textContent = "That's long, so only the first 10,000 characters came in. Check the end before posting."; }
-    else { msg.style.color = "var(--ink)"; msg.textContent = `Brought in “${file.name}”. Check it, then post.`; }
+    else if (name.endsWith(".doc") || name.endsWith(".pages")) { msg.textContent = "请先另存为 Word（.docx）文件，或者直接复制粘贴文字。"; return; }
+    else { msg.textContent = "暂不支持这种文件。可以试试截图、PDF、Word 或文本文件，或者直接粘贴文字。"; return; }
+    if (!text) { msg.textContent = "这个文件好像是空的。"; return; }
+    if (text.length > 10000) { text = text.slice(0, 10000); msg.textContent = "内容太长，只导入了前 10,000 个字符。发布前请检查一下结尾。"; }
+    else { msg.style.color = "var(--ink)"; msg.textContent = `已导入“${file.name}”。检查一下再发布。`; }
     $("text").value = $("text").value.trim() ? $("text").value.trim() + "\n\n" + text : text;
     $("text").focus();
-  } catch { msg.textContent = "That document didn't open. Try saving it as .docx again, or paste the text."; }
+  } catch { msg.textContent = "这个文件打不开。可以重新另存为 .docx，或者直接粘贴文字。"; }
 }
 // Screenshots, photos and PDFs: the server reads the text out (word for word, no edits).
 async function shrinkImage(file) {
@@ -542,14 +542,14 @@ async function readRemote(file) {
   const msg = $("msg");
   let f = file;
   if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-    try { f = await shrinkImage(file); } catch { msg.textContent = "That picture didn't open. Try a PNG or JPG screenshot."; return null; }
+    try { f = await shrinkImage(file); } catch { msg.textContent = "这张图片打不开。可以试试 PNG 或 JPG 截图。"; return null; }
   } else if (file.type !== "application/pdf") f = new File([file], file.name, { type: "application/pdf" });
-  if (f.size > 4 * 1024 * 1024) { msg.textContent = "That file is too big to read here (over 4 MB). Copy the text and paste it instead."; return null; }
+  if (f.size > 4 * 1024 * 1024) { msg.textContent = "文件太大了（超过 4 MB）。请复制文字粘贴进来。"; return null; }
   const fd = new FormData(); fd.append("file", f);
   const r = await fetch("/api/room/extract", { method: "POST", body: fd });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) {
-    msg.textContent = d.error === "no_text" ? "There's no writing I can read in that one." : d.error === "rate_limited" ? "That's a lot of files for one hour. Try again a bit later." : d.error === "too_big" ? "That file is too big (over 4 MB). Copy the text and paste it instead." : "That didn't work. Try again, or paste the text.";
+    msg.textContent = d.error === "no_text" ? "这张图里没有能识别的文字。" : d.error === "rate_limited" ? "这一小时上传的文件太多了，请稍后再试。" : d.error === "too_big" ? "文件太大了（超过 4 MB）。请复制文字粘贴进来。" : "没成功。请再试一次，或者直接粘贴文字。";
     return null;
   }
   return d.text;
@@ -564,18 +564,18 @@ $("text").addEventListener("paste", (e) => {
 async function readLink(url) {
   const msg = $("msg"); msg.style.color = "";
   let host = ""; try { host = new URL(url).hostname.replace(/^www\./, ""); } catch {}
-  msg.textContent = host ? `Bringing in the post from ${host}…` : "Bringing in the post…";
+  msg.textContent = host ? `正在从 ${host} 导入……` : "正在导入……";
   try {
     const r = await fetch("/api/room/link", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) {
-      msg.textContent = d.error === "linkedin" ? "LinkedIn doesn't let us read posts. Paste the text, or drop in a screenshot of it." : d.error === "unsupported" ? "That link doesn't work yet. Paste the text, or drop in a screenshot." : "That post didn't come in. Paste the text, or drop in a screenshot.";
+      msg.textContent = d.error === "linkedin" ? "LinkedIn 不允许读取帖子。请粘贴文字，或者拖进一张截图。" : d.error === "unsupported" ? "暂时读不了这个链接。请粘贴文字，或者拖进一张截图。" : "帖子没导入成功。请粘贴文字，或者拖进一张截图。";
       return;
     }
     $("text").value = $("text").value.trim() ? $("text").value.trim() + "\n\n" + d.text : d.text;
-    msg.style.color = "var(--ink)"; msg.textContent = d.cut ? "That's long, so only the first 10,000 characters came in. Check the end before posting." : "Brought in the post. Check it, then post.";
+    msg.style.color = "var(--ink)"; msg.textContent = d.cut ? "内容太长，只导入了前 10,000 个字符。发布前请检查一下结尾。" : "已导入帖子。检查一下再发布。";
     $("text").focus();
-  } catch { msg.textContent = "That post didn't come in. Paste the text, or drop in a screenshot."; }
+  } catch { msg.textContent = "帖子没导入成功。请粘贴文字，或者拖进一张截图。"; }
 }
 $("file").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) readDoc(f); e.target.value = ""; });
 let dragDepth = 0;
@@ -588,7 +588,7 @@ $("compose").addEventListener("submit", async (e) => {
   e.preventDefault();
   const text = $("text").value.trim(), msg = $("msg");
   msg.style.color = "";
-  if (text.length < 3) { msg.textContent = "Write a line first."; $("text").focus(); return; }
+  if (text.length < 3) { msg.textContent = "先写点什么吧。"; $("text").focus(); return; }
   if (!editing && freeLeft === 0) { msg.textContent = ""; showLimit(); return; }
   store.set("room-name", $("name").value.trim());
   $("postBtn").disabled = true; msg.textContent = "Posting…";
@@ -599,7 +599,7 @@ $("compose").addEventListener("submit", async (e) => {
     if (!store.get("room-code-shown")) { store.set("room-code-shown", "1"); showCode(); }
     stopEdit();
     await load();
-  } catch (x) { if (String(x.message) === "limit") { msg.textContent = ""; freeLeft = 0; showFree(); showLimit(); } else msg.textContent = String(x.message) === "one_per_day" ? "One piece a day for now. Tap Edit on today's piece to change it." : "That didn't post. Try again."; }
+  } catch (x) { if (String(x.message) === "limit") { msg.textContent = ""; freeLeft = 0; showFree(); showLimit(); } else msg.textContent = String(x.message) === "one_per_day" ? "目前每天只能发一篇。点今天那篇的“修改”来更新它。" : "没发出去，请再试一次。"; }
   $("postBtn").disabled = false;
 });
 $("peek").addEventListener("click", () => { peek = true; render(); });
@@ -616,7 +616,7 @@ function show(v) {
 }
 for (const t of document.querySelectorAll(".tab[data-v]")) t.onclick = () => show(t.dataset.v);
 
-const niceDay = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long" });
+const niceDay = (d) => new Date(d + "T12:00:00").toLocaleDateString("zh-CN", { month: "long", day: "numeric", weekday: "short" });
 
 async function loadMine() {
   $("mineSum").textContent = "Loading…"; $("mineList").textContent = "";
@@ -624,17 +624,17 @@ async function loadMine() {
     const r = await fetch("/api/room/me?key=" + encodeURIComponent(key), { cache: "no-store" });
     if (!r.ok) throw new Error(r.status);
     const d = await r.json();
-    $("mineSum").textContent = d.days ? `You've written on ${d.days} day${d.days > 1 ? "s" : ""} and given feedback ${d.edits_given} time${d.edits_given === 1 ? "" : "s"}.` : "Nothing here yet. Everything you share collects here, with the feedback you got.";
+    $("mineSum").textContent = d.days ? `你已经写了 ${d.days} 天，给出了 ${d.edits_given} 条反馈。` : "这里还空着。你分享的每一篇和收到的反馈，都会收在这里。";
     for (const p of d.posts) {
       const a = el("article", "post hist");
       a.style.setProperty("--c", ink(d.name));
       a.append(el("p", "when", niceDay(p.day)), el("div", "body", p.body));
       const words = p.feedback.filter((f) => f.kind !== "note"), notes = p.feedback.filter((f) => f.kind === "note");
-      if (words.length) { const b = el("div", "sugs"); for (const w of words) { const c = el("span", "sug" + (w.used ? " used" : "")); c.style.setProperty("--c", ink(w.name)); c.append(el("s", null, w.word), document.createTextNode(" to "), el("b", null, w.text), el("i", null, w.name + (w.used ? ", used" : ""))); b.append(c); } a.append(b); }
+      if (words.length) { const b = el("div", "sugs"); for (const w of words) { const c = el("span", "sug" + (w.used ? " used" : "")); c.style.setProperty("--c", ink(w.name)); c.append(el("s", null, w.word), document.createTextNode(" 改成 "), el("b", null, w.text), el("i", null, w.name + (w.used ? "，已采用" : ""))); b.append(c); } a.append(b); }
       if (notes.length) a.append(notesEl(notes.map((n, k) => ({ id: p.day + k, word: n.i >= 0 ? n.word : "", text: n.text, name: n.name }))));
       $("mineList").append(a); $("mineList").style.cssText = "display:grid;gap:18px";
     }
-  } catch { $("mineSum").textContent = "Your lines didn't load. Try again in a moment."; }
+  } catch { $("mineSum").textContent = "没加载出来，请稍后再试。"; }
 }
 
 // ---- This week: who showed up on which days, and thank-yous for the people who gave feedback.
@@ -644,21 +644,21 @@ async function loadBoard() {
     const r = await fetch("/api/room/board?key=" + encodeURIComponent(key), { cache: "no-store" });
     if (!r.ok) throw new Error(r.status);
     drawBoard(await r.json());
-  } catch { $("flockSum").textContent = "This week didn't load. Try again in a moment."; }
+  } catch { $("flockSum").textContent = "没加载出来，请稍后再试。"; }
 }
 function drawBoard(d) {
   const flock = d.flock || [], start = new Date(d.week_start + "T12:00:00Z");
   const week = [...Array(7)].map((_, k) => { const x = new Date(start); x.setUTCDate(x.getUTCDate() + k); return x.toISOString().slice(0, 10); });
   const wrote = flock.filter((b) => b.days.length).length, helpers = flock.filter((b) => b.notes + b.words > 0);
-  $("flockSum").textContent = flock.length ? `${wrote} ${wrote === 1 ? "person" : "people"} shared writing this week, and ${helpers.length} gave feedback.` : "The week is still empty. Share a piece and you're the first dot on it.";
+  $("flockSum").textContent = flock.length ? `本周有 ${wrote} 人分享了作品，${helpers.length} 人给了反馈。` : "这周还空着。分享一篇，你就是第一个圆点。";
   const box = $("flock"); box.textContent = "";
   for (const b of flock) {
     const row = el("div", "bird"); row.style.setProperty("--c", ink(b.name));
-    const nm = el("div", "nm", b.name + (b.you ? " (you)" : ""));
+    const nm = el("div", "nm", b.name + (b.you ? "（你）" : ""));
     const helped = (b.helped || []).filter((n) => n !== b.name);
-    const list = helped.length > 3 ? helped.slice(0, 2).join(", ") + ` and ${helped.length - 2} others` : helped.length > 1 ? helped.slice(0, -1).join(", ") + " and " + helped.at(-1) : helped[0];
-    nm.append(el("span", null, helped.length ? "Gave feedback to " + list : b.days.length ? "Shared writing" : ""));
-    const dots = el("div", "week"); dots.setAttribute("aria-label", `Wrote on ${b.days.length} day${b.days.length === 1 ? "" : "s"} this week`);
+    const list = helped.length > 3 ? helped.slice(0, 2).join("、") + ` 等 ${helped.length} 人` : helped.length > 1 ? helped.slice(0, -1).join("、") + " 和 " + helped.at(-1) : helped[0];
+    nm.append(el("span", null, helped.length ? "给 " + list + " 留了反馈" : b.days.length ? "分享了作品" : ""));
+    const dots = el("div", "week"); dots.setAttribute("aria-label", `本周写了 ${b.days.length} 天`);
     for (const w of week) dots.append(el("i", (b.days.includes(w) ? "on" : "") + (w === day ? " today" : "")));
     row.append(avatar(b.name), nm, dots); box.append(row);
   }
@@ -666,10 +666,10 @@ function drawBoard(d) {
   const sb = $("shouts"); sb.textContent = "";
   for (const b of [...helpers].sort((x, y) => x.name.localeCompare(y.name))) {
     const c = el("div", "shout"); c.style.setProperty("--c", ink(b.name));
-    const nm = el("div", "nm"); nm.append(avatar(b.name), document.createTextNode(b.name + (b.you ? " (you)" : "")));
+    const nm = el("div", "nm"); nm.append(avatar(b.name), document.createTextNode(b.name + (b.you ? "（你）" : "")));
     c.append(nm); sb.append(c);
   }
-  if (!sb.children.length) sb.append(el("p", "note", "Once people give feedback this week, their names appear here."));
+  if (!sb.children.length) sb.append(el("p", "note", "本周有人给出反馈后，名字会出现在这里。"));
 }
 
 // ---- Personal code panel + QR
@@ -691,15 +691,15 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("code
 $("useCode").addEventListener("submit", async (e) => {
   e.preventDefault();
   const c = normCode($("codeIn").value);
-  if (!/^[a-z]+-[a-z]+-\d{4}$/.test(c) && c.length < 16) { $("codeMsg").textContent = "That doesn't look like a code. It's like quiet-heron-4821."; return; }
-  if (c === key) { $("codeMsg").textContent = "That's already your code."; return; }
+  if (!/^[a-z]+-[a-z]+-\d{4}$/.test(c) && c.length < 16) { $("codeMsg").textContent = "这不像登录码。登录码长这样：quiet-heron-4821。"; return; }
+  if (c === key) { $("codeMsg").textContent = "这已经是你的登录码了。"; return; }
   try {
     const r = await fetch("/api/room/me?key=" + encodeURIComponent(c), { cache: "no-store" });
     const d = await r.json();
-    if (!d.found) { $("codeMsg").textContent = "No lines found for that code. Check the spelling."; return; }
+    if (!d.found) { $("codeMsg").textContent = "这个登录码下没有找到作品。请检查拼写。"; return; }
     store.set("room-key", c); store.set("room-code-shown", "1"); if (d.name) store.set("room-name", d.name);
     location.reload();
-  } catch { $("codeMsg").textContent = "That didn't work. Try again."; }
+  } catch { $("codeMsg").textContent = "没成功，请再试一次。"; }
 });
 
 load();
