@@ -85,8 +85,11 @@
   .post::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c); }
   .who { display: flex; align-items: center; gap: 9px; font-size: 14px; color: var(--soft); margin-bottom: 10px; }
   .who b { color: var(--ink); font-weight: 500; font-size: 15px; }
-  .who .edit, .who .first { margin-left: auto; }
-  .who .first { font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; font-weight: 500; color: var(--brown); background: var(--cream); border-radius: 999px; padding: 4px 10px; }
+  .who .edit { margin-left: auto; }
+  /* No feedback yet: a dashed edge in the writer's colour instead of a tag. */
+  .post.unread { box-shadow: none; outline: 1.5px dashed color-mix(in srgb, var(--c) 85%, var(--brown)); outline-offset: -1.5px; }
+  .post.unread::before { background: repeating-linear-gradient(var(--c) 0 8px, transparent 8px 14px); }
+  .nocomment { margin-left: auto; font-size: 13px; color: var(--soft); }
   .waitingh { margin: 6px 2px -4px; font-weight: 500; color: var(--brown); }
   .body { font-family: var(--read); font-size: 19px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
   .w { cursor: pointer; border-radius: 4px; padding: 0 1px; margin: 0 -1px; }
@@ -317,12 +320,11 @@ function render() {
 }
 
 function postEl(p, firstReader) {
-  const wrap = el("article", "post" + (p.mine ? " mine" : ""));
+  const wrap = el("article", "post" + (p.mine ? " mine" : "") + (firstReader ? " unread" : ""));
   wrap.style.setProperty("--c", ink(p.name));
   const who = el("div", "who");
   const when = p.day === day ? "今天" : niceDay(p.day);
   who.append(avatar(p.name), el("b", null, p.name + (p.mine ? "（你）" : "")), document.createTextNode(when));
-  if (firstReader) who.append(el("span", "first", "做第一位读者"));
   if (p.mine) { const ed = el("button", "ghost edit", "修改"); ed.type = "button"; ed.onclick = () => startEdit(p); who.append(ed); }
   const body = el("div", "body"); body.lang = "en";
   // Highlight words that got a suggestion, in the ink of the first person who suggested one.
@@ -385,6 +387,7 @@ function postEl(p, firstReader) {
     row.append(lk);
   }
   if (!p.mine && !(open && open.id === p.id)) { const say = el("button", "ghost say", "说说你的想法"); say.type = "button"; say.onclick = () => { open = { id: p.id, i: -1, word: "" }; render(); setTimeout(() => $("noteIn")?.focus(), 0); }; row.append(say); }
+  if (firstReader) row.append(el("span", "nocomment", "还没有评论"));
   if (row.children.length) wrap.append(row);
   if (!p.mine && open && open.id === p.id) wrap.append(feedbackForm(p));
   const words = p.suggestions.filter((s) => s.kind !== "note"), notes = p.suggestions.filter((s) => s.kind === "note");
