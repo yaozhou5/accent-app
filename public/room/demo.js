@@ -48,6 +48,10 @@ add(9, "marco", "Marco", "note", -1, "", "\"Like we were the strange ones\" is a
 add(4, YOU, "Shay", "note", -1, "", "Yes! And sometimes the switch turns on the wrong room.");
 add(6, YOU, "Shay", "note", -1, "", "This counts as a big win.");
 
+// Sample likes: post index -> who liked it.
+const likes = new Map();
+[[0, ["aiko", "wei", "marco", "pedro"]], [1, ["lin", "sofia"]], [2, ["lin", "pedro", "wei"]], [3, ["aiko"]], [4, ["lin", "aiko", "sofia", "pedro", "marco"]], [5, ["aiko", "lin"]], [6, ["wei", "sofia", "marco"]], [7, ["lin"]], [9, ["lin", "marco", "aiko"]]]
+  .forEach(([i, who]) => posts[i] && likes.set(posts[i].id, new Set(who)));
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 const tokens = (t) => t.split(/\s+/).filter(Boolean);
 const CORE = /^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u;
@@ -67,6 +71,7 @@ window.fetch = async (input, init = {}) => {
   const p = url.pathname;
   if (p === "/api/room" && (init.method || "GET") === "GET") {
     return json({ day: today, free_left: null, free_total: null, posts: recent().map((x) => ({ id: x.id, day: x.day, name: x.name, body: x.body, mine: x.a === YOU,
+      likes: (likes.get(x.id) || new Set()).size, liked: (likes.get(x.id) || new Set()).has(YOU),
       suggestions: sugs.filter((s) => s.post_id === x.id).map((s) => ({ id: s.id, name: s.name, kind: s.kind, i: s.i, word: s.word, suggestion: s.suggestion, used: s.used, mine: s.a === YOU })) })) });
   }
   if (p === "/api/room") {
@@ -93,7 +98,7 @@ window.fetch = async (input, init = {}) => {
   if (p === "/api/room/me") {
     const mine = posts.filter((x) => x.a === YOU).sort((x, y) => (x.day < y.day ? 1 : -1));
     return json({ found: true, name: "Shay", days: new Set(mine.map((x) => x.day)).size, edits_given: sugs.filter((s) => s.a === YOU).length,
-      posts: mine.map((x) => ({ day: x.day, body: x.body, feedback: sugs.filter((s) => s.post_id === x.id).map((s) => ({ name: s.name, kind: s.kind, i: s.i, word: s.word, text: s.suggestion, used: s.used })) })) });
+      posts: mine.map((x) => ({ day: x.day, body: x.body, likes: (likes.get(x.id) || new Set()).size, feedback: sugs.filter((s) => s.post_id === x.id).map((s) => ({ name: s.name, kind: s.kind, i: s.i, word: s.word, text: s.suggestion, used: s.used })) })) });
   }
   if (p === "/api/room/board") {
     const seen = new Set();
@@ -106,6 +111,11 @@ window.fetch = async (input, init = {}) => {
     for (const s of sugs) { const b = bird(s.a, s.name); if (s.kind === "note") b.notes++; else { b.words++; if (s.used) b.taken++; } b.helped.add(posts.find((x) => x.id === s.post_id).name); }
     const birds = [...flock.values()].map((b) => ({ ...b, days: [...b.days].sort(), helped: [...b.helped].sort() })).sort((x, y) => y.days.length - x.days.length || y.notes + y.words - (x.notes + x.words));
     return json({ week_start: since, flock: birds, week: { writers: rank(w, since), editors: rank(e, since) }, all: { writers: rank(w), editors: rank(e) } });
+  }
+  if (p === "/api/room/like") {
+    const set = likes.get(body.post_id) || new Set(); likes.set(body.post_id, set);
+    if (set.has(YOU)) set.delete(YOU); else set.add(YOU);
+    return json({ ok: true, liked: set.has(YOU), likes: set.size });
   }
   if (p === "/api/room/unlock") return json({ ok: true });
   // Screenshots, PDFs and links still go to the real reader.

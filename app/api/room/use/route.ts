@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
     const db = roomClient();
     const s = await db.from("room_suggestions").select("id, post_id, kind, word_index, word, suggestion").eq("id", id).maybeSingle();
     if (s.error) throw s.error;
-    if (!s.data || s.data.kind === "note") return NextResponse.json({ error: "not_found" }, { status: 404 });
+    if (!s.data || (s.data.kind ?? "word") !== "word") return NextResponse.json({ error: "not_found" }, { status: 404 });
     const post = await db.from("room_posts").select("id, body, author_hash").eq("id", s.data.post_id).maybeSingle();
     if (post.error) throw post.error;
     if (!post.data || post.data.author_hash !== hash) return NextResponse.json({ error: "not_yours" }, { status: 403 });

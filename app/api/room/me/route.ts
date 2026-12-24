@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
       ? await db.from("room_suggestions").select("post_id, name, kind, word_index, word, suggestion, used").in("post_id", ids).eq("hidden", false).order("created_at")
       : { data: [], error: null };
     if (got.error) throw got.error;
-    const given = await db.from("room_suggestions").select("id", { count: "exact", head: true }).eq("author_hash", me);
+    const given = await db.from("room_suggestions").select("id", { count: "exact", head: true }).eq("author_hash", me).neq("kind", "like");
     if (given.error) throw given.error;
     return NextResponse.json(
       {
@@ -35,7 +35,8 @@ export async function GET(request: NextRequest) {
         posts: (posts.data ?? []).map((p) => ({
           day: p.day,
           body: p.body,
-          feedback: (got.data ?? []).filter((s) => s.post_id === p.id).map((s) => ({ name: s.name, kind: s.kind ?? "word", i: s.word_index, word: s.word, text: s.suggestion, used: s.used })),
+          likes: (got.data ?? []).filter((s) => s.post_id === p.id && s.kind === "like").length,
+          feedback: (got.data ?? []).filter((s) => s.post_id === p.id && s.kind !== "like").map((s) => ({ name: s.name, kind: s.kind ?? "word", i: s.word_index, word: s.word, text: s.suggestion, used: s.used })),
         })),
       },
       { headers: { "Cache-Control": "no-store" } }

@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
     const p: Row[] = (posts.data ?? [])
       .filter((r) => { const k = r.author_hash + "|" + r.day; if (seen.has(k)) return false; seen.add(k); return true; })
       .map((r) => ({ author_hash: r.author_hash, name: r.name, at: String(r.day) }));
-    const e: Row[] = (edits.data ?? []).map((r) => ({ author_hash: r.author_hash, name: r.name, at: String(r.created_at) }));
+    const e: Row[] = (edits.data ?? []).filter((r) => r.kind !== "like").map((r) => ({ author_hash: r.author_hash, name: r.name, at: String(r.created_at) }));
     const since = weekStart();
     // The flock: everyone active this week, with the days they wrote and the feedback they gave.
     type Bird = { name: string; you: boolean; at: string; days: Set<string>; notes: number; words: number; taken: number; helped: Set<string> };
@@ -50,7 +50,7 @@ export async function GET(request: NextRequest) {
     };
     for (const r of posts.data ?? []) if (String(r.day) >= since) bird(r.author_hash, r.name, String(r.created_at)).days.add(String(r.day));
     for (const r of edits.data ?? []) {
-      if (String(r.created_at).slice(0, 10) < since) continue;
+      if (r.kind === "like" || String(r.created_at).slice(0, 10) < since) continue;
       const b = bird(r.author_hash, r.name, String(r.created_at));
       if (r.kind === "note") b.notes++; else { b.words++; if (r.used) b.taken++; }
       // Whose writing they gave feedback on: every piece of feedback counts the same.

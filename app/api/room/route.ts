@@ -46,8 +46,10 @@ export async function GET(request: NextRequest) {
       name: p.name,
       body: p.body,
       mine: !!me && p.author_hash === me,
+      likes: (sugg.data ?? []).filter((s) => s.post_id === p.id && s.kind === "like").length,
+      liked: !!me && (sugg.data ?? []).some((s) => s.post_id === p.id && s.kind === "like" && s.author_hash === me),
       suggestions: (sugg.data ?? [])
-        .filter((s) => s.post_id === p.id)
+        .filter((s) => s.post_id === p.id && s.kind !== "like")
         .map((s) => ({ id: s.id, name: s.name, kind: s.kind ?? "word", i: s.word_index, word: s.word, suggestion: s.suggestion, used: s.used, mine: !!me && s.author_hash === me })),
     }));
     const free_left = me ? await freeLeft(db, me) : freePosts() || null;
