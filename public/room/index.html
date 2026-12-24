@@ -107,6 +107,12 @@
   .sug button { border: 0; background: var(--brown); color: var(--cream); border-radius: 999px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; font-weight: 500; padding: 4px 10px; cursor: pointer; }
   .notes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
   .sticky { --c: var(--sun); width: min(100%, 240px); background: color-mix(in srgb, var(--c) 62%, #fff); padding: 12px 14px 10px; border-radius: 3px 3px 14px 3px; font-size: 14.5px; line-height: 1.45; box-shadow: 0 6px 14px -8px rgba(74,51,38,.4); transform: rotate(var(--r, -1deg)); }
+  .num { --c: var(--sun); display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; margin: 0 1px 0 2px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--c) 80%, var(--brown) 0%); color: var(--brown); font-family: var(--ui); font-size: 11px; font-weight: 500; line-height: 1; vertical-align: super; cursor: pointer; }
+  .sticky .num, .sug .num { vertical-align: baseline; margin: 0 6px 0 0; cursor: default; background: #fff; }
+  .sticky .num { float: left; margin-top: 2px; }
+  .flash { animation: flash 1.2s ease-out; }
+  @keyframes flash { 0%, 30% { box-shadow: 0 0 0 3px var(--brown); } 100% { box-shadow: 0 6px 14px -8px rgba(74,51,38,.4); } }
+  @media (prefers-reduced-motion: reduce) { .flash { animation: none; } }
   .sticky q { font-family: var(--read); font-style: italic; quotes: "“" "”"; display: block; margin-bottom: 4px; }
   .picked { font-family: var(--read); font-style: italic; font-size: 17px; color: var(--ink); quotes: "“" "”"; }
   .sticky .from { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; font-weight: 500; color: var(--brown); }
@@ -334,6 +340,17 @@ function postEl(p, firstReader) {
     const n = s.kind === "note" ? Math.max(1, String(s.word).split(/\s+/).filter(Boolean).length) : 1;
     for (let k = s.i; k < s.i + n; k++) if (!marked.has(k)) marked.set(k, s.name);
   }
+  // Feedback on highlighted words is numbered 1, 2, 3… in the order it was given; the number sits
+  // after the highlighted words and on the matching note, and tapping it jumps to the note.
+  const numOf = new Map(), endsAt = new Map();
+  for (const s of p.suggestions) {
+    if (s.used || s.i < 0) continue;
+    numOf.set(s.id, numOf.size + 1);
+    const n = s.kind === "note" ? Math.max(1, String(s.word).split(/\s+/).filter(Boolean).length) : 1;
+    const end = s.i + n - 1;
+    if (!endsAt.has(end)) endsAt.set(end, []);
+    endsAt.get(end).push(s);
+  }
   const isSel = (k) => open && open.id === p.id && open.i >= 0 && k >= open.i && k <= (open.j ?? open.i);
   let i = -1;
   // Highlights are drawn on whole tokens and on the spaces between them, so a highlighted phrase
@@ -368,6 +385,7 @@ function postEl(p, firstReader) {
       tk.append(w);
     }
     if (m[3]) tk.append(m[3]);
+    for (const s of endsAt.get(i) || []) body.append(numBadge(numOf.get(s.id), s, true));
   }
   wrap.append(who, body);
 
@@ -400,7 +418,8 @@ function postEl(p, firstReader) {
     const box = el("div", "sugs");
     const toks = p.body.split(/\s+/).filter(Boolean);
     for (const s of words) {
-      const chip = el("span", "sug" + (s.used ? " used" : ""));
+      const chip = el("span", "sug" + (s.used ? " used" : "")); chip.id = "fb-" + s.id;
+      if (numOf.has(s.id)) chip.append(numBadge(numOf.get(s.id), s));
       chip.style.setProperty("--c", ink(s.name));
       chip.append(el("s", null, s.word), document.createTextNode(" 改成 "), el("b", null, s.suggestion), el("i", null, s.mine ? "你" : s.name));
       const still = toks[s.i] && (toks[s.i].match(CORE) || [])[2] === s.word;
@@ -420,15 +439,27 @@ function postEl(p, firstReader) {
     }
     wrap.append(box);
   }
-  if (notes.length) wrap.append(notesEl(notes.map((s) => ({ id: s.id, word: s.i >= 0 ? s.word : "", text: s.suggestion, name: s.name, you: s.mine }))));
+  if (notes.length) wrap.append(notesEl(notes.map((s) => ({ id: s.id, num: numOf.get(s.id), word: s.i >= 0 ? s.word : "", text: s.suggestion, name: s.name, you: s.mine }))));
   return wrap;
+}
+
+// A small numbered circle in the commenter's colour. In the text it is a button that jumps to the note.
+function numBadge(num, s, inText) {
+  const b = el(inText ? "button" : "span", "num", String(num));
+  b.style.setProperty("--c", ink(s.name));
+  if (inText) {
+    b.type = "button"; b.setAttribute("aria-label", `第 ${num} 条评论`);
+    b.onclick = (e) => { e.stopPropagation(); const t = document.getElementById("fb-" + s.id); if (!t) return; t.scrollIntoView({ behavior: "smooth", block: "center" }); t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash"); };
+  }
+  return b;
 }
 
 function notesEl(list) {
   const box = el("div", "notes");
   list.forEach((n, k) => {
-    const b = el("div", "sticky");
+    const b = el("div", "sticky"); if (n.id) b.id = "fb-" + n.id;
     b.style.setProperty("--c", ink(n.name)); b.style.setProperty("--r", tilt((n.id || "") + k + n.text));
+    if (n.num) b.append(numBadge(n.num, n));
     if (n.word) b.append(el("q", null, n.word));
     b.append(document.createTextNode(n.text));
     const from = el("div", "from"); from.append(avatar(n.name), document.createTextNode(n.you ? "你" : n.name));

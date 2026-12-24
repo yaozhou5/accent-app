@@ -31,6 +31,7 @@ const add = (postIdx, a, name, kind, i, word, text, used = false) => sugs.push({
 add(0, "wei", "Wei", "word", 3, "canal", "gracht");
 add(0, "aiko", "Aiko", "note", -1, "", "The last line made me smile. \"Also mine\" is so simple and strong.");
 add(0, "marco", "Marco", "note", 15, "saw", "Love this detail, I could hear it too.");
+add(0, "pedro", "Pedro", "note", 15, "saw", "Maybe \"spotted\"? It sounds quicker, like the bikes.");
 add(1, "sofia", "Sofia", "word", 2, "been", "kept");
 add(1, "lin", "Lin", "note", -1, "", "The second sentence is the whole story. Maybe end on \"real\" with no more words? You already did. Perfect.");
 add(2, "pedro", "Pedro", "word", 6, "very", "really");
