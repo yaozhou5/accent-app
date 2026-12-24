@@ -454,7 +454,7 @@ function feedbackForm(p) {
     f.append(lab);
   }
   const note = el("textarea"); note.id = "noteIn"; note.maxLength = 240;
-  note.placeholder = open.i >= 0 ? "比如：这里有点太正式……" : "写下你的评论";
+  note.placeholder = open.i >= 0 ? "写下你的修改建议，比如：这里有点太正式，可以换成……" : "写下你的评论，比如：哪里写得好，哪里可以更清楚";
   f.append(note);
   const acts = el("div", "row");
   const btn = el("button", "btn", "发送"); btn.type = "submit";
