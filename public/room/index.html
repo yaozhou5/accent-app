@@ -85,7 +85,9 @@
   .post::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c); }
   .who { display: flex; align-items: center; gap: 9px; font-size: 14px; color: var(--soft); margin-bottom: 10px; }
   .who b { color: var(--ink); font-weight: 500; font-size: 15px; }
-  .who .edit { margin-left: auto; }
+  .who .edit, .who .first { margin-left: auto; }
+  .who .first { font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; font-weight: 500; color: var(--brown); background: var(--cream); border-radius: 999px; padding: 4px 10px; }
+  .waitingh { margin: 6px 2px -4px; font-weight: 500; color: var(--brown); }
   .body { font-family: var(--read); font-size: 19px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
   .w { cursor: pointer; border-radius: 4px; padding: 0 1px; margin: 0 -1px; }
   .w:hover { background: var(--cream); }
@@ -121,16 +123,16 @@
   .flock { display: grid; gap: 8px; margin: 6px 0 28px; }
   .bird { --c: var(--blue); display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; background: var(--sheet); border-radius: 4px; padding: 10px 12px; box-shadow: 0 0 0 1px var(--rule); }
   .bird .nm { font-weight: 500; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .bird .nm span { font-weight: 400; color: var(--soft); font-size: 13px; display: block; }
+  .bird .nm span { white-space: normal; line-height: 1.35; font-weight: 400; color: var(--soft); font-size: 13px; display: block; }
   .week { display: grid; grid-template-columns: repeat(7, 18px); gap: 4px; }
   .week i { width: 18px; height: 18px; border-radius: 50%; background: var(--cream); }
   .week i.on { background: var(--c); }
   .week i.today { box-shadow: inset 0 0 0 1.5px var(--brown); }
   .daysh { display: grid; grid-template-columns: repeat(7, 18px); gap: 4px; justify-content: end; padding-right: 12px; font-size: 11px; font-weight: 500; color: var(--soft); text-align: center; }
-  .shouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
-  .shout { --c: var(--sun); background: color-mix(in srgb, var(--c) 55%, #fff); border-radius: 4px; padding: 16px; }
+  .shouts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .shout { --c: var(--sun); background: color-mix(in srgb, var(--c) 55%, #fff); border-radius: 999px; padding: 6px 16px 6px 6px; }
   .shout p { margin: 0; font-size: 13.5px; font-weight: 500; color: var(--brown); }
-  .shout .nm { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-family: var(--read); font-weight: 500; font-size: 22px; color: var(--brown); }
+  .shout .nm { display: flex; align-items: center; gap: 8px; font-family: var(--read); font-weight: 500; font-size: 19px; color: var(--brown); }
 
   .foot { margin-top: 56px; font-size: 13px; color: var(--soft); line-height: 1.6; }
   .demo { margin: 0 0 20px; padding: 12px 16px; border-radius: 4px; background: var(--cream); font-size: 14px; line-height: 1.45; }
@@ -204,7 +206,8 @@
     <p class="note" style="font-size:16px;margin:0 0 20px" id="flockSum">Loading…</p>
     <div class="daysh" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
     <div class="flock" id="flock"></div>
-    <h2>Thank-yous</h2>
+    <h2>Thank you for reading</h2>
+    <p class="note" style="margin:-4px 0 14px">Everyone who gave feedback this week. Every word and every note counts the same.</p>
     <div class="shouts" id="shouts"></div>
   </section>
 
@@ -295,15 +298,22 @@ function render() {
   $("gate").hidden = !locked;
   const box = $("posts"); box.textContent = "";
   if (!posts.length) { box.append(el("p", "empty", "Nobody has shared anything this week yet. Be the first.")); return; }
-  for (const p of posts) box.append(postEl(p));
+  // Pieces nobody has given feedback on yet come first (newest first), so no one's writing gets missed.
+  const fresh = posts.filter((p) => !p.mine && p.suggestions.length === 0);
+  const rest = posts.filter((p) => !fresh.includes(p));
+  if (fresh.length && rest.length) box.append(el("p", "note waitingh", fresh.length === 1 ? "This piece is waiting for its first reader." : "These pieces are waiting for their first reader."));
+  for (const p of fresh) box.append(postEl(p, true));
+  if (fresh.length && rest.length) box.append(el("p", "note waitingh", "Everything else this week"));
+  for (const p of rest) box.append(postEl(p));
 }
 
-function postEl(p) {
+function postEl(p, firstReader) {
   const wrap = el("article", "post" + (p.mine ? " mine" : ""));
   wrap.style.setProperty("--c", ink(p.name));
   const who = el("div", "who");
   const when = p.day === day ? "today" : niceDay(p.day);
   who.append(avatar(p.name), el("b", null, p.name + (p.mine ? " (you)" : "")), document.createTextNode(when));
+  if (firstReader) who.append(el("span", "first", "Be the first to read"));
   if (p.mine) { const ed = el("button", "ghost edit", "Edit"); ed.type = "button"; ed.onclick = () => startEdit(p); who.append(ed); }
   const body = el("div", "body");
   // Highlight words that got a suggestion, in the ink of the first person who suggested one.
@@ -625,36 +635,27 @@ async function loadBoard() {
 function drawBoard(d) {
   const flock = d.flock || [], start = new Date(d.week_start + "T12:00:00Z");
   const week = [...Array(7)].map((_, k) => { const x = new Date(start); x.setUTCDate(x.getUTCDate() + k); return x.toISOString().slice(0, 10); });
-  const wrote = flock.filter((b) => b.days.length).length, gave = flock.reduce((n, b) => n + b.notes + b.words, 0);
-  $("flockSum").textContent = flock.length ? `${wrote} ${wrote === 1 ? "person" : "people"} shared writing this week, and the room gave ${gave} piece${gave === 1 ? "" : "s"} of feedback.` : "The week is still empty. Share a piece and you're the first dot on it.";
+  const wrote = flock.filter((b) => b.days.length).length, helpers = flock.filter((b) => b.notes + b.words > 0);
+  $("flockSum").textContent = flock.length ? `${wrote} ${wrote === 1 ? "person" : "people"} shared writing this week, and ${helpers.length} gave feedback.` : "The week is still empty. Share a piece and you're the first dot on it.";
   const box = $("flock"); box.textContent = "";
   for (const b of flock) {
     const row = el("div", "bird"); row.style.setProperty("--c", ink(b.name));
     const nm = el("div", "nm", b.name + (b.you ? " (you)" : ""));
-    const bits = [];
-    if (b.notes) bits.push(`${b.notes} note${b.notes === 1 ? "" : "s"}`);
-    if (b.words) bits.push(`${b.words} word${b.words === 1 ? "" : "s"}`);
-    nm.append(el("span", null, bits.length ? "Gave " + bits.join(", ") : b.days.length ? "Shared writing" : ""));
+    const helped = (b.helped || []).filter((n) => n !== b.name);
+    const list = helped.length > 3 ? helped.slice(0, 2).join(", ") + ` and ${helped.length - 2} others` : helped.length > 1 ? helped.slice(0, -1).join(", ") + " and " + helped.at(-1) : helped[0];
+    nm.append(el("span", null, helped.length ? "Gave feedback to " + list : b.days.length ? "Shared writing" : ""));
     const dots = el("div", "week"); dots.setAttribute("aria-label", `Wrote on ${b.days.length} day${b.days.length === 1 ? "" : "s"} this week`);
     for (const w of week) dots.append(el("i", (b.days.includes(w) ? "on" : "") + (w === day ? " today" : "")));
     row.append(avatar(b.name), nm, dots); box.append(row);
   }
-  // Thank-yous: one person per kind of help, never a ranking.
-  const pick = (f) => flock.filter((b) => f(b) > 0).sort((x, y) => f(y) - f(x))[0];
-  const shouts = [
-    ["Showed up most often", pick((b) => b.days.length)],
-    ["Left the most notes", pick((b) => b.notes)],
-    ["Suggested the most words", pick((b) => b.words)],
-    ["Suggested words people kept", pick((b) => b.taken)],
-  ];
+  // Thank you for reading: everyone who gave any feedback, all equal, in alphabetical order.
   const sb = $("shouts"); sb.textContent = "";
-  for (const [label, b] of shouts) {
-    if (!b) continue;
+  for (const b of [...helpers].sort((x, y) => x.name.localeCompare(y.name))) {
     const c = el("div", "shout"); c.style.setProperty("--c", ink(b.name));
     const nm = el("div", "nm"); nm.append(avatar(b.name), document.createTextNode(b.name + (b.you ? " (you)" : "")));
-    c.append(el("p", null, label), nm); sb.append(c);
+    c.append(nm); sb.append(c);
   }
-  if (!sb.children.length) sb.append(el("p", "note", "Thank-yous appear here once people start giving feedback."));
+  if (!sb.children.length) sb.append(el("p", "note", "Once people give feedback this week, their names appear here."));
 }
 
 // ---- Personal code panel + QR

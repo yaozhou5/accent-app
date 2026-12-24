@@ -19,6 +19,7 @@ const posts = [
   { id: id(), a: "pedro", name: "Pedro", day: ago(2), body: "Today I explained my job to my daughter. She listened, then asked why grown-ups need so many meetings to decide one thing. I did not have a good answer." },
   { id: id(), a: "lin", name: "Lin", day: ago(2), body: "Small win: I ordered at the bakery without switching to English when the lady switched to English first." },
   { id: id(), a: "aiko", name: "Aiko", day: ago(3), body: "I wrote my LinkedIn summary four times today. Every version sounded like someone more confident than me pretending to be me." },
+  { id: id(), a: "mei", name: "Mei", day: today, body: "I keep a list of English words I like the sound of. Today I added \"dawdle\". I don't need it for anything. I just like having it." },
   { id: id(), a: YOU, name: "Shay", day: ago(2), body: "The alpacas did not make a sound. They just chewed, and looked at us like we were the strange ones." },
 ];
 
@@ -38,8 +39,8 @@ add(4, "pedro", "Pedro", "note", -1, "", "This metaphor is perfect. I am stealin
 add(4, "sofia", "Sofia", "word", 30, "hitting", "walking into");
 add(5, "aiko", "Aiko", "note", -1, "", "Your daughter is a better consultant than all of us.");
 add(7, "lin", "Lin", "note", 14, "confident", "Maybe that person IS you, on a good day?");
-add(8, "lin", "Lin", "word", 6, "sound", "noise");
-add(8, "marco", "Marco", "note", -1, "", "\"Like we were the strange ones\" is a great last line.");
+add(9, "lin", "Lin", "word", 6, "sound", "noise");
+add(9, "marco", "Marco", "note", -1, "", "\"Like we were the strange ones\" is a great last line.");
 // Feedback "you" gave others, for the leaderboard.
 add(4, YOU, "Shay", "note", -1, "", "Yes! And sometimes the switch turns on the wrong room.");
 add(6, YOU, "Shay", "note", -1, "", "This counts as a big win.");
@@ -96,10 +97,10 @@ window.fetch = async (input, init = {}) => {
     const e = sugs.map((s) => ({ a: s.a, name: s.name, at: today }));
     const since = weekStart();
     const flock = new Map();
-    const bird = (a, name) => { if (!flock.has(a)) flock.set(a, { name, you: a === YOU, days: new Set(), notes: 0, words: 0, taken: 0 }); return flock.get(a); };
+    const bird = (a, name) => { if (!flock.has(a)) flock.set(a, { name, you: a === YOU, days: new Set(), helped: new Set(), notes: 0, words: 0, taken: 0 }); return flock.get(a); };
     for (const x of posts) if (x.day >= since) bird(x.a, x.name).days.add(x.day);
-    for (const s of sugs) { const b = bird(s.a, s.name); if (s.kind === "note") b.notes++; else { b.words++; if (s.used) b.taken++; } }
-    const birds = [...flock.values()].map((b) => ({ ...b, days: [...b.days].sort() })).sort((x, y) => y.days.length - x.days.length || y.notes + y.words - (x.notes + x.words));
+    for (const s of sugs) { const b = bird(s.a, s.name); if (s.kind === "note") b.notes++; else { b.words++; if (s.used) b.taken++; } b.helped.add(posts.find((x) => x.id === s.post_id).name); }
+    const birds = [...flock.values()].map((b) => ({ ...b, days: [...b.days].sort(), helped: [...b.helped].sort() })).sort((x, y) => y.days.length - x.days.length || y.notes + y.words - (x.notes + x.words));
     return json({ week_start: since, flock: birds, week: { writers: rank(w, since), editors: rank(e, since) }, all: { writers: rank(w), editors: rank(e) } });
   }
   if (p === "/api/room/unlock") return json({ ok: true });

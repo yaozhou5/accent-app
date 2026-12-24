@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
     if (posts.error) throw posts.error;
     const edits = await db
       .from("room_suggestions")
-      .select("author_hash, name, kind, used, created_at, room_posts!inner(environment, author_hash)")
+      .select("author_hash, name, kind, used, created_at, room_posts!inner(environment, author_hash, name)")
       .eq("room_posts.environment", env)
       .eq("hidden", false)
       .limit(50000);
@@ -40,11 +40,11 @@ export async function GET(request: NextRequest) {
     const e: Row[] = (edits.data ?? []).map((r) => ({ author_hash: r.author_hash, name: r.name, at: String(r.created_at) }));
     const since = weekStart();
     // The flock: everyone active this week, with the days they wrote and the feedback they gave.
-    type Bird = { name: string; you: boolean; at: string; days: Set<string>; notes: number; words: number; taken: number };
+    type Bird = { name: string; you: boolean; at: string; days: Set<string>; notes: number; words: number; taken: number; helped: Set<string> };
     const flock = new Map<string, Bird>();
     const bird = (h: string, name: string, at: string) => {
       let b = flock.get(h);
-      if (!b) { b = { name, you: h === me, at, days: new Set(), notes: 0, words: 0, taken: 0 }; flock.set(h, b); }
+      if (!b) { b = { name, you: h === me, at, days: new Set(), notes: 0, words: 0, taken: 0, helped: new Set() }; flock.set(h, b); }
       if (at > b.at) { b.at = at; b.name = name; }
       return b;
     };
@@ -53,9 +53,12 @@ export async function GET(request: NextRequest) {
       if (String(r.created_at).slice(0, 10) < since) continue;
       const b = bird(r.author_hash, r.name, String(r.created_at));
       if (r.kind === "note") b.notes++; else { b.words++; if (r.used) b.taken++; }
+      // Whose writing they gave feedback on: every piece of feedback counts the same.
+      const post = (Array.isArray(r.room_posts) ? r.room_posts[0] : r.room_posts) as { name?: string } | null;
+      if (post?.name) b.helped.add(post.name);
     }
     const birds = [...flock.values()]
-      .map((b) => ({ name: b.name, you: b.you, days: [...b.days].sort(), notes: b.notes, words: b.words, taken: b.taken }))
+      .map((b) => ({ name: b.name, you: b.you, days: [...b.days].sort(), helped: [...b.helped].sort(), notes: b.notes, words: b.words, taken: b.taken }))
       .sort((a, b) => b.days.length - a.days.length || b.notes + b.words - (a.notes + a.words) || a.name.localeCompare(b.name));
     return NextResponse.json(
       { week_start: since, flock: birds, week: { writers: rank(p, me, since), editors: rank(e, me, since) }, all: { writers: rank(p, me), editors: rank(e, me) } },
