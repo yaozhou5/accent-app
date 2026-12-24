@@ -92,10 +92,10 @@
   .nocomment { margin-left: auto; font-size: 13px; color: var(--soft); }
   .waitingh { margin: 6px 2px -4px; font-weight: 500; color: var(--brown); }
   .body { font-family: var(--read); font-size: 19px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .w { cursor: pointer; border-radius: 4px; padding: 0 1px; margin: 0 -1px; }
-  .w:hover { background: var(--cream); }
-  .w.has { background: linear-gradient(transparent 56%, color-mix(in srgb, var(--hc, var(--sun)) 85%, transparent) 56%); }
-  .w.sel { background: color-mix(in srgb, var(--blue) 45%, transparent); }
+  .w { cursor: pointer; }
+  .tk:not(.sel):not(.has) .w:hover { background: var(--cream); border-radius: 3px; }
+  .tk.has, .sp.has { background: linear-gradient(transparent 56%, color-mix(in srgb, var(--hc, var(--sun)) 85%, transparent) 56%); }
+  .tk.sel, .sp.sel { background: color-mix(in srgb, var(--blue) 45%, transparent); }
 
   /* Feedback: word swaps as tags, notes as sticky notes in the giver's ink. */
   .sugs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
@@ -336,15 +336,21 @@ function postEl(p, firstReader) {
   }
   const isSel = (k) => open && open.id === p.id && open.i >= 0 && k >= open.i && k <= (open.j ?? open.i);
   let i = -1;
+  // Highlights are drawn on whole tokens and on the spaces between them, so a highlighted phrase
+  // reads as one continuous mark rather than separate words.
+  const mark = (node, a, b) => {
+    if (isSel(a) && isSel(b)) node.classList.add("sel");
+    else if (marked.has(a) && marked.has(b) && marked.get(a) === marked.get(b)) { node.classList.add("has"); node.style.setProperty("--hc", ink(marked.get(a))); }
+  };
   for (const part of p.body.split(/(\s+)/)) {
     if (!part) continue;
-    if (/^\s+$/.test(part)) { body.append(part); continue; }
+    if (/^\s+$/.test(part)) { const sp = el("span", "sp", part); mark(sp, i, i + 1); body.append(sp); continue; }
     i++;
     const m = part.match(CORE) || ["", "", part, ""];
-    if (m[1]) body.append(m[1]);
+    const tk = el("span", "tk"); mark(tk, i, i); body.append(tk);
+    if (m[1]) tk.append(m[1]);
     if (m[2]) {
-      const w = el("span", "w" + (marked.has(i) ? " has" : "") + (isSel(i) ? " sel" : ""), m[2]);
-      if (marked.has(i)) w.style.setProperty("--hc", ink(marked.get(i)));
+      const w = el("span", "w", m[2]);
       if (!p.mine) {
         w.tabIndex = 0; w.setAttribute("role", "button"); w.setAttribute("aria-label", `对 ${m[2]} 给反馈`);
         const idx = i;
@@ -359,9 +365,9 @@ function postEl(p, firstReader) {
         };
         w.onclick = go; w.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
       }
-      body.append(w);
+      tk.append(w);
     }
-    if (m[3]) body.append(m[3]);
+    if (m[3]) tk.append(m[3]);
   }
   wrap.append(who, body);
 
@@ -445,7 +451,6 @@ function feedbackForm(p) {
     const lab = el("p", "note", "");
     lab.style.margin = "0";
     lab.append(el("q", "picked", open.word));
-    lab.append(document.createTextNode("  再点一个词可多选"));
     f.append(lab);
   }
   const note = el("textarea"); note.id = "noteIn"; note.maxLength = 240;
